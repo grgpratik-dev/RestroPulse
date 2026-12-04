@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
 
-import '../../domain/models/menu_item.dart';
+import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
 
 class MenuPerformanceChip extends StatelessWidget {
   const MenuPerformanceChip({required this.status, super.key});

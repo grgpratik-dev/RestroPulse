@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
-import 'package:restropulse/src/app/theme/app_radius.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
-import 'package:restropulse/src/core/widgets/app_card.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_card.dart';
 
-import 'sales_history_data.dart';
+import 'package:restropulse/src/features/sales/presentation/widgets/sales_history_data.dart';
 
 class SalesHistoryTrendCard extends StatelessWidget {
   const SalesHistoryTrendCard({

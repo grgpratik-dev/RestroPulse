@@ -1,19 +1,21 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
-import '../../../../app/router/app_route.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
-import '../../../../core/widgets/app_add_floating_action_button.dart';
-import '../../../../core/widgets/app_confirmation_dialog.dart';
-import '../../../../core/widgets/app_feature_header.dart';
-import '../../../../core/widgets/app_period_selector.dart';
-import '../../domain/models/menu_item.dart';
-import '../widgets/menu_item_card.dart';
-import '../widgets/menu_performance_highlights.dart';
-import '../widgets/menu_states.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
+import 'package:restropulse/src/core/shared/widgets/app_add_floating_action_button.dart';
+import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
+import 'package:restropulse/src/core/shared/widgets/app_feature_header.dart';
+import 'package:restropulse/src/core/shared/widgets/app_period_selector.dart';
+import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_card.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_performance_highlights.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_states.dart';
 
 enum MenuViewState { loaded, empty, loading, error }
 
@@ -150,9 +152,7 @@ class _MenuScreenState extends State<MenuScreen> {
     final item = await context.pushNamed<MenuItem>(AppRoute.addMenuItem.name);
     if (!mounted || item == null) return;
     setState(() => _items.insert(0, item));
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Menu item added')));
+    showToast(context, message: 'Menu item added', type: ToastType.success);
   }
 
   Future<void> _openDetails(MenuItem item) async {
@@ -169,9 +169,7 @@ class _MenuScreenState extends State<MenuScreen> {
       _items.removeWhere((entry) => entry.id == item.id);
       _normalizeCategorySelection();
     });
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Menu item deleted')));
+    showToast(context, message: 'Menu item deleted', type: ToastType.success);
   }
 
   Future<void> _handleItemAction(MenuItem item, String action) async {
@@ -212,9 +210,7 @@ class _MenuScreenState extends State<MenuScreen> {
       _items.removeWhere((entry) => entry.id == item.id);
       _normalizeCategorySelection();
     });
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Menu item deleted')));
+    showToast(context, message: 'Menu item deleted', type: ToastType.success);
   }
 
   void _normalizeCategorySelection() {

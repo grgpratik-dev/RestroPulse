@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:restropulse/gen/assets.gen.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
-import 'package:restropulse/src/core/widgets/app_name.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_name.dart';
 
 class BrandHeader extends StatelessWidget {
   const BrandHeader({super.key});

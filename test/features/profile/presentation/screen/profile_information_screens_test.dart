@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restropulse/src/app/theme/app_theme.dart';
+import 'package:restropulse/src/core/theme/app_theme.dart';
 import 'package:restropulse/src/features/profile/presentation/screen/edit_restaurant/edit_restaurant_screen.dart';
 import 'package:restropulse/src/features/profile/presentation/screen/personal_informatin/personal_information_screen.dart';
+import '../../../../support/toast_test_helpers.dart';
 
 void main() {
   testWidgets('edits restaurant-specific information', (tester) async {
@@ -28,6 +29,8 @@ void main() {
 
     expect(saved, isTrue);
     expect(find.text('Restaurant details updated.'), findsOneWidget);
+
+    await letToastsExpire(tester);
   });
 
   testWidgets('keeps personal information separate from restaurant details', (
@@ -58,5 +61,7 @@ void main() {
 
     expect(saved, isTrue);
     expect(find.text('Personal information updated.'), findsOneWidget);
+
+    await letToastsExpire(tester);
   });
 }

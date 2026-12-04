@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_spacing.dart';
-import '../../domain/models/expense.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/features/expenses/domain/models/expense.dart';
 
 class ExpenseFilterSelection {
   const ExpenseFilterSelection({

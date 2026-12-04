@@ -1,8 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../domain/entities/country.dart';
-import '../../../domain/repositories/country_repository.dart';
-import 'choose_country_state.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/entities/country.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/repositories/country_repository.dart';
+import 'package:restropulse/src/features/restaurant_access/presentation/cubits/choose_country/choose_country_state.dart';
 
 final class ChooseCountryCubit extends Cubit<ChooseCountryState> {
   ChooseCountryCubit(this._repository) : super(const ChooseCountryState());

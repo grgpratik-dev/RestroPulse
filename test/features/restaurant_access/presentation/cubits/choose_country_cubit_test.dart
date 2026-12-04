@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:restropulse/src/core/errors/failures.dart';
+import 'package:restropulse/src/core/error/failure.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/country.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/country_repository.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/cubits/choose_country/choose_country_cubit.dart';

@@ -2,10 +2,10 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../domain/models/report_data.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_card.dart';
+import 'package:restropulse/src/features/reports/domain/models/report_data.dart';
 
 class RevenueExpensesChart extends StatelessWidget {
   const RevenueExpensesChart({required this.points, super.key});

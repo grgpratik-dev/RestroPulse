@@ -1,4 +1,4 @@
-import '../../app/config/regex_config.dart';
+import 'package:restropulse/src/core/config/regex_config.dart';
 
 extension Validator on String {
   bool isValidEmail() {

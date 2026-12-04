@@ -1,15 +1,17 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/gen/assets.gen.dart';
-import 'package:restropulse/src/app/router/app_route.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
-import 'package:restropulse/src/core/widgets/app_dialogs.dart';
-import 'package:restropulse/src/core/widgets/app_divider.dart';
-import 'package:restropulse/src/core/widgets/app_footer.dart';
-import 'package:restropulse/src/core/widgets/app_text_form_field.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_dialogs.dart';
+import 'package:restropulse/src/core/shared/widgets/app_divider.dart';
+import 'package:restropulse/src/core/shared/widgets/app_footer.dart';
+import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 import 'package:restropulse/src/features/auth/presentation/cubits/auth/auth_cubit.dart';
 import 'package:restropulse/src/features/auth/presentation/screens/widgets/brand_header.dart';
 import 'package:restropulse/src/features/auth/presentation/screens/widgets/fields_label_widget.dart';
@@ -44,13 +46,11 @@ class _AuthScreenState extends State<AuthScreen> {
         }
         if (state.status == AuthStatus.otpRequestFailure) {
           context.pop();
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(state.message ?? 'Could not send the code.'),
-              ),
-            );
+          showToast(
+            context,
+            message: state.message ?? 'Could not send the code.',
+            type: ToastType.error,
+          );
         }
         if (state.status == AuthStatus.otpSent) {
           context.pop();
@@ -60,15 +60,11 @@ class _AuthScreenState extends State<AuthScreen> {
           }
         }
         if (state.status == AuthStatus.googleSignInFailure) {
-          ScaffoldMessenger.of(context)
-            ..hideCurrentSnackBar()
-            ..showSnackBar(
-              SnackBar(
-                content: Text(
-                  state.message ?? 'Could not sign in with Google.',
-                ),
-              ),
-            );
+          showToast(
+            context,
+            message: state.message ?? 'Could not sign in with Google.',
+            type: ToastType.error,
+          );
         }
       },
       child: Scaffold(

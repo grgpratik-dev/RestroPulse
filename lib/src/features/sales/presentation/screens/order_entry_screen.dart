@@ -1,10 +1,12 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
-import 'package:restropulse/src/app/theme/app_radius.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
-import 'package:restropulse/src/core/widgets/app_card.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_card.dart';
 import 'package:restropulse/src/features/sales/domain/models/sales_order.dart';
 import 'package:restropulse/src/features/sales/presentation/widgets/order_composer_widgets.dart';
 
@@ -362,8 +364,10 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
 
   Future<void> _saveOrder() async {
     if (_subtotal == 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Add at least one menu item.')),
+      showToast(
+        context,
+        message: 'Add at least one menu item.',
+        type: ToastType.warning,
       );
       return;
     }
@@ -395,26 +399,27 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
           _notes = null;
           _isSaving = false;
         });
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Order saved. Ready for the next bill.'),
-          ),
+        showToast(
+          context,
+          message: 'Order saved. Ready for the next bill.',
+          type: ToastType.success,
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(_isEditing ? 'Order updated' : 'Order saved')),
+        showToast(
+          context,
+          message: _isEditing ? 'Order updated' : 'Order saved',
+          type: ToastType.success,
         );
         Navigator.of(context).pop(true);
       }
     } on Exception {
       if (!mounted) return;
       setState(() => _isSaving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
+      showToast(
+        context,
+        message:
             "Couldn't save order. Your order is still here. Check your connection and try again.",
-          ),
-        ),
+        type: ToastType.error,
       );
     }
   }

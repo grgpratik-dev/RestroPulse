@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class IssueCategorySelector extends StatelessWidget {
   const IssueCategorySelector({

@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'package:fpdart/fpdart.dart';
-import 'package:restropulse/src/core/errors/failures.dart';
+import 'package:restropulse/src/core/error/failure.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/access_management.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/access_management_repository.dart';
 

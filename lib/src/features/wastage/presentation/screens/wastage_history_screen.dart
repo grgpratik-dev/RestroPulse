@@ -3,15 +3,15 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../app/router/app_route.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/icons/app_icons.dart';
-import '../../../../core/widgets/app_period_selector.dart';
-import '../../domain/models/wastage.dart';
-import '../widgets/wastage_history_filter_sheet.dart';
-import '../widgets/wastage_history_widgets.dart';
-import 'wastage_details_screen.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_period_selector.dart';
+import 'package:restropulse/src/features/wastage/domain/models/wastage.dart';
+import 'package:restropulse/src/features/wastage/presentation/widgets/wastage_history_filter_sheet.dart';
+import 'package:restropulse/src/features/wastage/presentation/widgets/wastage_history_widgets.dart';
+import 'package:restropulse/src/features/wastage/presentation/screens/wastage_details_screen.dart';
 
 enum WastageHistoryPeriod {
   week('1W'),

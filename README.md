@@ -29,3 +29,5 @@ RestroPulse is being developed with a **mobile-first approach**, making it pract
 The initial version is built using **Flutter** with **Supabase** as the backend, keeping the project simple, fast to develop, and easy to improve based on real-world usage in my own restaurant.
 
 The long-term vision is for RestroPulse to become a lightweight decision-support tool that helps restaurant owners move beyond simply knowing their revenue and instead understand whether their restaurant is actually **healthy, profitable, and improving**.
+
+The full product and application spec is in [RESTROPULSE_PRODUCT_SPEC.md](RESTROPULSE_PRODUCT_SPEC.md).

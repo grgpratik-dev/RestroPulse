@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/features/sales/domain/models/sales_order.dart';
 
-import 'sales_order_card.dart';
+import 'package:restropulse/src/features/sales/presentation/widgets/sales_order_card.dart';
 
 class RecentOrdersSection extends StatelessWidget {
   const RecentOrdersSection({

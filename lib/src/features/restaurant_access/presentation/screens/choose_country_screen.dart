@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restropulse/src/app/router/app_route.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
-import 'package:restropulse/src/app/theme/app_radius.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
-import 'package:restropulse/src/core/widgets/app_button.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_button.dart';
 
-import '../../domain/entities/country.dart';
-import '../cubits/choose_country/choose_country_cubit.dart';
-import '../cubits/choose_country/choose_country_state.dart';
-import '../widgets/country_picker_sheet.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/entities/country.dart';
+import 'package:restropulse/src/features/restaurant_access/presentation/cubits/choose_country/choose_country_cubit.dart';
+import 'package:restropulse/src/features/restaurant_access/presentation/cubits/choose_country/choose_country_state.dart';
+import 'package:restropulse/src/features/restaurant_access/presentation/widgets/country_picker_sheet.dart';
 
 class ChooseCountryScreen extends StatelessWidget {
   const ChooseCountryScreen({

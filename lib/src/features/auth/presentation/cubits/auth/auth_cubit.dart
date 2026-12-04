@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:restropulse/src/core/errors/failures.dart';
-import 'package:restropulse/src/core/usecase/usecase.dart';
+import 'package:restropulse/src/core/error/failure.dart';
+import 'package:restropulse/src/core/usecases/usecase.dart';
 import 'package:restropulse/src/features/auth/domain/usecases/request_otp_usecase.dart';
 import 'package:restropulse/src/features/auth/domain/usecases/sign_in_with_google_usecase.dart';
 import 'package:restropulse/src/features/auth/domain/usecases/verify_otp_params.dart';

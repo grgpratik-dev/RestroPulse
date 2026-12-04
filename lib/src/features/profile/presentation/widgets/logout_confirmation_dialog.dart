@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:restropulse/src/core/widgets/app_confirmation_dialog.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class LogoutConfirmationDialog extends StatelessWidget {
   const LogoutConfirmationDialog({

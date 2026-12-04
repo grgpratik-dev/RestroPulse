@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:restropulse/src/core/errors/failures.dart';
-import 'package:restropulse/src/core/usecase/usecase.dart';
+import 'package:restropulse/src/core/error/failure.dart';
+import 'package:restropulse/src/core/usecases/usecase.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/restaurant_access.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/restaurant_access_repository.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/usecases/get_current_restaurant_access_usecase.dart';
@@ -26,7 +26,7 @@ void main() {
     });
 
     test('returns failure when repository fails', () async {
-      const failure = SupabaseFailure('Network error');
+      const failure = AuthFailure('Network error');
       final repository = _FakeRestaurantAccessRepository(
         result: const Left(failure),
       );

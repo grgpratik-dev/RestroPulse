@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/gen/assets.gen.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
-import 'package:restropulse/src/core/widgets/app_bottom_navigation_bar.dart';
-import 'package:restropulse/src/core/widgets/app_name.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/shared/widgets/app_bottom_navigation_bar.dart';
+import 'package:restropulse/src/core/shared/widgets/app_name.dart';
 
-import '../../../../app/router/app_route.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
 
 class MainScreen extends StatelessWidget {
   const MainScreen({super.key, required this.navigationShell});

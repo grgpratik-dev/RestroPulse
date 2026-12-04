@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import 'package:restropulse/src/core/icons/app_icons.dart';
-import '../../domain/models/sales_order.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/features/sales/domain/models/sales_order.dart';
 
 String orderChannelIconAsset(OrderChannel channel) => switch (channel) {
   OrderChannel.dineIn => AppIcons.orderDineIn,

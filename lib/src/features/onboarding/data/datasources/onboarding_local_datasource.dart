@@ -1,6 +1,6 @@
 import 'package:restropulse/src/core/services/storage/shared_preferences_service.dart';
 
-import '../../../../core/constants/storage_keys.dart';
+import 'package:restropulse/src/core/constants/storage_keys.dart';
 
 abstract interface class OnboardingLocalDataSource {
   Future<bool> hasCompletedOnboarding();

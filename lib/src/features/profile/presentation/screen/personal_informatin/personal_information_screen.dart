@@ -1,15 +1,17 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
-import 'package:restropulse/src/core/bloc/image_picker/image_picker_bloc.dart';
-import 'package:restropulse/src/core/widgets/app_image_picker_bottom_sheet.dart';
-import 'package:restropulse/src/core/widgets/app_text_form_field.dart';
+import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
+import 'package:restropulse/src/core/shared/widgets/app_image_picker_bottom_sheet.dart';
+import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 
-import '../../../../../app/theme/app_colors.dart';
-import '../../../../../app/theme/app_spacing.dart';
-import '../../widgets/profile_form_widgets.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/features/profile/presentation/widgets/profile_form_widgets.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class PersonalInformationScreen extends StatelessWidget {
   const PersonalInformationScreen({this.onSaved, super.key});
@@ -180,10 +182,10 @@ class _PersonalInformationFormState extends State<_PersonalInformationForm> {
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     widget.onSaved?.call();
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Personal information updated.')),
-      );
+    showToast(
+      context,
+      message: 'Personal information updated.',
+      type: ToastType.success,
+    );
   }
 }

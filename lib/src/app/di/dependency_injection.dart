@@ -1,9 +1,9 @@
-import 'package:restropulse/src/features/restaurant_access/data/datasources/access_management_datasource.dart';
+import 'package:restropulse/src/features/restaurant_access/data/datasources/access_management_remote_datasource.dart';
 import 'package:restropulse/src/features/restaurant_access/data/repositories/access_management_repository_impl.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/access_management_repository.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/cubits/join_restaurant/join_restaurant_cubit.dart';
-import 'package:restropulse/src/features/profile/presentation/cubits/members_access/members_access_cubit.dart';
-import 'package:restropulse/src/features/restaurant_access/data/datasources/create_restaurant_datasource.dart';
+import 'package:restropulse/src/app/cubits/members_access/members_access_cubit.dart';
+import 'package:restropulse/src/features/restaurant_access/data/datasources/create_restaurant_remote_datasource.dart';
 import 'package:restropulse/src/features/restaurant_access/data/repositories/create_restaurant_repository_impl.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/create_restaurant_repository.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/cubits/create_restaurant/create_restaurant_cubit.dart';
@@ -16,8 +16,10 @@ import 'package:restropulse/src/features/restaurant_access/presentation/cubits/r
 import 'package:get_it/get_it.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:restropulse/src/app/session/app_session_controller.dart';
-import 'package:restropulse/src/core/services/network/google_service.dart';
-import 'package:restropulse/src/core/services/network/supabase_service.dart';
+import 'package:restropulse/src/core/services/google/google_service.dart';
+import 'package:restropulse/src/core/services/network/internet_connection_service.dart';
+import 'package:restropulse/src/core/services/timezone/timezone_service.dart';
+import 'package:restropulse/src/core/services/supabase/supabase_service.dart';
 import 'package:restropulse/src/features/auth/data/datasources/auth_remote_datasource.dart';
 import 'package:restropulse/src/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:restropulse/src/features/auth/domain/repositories/auth_repository.dart';
@@ -26,7 +28,7 @@ import 'package:restropulse/src/features/auth/domain/usecases/sign_in_with_googl
 import 'package:restropulse/src/features/auth/domain/usecases/sign_out_usecase.dart';
 import 'package:restropulse/src/features/auth/domain/usecases/verify_otp_usecase.dart';
 import 'package:restropulse/src/features/auth/presentation/cubits/auth/auth_cubit.dart';
-import 'package:restropulse/src/features/auth/presentation/cubits/sign_out/sign_out_cubit.dart';
+import 'package:restropulse/src/app/cubits/sign_out/sign_out_cubit.dart';
 import 'package:restropulse/src/features/onboarding/data/datasources/onboarding_local_datasource.dart';
 import 'package:restropulse/src/features/restaurant_access/data/datasources/restaurant_access_remote_datasource.dart';
 import 'package:restropulse/src/features/restaurant_access/data/repositories/restaurant_access_repository_impl.dart';
@@ -34,11 +36,11 @@ import 'package:restropulse/src/features/restaurant_access/domain/repositories/r
 import 'package:restropulse/src/features/restaurant_access/domain/usecases/get_current_restaurant_access_usecase.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/bloc/image_picker/image_picker_bloc.dart';
-import '../../core/services/media/image_picker_service.dart';
-import '../../core/services/storage/secure_storage_service.dart';
-import '../../core/services/storage/shared_preferences_service.dart';
-import '../../features/onboarding/presentation/bloc/onboarding_bloc.dart';
+import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
+import 'package:restropulse/src/core/services/media/image_picker_service.dart';
+import 'package:restropulse/src/core/services/storage/secure_storage_service.dart';
+import 'package:restropulse/src/core/services/storage/shared_preferences_service.dart';
+import 'package:restropulse/src/features/onboarding/presentation/bloc/onboarding_bloc.dart';
 
 // create global get_it(service locator) instance
 final sl = GetIt.instance;
@@ -60,6 +62,10 @@ void initGetIt() {
 void serviceDependencies() {
   sl.registerLazySingleton<SupabaseService>(() => SupabaseService());
   sl.registerLazySingleton<GoogleService>(() => GoogleService());
+  sl.registerLazySingleton<TimezoneService>(TimezoneService.new);
+  sl.registerLazySingleton<InternetConnectionService>(
+    InternetConnectionService.new,
+  );
 
   sl.registerLazySingleton<AppSessionController>(
     () => AppSessionController(
@@ -81,11 +87,11 @@ void serviceDependencies() {
 }
 
 void datasourceDependencies() {
-  sl.registerLazySingleton<AccessManagementDatasource>(
-    () => AccessManagementDatasource(sl()),
+  sl.registerLazySingleton<AccessManagementRemoteDatasource>(
+    () => AccessManagementRemoteDatasourceImpl(sl()),
   );
-  sl.registerLazySingleton<CreateRestaurantDatasource>(
-    () => CreateRestaurantDatasource(sl()),
+  sl.registerLazySingleton<CreateRestaurantRemoteDatasource>(
+    () => CreateRestaurantRemoteDatasourceImpl(sl()),
   );
   // Register your datasource dependencies here
   sl.registerLazySingleton<AuthRemoteDatasource>(
@@ -101,18 +107,20 @@ void datasourceDependencies() {
 
 void repositoryDependencies() {
   sl.registerLazySingleton<AccessManagementRepository>(
-    () => AccessManagementRepositoryImpl(sl()),
+    () => AccessManagementRepositoryImpl(sl(), sl()),
   );
   sl.registerLazySingleton<CreateRestaurantRepository>(
-    () => CreateRestaurantRepositoryImpl(sl()),
+    () => CreateRestaurantRepositoryImpl(sl(), sl(), sl()),
   );
   sl.registerLazySingleton<CountryRepository>(
     () => CountryRepositoryImpl(rootBundle),
   );
   // Register your repository dependencies here
-  sl.registerLazySingleton<AuthRepository>(() => AuthRepositoryImpl(sl()));
+  sl.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<RestaurantAccessRepository>(
-    () => RestaurantAccessRepositoryImpl(sl()),
+    () => RestaurantAccessRepositoryImpl(sl(), sl()),
   );
 }
 
@@ -133,7 +141,9 @@ void usecaseDependencies() {
 void blocDependencies() {
   sl.registerFactory<JoinRestaurantCubit>(() => JoinRestaurantCubit(sl()));
   sl.registerFactory<MembersAccessCubit>(() => MembersAccessCubit(sl()));
-  sl.registerFactory<CreateRestaurantCubit>(() => CreateRestaurantCubit(sl()));
+  sl.registerFactory<CreateRestaurantCubit>(
+    () => CreateRestaurantCubit(sl(), sl()),
+  );
   sl.registerFactory<ChooseCountryCubit>(() => ChooseCountryCubit(sl()));
   // Register your bloc dependencies here
 

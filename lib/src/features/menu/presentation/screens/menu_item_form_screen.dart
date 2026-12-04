@@ -1,15 +1,17 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restropulse/src/core/widgets/app_text_form_field.dart';
+import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 
-import '../../../../app/di/dependency_injection.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/bloc/image_picker/image_picker_bloc.dart';
-import '../../../../core/widgets/app_confirmation_dialog.dart';
-import '../../domain/models/menu_item.dart';
-import '../widgets/menu_item_form_widgets.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/app/di/dependency_injection.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
+import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
+import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_form_widgets.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class MenuItemFormScreen extends StatelessWidget {
   const MenuItemFormScreen({this.item, super.key});
@@ -81,8 +83,10 @@ class _MenuItemFormState extends State<_MenuItemForm> {
       listenWhen: (previous, current) =>
           previous.status != current.status &&
           current.status == ImagePickerStatus.failure,
-      listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(state.errorMessage ?? 'Could not add photo.')),
+      listener: (context, state) => showToast(
+        context,
+        message: state.errorMessage ?? 'Could not add photo.',
+        type: ToastType.error,
       ),
       child: Scaffold(
         appBar: AppBar(

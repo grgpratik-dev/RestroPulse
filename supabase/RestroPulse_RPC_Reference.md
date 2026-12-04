@@ -199,7 +199,7 @@ Returns total expenses, transaction count, previous-period comparison, and large
 - category ranking
 
 ### `get_expenses_by_category()`
-Returns expense totals, counts, and percentage share grouped by category.
+Returns expense totals, counts, and percentage share grouped by category and the expense's own fixed/variable type (`expenses.expense_type`, since 2026-12-04). A category normally gives one row; an expense whose type was overridden appears as a second row for that category.
 
 **Why RPC?**
 - grouped aggregation

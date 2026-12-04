@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/cubits/join_restaurant/join_restaurant_cubit.dart';
 import '../../../../support/fake_access_management_repository.dart';
-import 'package:restropulse/src/app/theme/app_theme.dart';
-import 'package:restropulse/src/core/widgets/app_bottom_navigation_bar.dart';
+import 'package:restropulse/src/core/theme/app_theme.dart';
+import 'package:restropulse/src/core/shared/widgets/app_bottom_navigation_bar.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/join_restaurant_screen.dart';
 
 void main() {

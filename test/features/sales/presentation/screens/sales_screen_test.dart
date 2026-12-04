@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restropulse/src/app/theme/app_theme.dart';
+import 'package:restropulse/src/core/theme/app_theme.dart';
 import 'package:restropulse/src/features/sales/presentation/screens/order_entry_screen.dart';
 import 'package:restropulse/src/features/sales/presentation/screens/sales_screen.dart';
+import '../../../../support/toast_test_helpers.dart';
 
 void main() {
   Future<void> pumpAtMobileSize(WidgetTester tester, Widget child) async {
@@ -55,6 +56,8 @@ void main() {
 
     expect(find.text('Add at least one menu item.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await letToastsExpire(tester);
   });
 
   testWidgets('batch entry saves and prepares the next order', (tester) async {
@@ -67,5 +70,7 @@ void main() {
     expect(find.text('1 orders entered'), findsOneWidget);
     expect(find.text('Order saved. Ready for the next bill.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+
+    await letToastsExpire(tester);
   });
 }

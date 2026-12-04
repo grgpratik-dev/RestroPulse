@@ -1,15 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:restropulse/src/core/enums/enums.dart';
-import 'package:restropulse/src/core/errors/failures.dart';
-import 'package:restropulse/src/core/services/network/supabase_service.dart';
-import 'package:restropulse/src/core/usecase/usecase.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
+import 'package:restropulse/src/core/error/failure.dart';
+import 'package:restropulse/src/core/services/supabase/supabase_service.dart';
+import 'package:restropulse/src/core/usecases/usecase.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/restaurant_access.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/usecases/get_current_restaurant_access_usecase.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../features/onboarding/data/datasources/onboarding_local_datasource.dart';
+import 'package:restropulse/src/features/onboarding/data/datasources/onboarding_local_datasource.dart';
 
 final class AppSessionController extends ChangeNotifier {
   final SupabaseService _supabaseService;
