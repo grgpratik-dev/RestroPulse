@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restropulse/src/app/theme/app_theme.dart';
+import 'package:restropulse/src/core/theme/app_theme.dart';
 import 'package:restropulse/src/features/dashboard/presentation/widgets/restaurant_pulse_card.dart';
 
 void main() {

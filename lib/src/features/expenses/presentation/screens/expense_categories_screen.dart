@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_radius.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/app_confirmation_dialog.dart';
-import '../../../../core/widgets/app_divider.dart';
-import '../../domain/models/expense.dart';
-import '../widgets/expense_category_widgets.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
+import 'package:restropulse/src/core/shared/widgets/app_divider.dart';
+import 'package:restropulse/src/features/expenses/domain/models/expense.dart';
+import 'package:restropulse/src/features/expenses/presentation/widgets/expense_category_widgets.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class ExpenseCategoriesScreen extends StatefulWidget {
   const ExpenseCategoriesScreen({super.key});

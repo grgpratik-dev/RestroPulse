@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_radius.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
-import '../../domain/models/menu_item.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
+import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class MenuPerformanceHighlights extends StatelessWidget {
   const MenuPerformanceHighlights({required this.items, super.key});

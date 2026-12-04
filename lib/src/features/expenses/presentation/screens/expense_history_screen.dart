@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
-import '../../../../app/router/app_route.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/app_period_selector.dart';
-import '../../domain/models/expense.dart';
-import '../widgets/expense_filter_sheet.dart';
-import '../widgets/expense_history_widgets.dart';
-import 'expense_details_screen.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_period_selector.dart';
+import 'package:restropulse/src/features/expenses/domain/models/expense.dart';
+import 'package:restropulse/src/features/expenses/presentation/widgets/expense_filter_sheet.dart';
+import 'package:restropulse/src/features/expenses/presentation/widgets/expense_history_widgets.dart';
+import 'package:restropulse/src/features/expenses/presentation/screens/expense_details_screen.dart';
 
 class ExpenseHistoryScreen extends StatefulWidget {
   const ExpenseHistoryScreen({

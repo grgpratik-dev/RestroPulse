@@ -1,19 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/app_period_selector.dart';
-import '../../domain/models/sales_order.dart';
-import '../widgets/order_channel_filter.dart';
-import '../widgets/sales_channel_card.dart';
-import '../widgets/sales_history_data.dart';
-import '../widgets/sales_history_trend_card.dart';
-import '../widgets/sales_history_widgets.dart';
-import '../widgets/sales_order_card.dart';
-import 'order_details_screen.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_period_selector.dart';
+import 'package:restropulse/src/features/sales/domain/models/sales_order.dart';
+import 'package:restropulse/src/features/sales/presentation/widgets/order_channel_filter.dart';
+import 'package:restropulse/src/features/sales/presentation/widgets/sales_channel_card.dart';
+import 'package:restropulse/src/features/sales/presentation/widgets/sales_history_data.dart';
+import 'package:restropulse/src/features/sales/presentation/widgets/sales_history_trend_card.dart';
+import 'package:restropulse/src/features/sales/presentation/widgets/sales_history_widgets.dart';
+import 'package:restropulse/src/features/sales/presentation/widgets/sales_order_card.dart';
+import 'package:restropulse/src/features/sales/presentation/screens/order_details_screen.dart';
 
 class SalesHistoryScreen extends StatefulWidget {
   const SalesHistoryScreen({this.initialDate, super.key});

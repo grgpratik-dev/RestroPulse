@@ -1,13 +1,15 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
-import 'package:restropulse/src/app/theme/app_radius.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/features/profile/presentation/widgets/help_and_support/faq_tile.dart';
 import 'package:restropulse/src/features/profile/presentation/widgets/help_and_support/support_action_card.dart';
 
-import 'report_problem_screen.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/features/profile/presentation/screen/help_and_support/report_problem_screen.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class HelpAndSupportScreen extends StatefulWidget {
   const HelpAndSupportScreen({super.key});
@@ -166,11 +168,11 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
   }
 
   void _showEmailPlaceholder() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Email support will be available soon.')),
-      );
+    showToast(
+      context,
+      message: 'Email support will be available soon.',
+      type: ToastType.info,
+    );
   }
 
   Future<void> _openReportForm() {

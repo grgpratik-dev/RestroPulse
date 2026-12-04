@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restropulse/src/app/theme/app_theme.dart';
+import 'package:restropulse/src/core/theme/app_theme.dart';
 import 'package:restropulse/src/features/reports/presentation/screen/reports_screen.dart';
 
 void main() {

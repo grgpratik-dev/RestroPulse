@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
-import 'package:restropulse/src/app/theme/app_radius.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
-import 'package:restropulse/src/core/widgets/app_divider.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_divider.dart';
 
 class SettingsSection extends StatelessWidget {
   const SettingsSection({

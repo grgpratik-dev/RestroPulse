@@ -1,12 +1,14 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
-import 'package:restropulse/src/core/widgets/app_text_form_field.dart';
+import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 
-import '../../../../app/theme/app_spacing.dart';
-import '../../domain/models/wastage.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/features/wastage/domain/models/wastage.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class WastageFormScreen extends StatefulWidget {
   const WastageFormScreen({this.entry, super.key});
@@ -286,9 +288,7 @@ class _WastageFormScreenState extends State<WastageFormScreen> {
           unit: _unit,
           notes: _notesController.text.trim(),
         );
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Wastage recorded')));
+    showToast(context, message: 'Wastage recorded', type: ToastType.success);
     Navigator.pop(context, saved);
   }
 }

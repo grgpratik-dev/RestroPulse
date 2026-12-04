@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:restropulse/src/core/errors/failures.dart';
-import 'package:restropulse/src/core/usecase/usecase.dart';
+import 'package:restropulse/src/core/error/failure.dart';
+import 'package:restropulse/src/core/usecases/usecase.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/restaurant_access.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/usecases/get_current_restaurant_access_usecase.dart';
 

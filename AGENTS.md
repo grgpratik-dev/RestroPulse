@@ -1,274 +1,428 @@
-# Project Guidance for AI Coding Agents
+# Agent guide — restropulse
 
-This file is the entry point for AI-assisted development in this Flutter project.
+This is the **one** rules file for every AI coding agent on this project.
+Codex reads it directly; Claude Code reads it through `CLAUDE.md`, which only
+imports this file. Edit rules here, never in `CLAUDE.md`. Read it alongside
+**[DESIGN.md](DESIGN.md)** (UI tokens) and
+**[RESTROPULSE_PRODUCT_SPEC.md](RESTROPULSE_PRODUCT_SPEC.md)** (product rules).
 
-The goal is to ensure generated code follows the architecture, patterns, naming, and development style already established in this repository.
+It follows the same structure and conventions as the `saas` app
+(`~/Projects/saas`), so both codebases read the same way. Where restropulse
+deliberately differs, the section says so.
 
-AI coding agents must work **within the existing architecture** rather than inventing new patterns for individual tasks.
+---
 
-## Required Reading
+## Working across tools (Claude Code ⇄ Codex)
 
-Before implementing or modifying Flutter application code, read:
+The owner switches between Claude Code and Codex when one hits its usage
+limit. Neither tool can see the other's chat or private memory: **the repo is
+the only shared state.** So:
 
-- `docs/ARCHITECTURE.md`
-- `docs/RULES.md`
+1. **Start of a session:** read this file and
+   [docs/HANDOFF.md](docs/HANDOFF.md), then run `git status` and
+   `git log -5`. Continue from the "Next step" in HANDOFF.md unless the
+   owner asks for something else.
+2. **At every milestone, not only at the end:** update `docs/HANDOFF.md`
+   (current task, done, next step, decisions, gotchas) and commit. A tool
+   that hits its limit mid-task cannot write anything more, so the file must
+   already be current.
+3. **Small commits** with messages that say why. `git log` is how the next
+   tool learns what changed.
+4. **Knowledge goes in the repo.** Product rules and decisions go in
+   `RESTROPULSE_PRODUCT_SPEC.md` (§50 is the decision log); engineering rules
+   go here; UI rules in `DESIGN.md`. Never leave something important only in
+   a tool's own memory or chat.
+5. **One spec, one rules file.** Do not create a second spec, rules or notes
+   file next to these; update the existing one.
 
-These documents are authoritative for project architecture and coding conventions.
+### Standing rules from the owner
 
-Before changing an existing feature, also inspect:
+- restropulse and saas must share one coding style and flow. When a
+  convention changes in one (error flow, naming, folder layout, docs), apply
+  or at least flag the same change in the other.
+- Database changes go in **new** migration files under `supabase/migrations/`
+  (a production project is configured in the `justfile`, so applied
+  migrations must not be edited).
+- Commit or push only when the owner asks; work on a branch, not `main`.
 
-1. the affected feature;
-2. a similar existing feature;
-3. existing shared abstractions that may already solve the problem.
+## Project
 
-Do not begin by generating new files before understanding the existing implementation.
+**RestroPulse**: restaurant performance and decision-support app for owners
+(sales, expenses, menu cost, wastage, reports, owner/viewer access). See
+[RESTROPULSE_PRODUCT_SPEC.md](RESTROPULSE_PRODUCT_SPEC.md), the single
+product and application spec: roles, business rules, entities, what is built,
+which backend function each screen uses, and open decisions. Keep it current
+when a rule or the build changes; do not start a second spec file.
 
-## Project Baseline
+### Stack
 
-The project uses:
+| Area             | Choice                                                    |
+| ---------------- | --------------------------------------------------------- |
+| Architecture     | `clean` (feature-first)                                   |
+| State management | `flutter_bloc` (Cubit by default, Bloc when events race)  |
+| Navigation       | `go_router`                                               |
+| Backend          | `supabase` (migrations in `supabase/`, run with `just`)   |
+| Local storage    | SharedPreferences, Secure storage                         |
+| Models / states  | Freezed + `json_serializable` (differs from saas)         |
+| Theme            | static tokens in `core/theme/` (`AppColors`, `AppSpacing`…) |
+| Dark mode        | light only                                                |
+| ScreenUtil       | no                                                        |
+| Localization     | disabled                                                  |
+| Dotenv           | enabled                                                   |
+| Flutter version  | pinned with FVM (`.fvmrc`); run tools as `fvm flutter …`  |
 
-- feature-first organization;
-- pragmatic Clean Architecture;
-- `flutter_bloc`;
-- Cubit for simpler direct state flows;
-- Bloc when explicit event processing or event concurrency provides value;
-- `fpdart` with `Either<Failure, T>` across repository boundaries;
-- Freezed for new Cubit/Bloc states and immutable data/response models;
-- `json_serializable` for JSON serialization;
-- dependency injection through the existing project DI mechanism;
-- composable, Lego-style Flutter UI;
-- feature-local components by default;
-- shared components only after genuine cross-feature reuse.
+### What is real and what is mock
 
-Do not introduce an alternative architecture or competing package for an already-solved concern unless explicitly requested.
+Only **auth** (email OTP, Google) and **restaurant access** (create, join,
+members and join codes) talk to Supabase. Dashboard, sales, expenses, menu,
+wastage and reports are still UI over hardcoded/in-memory data. When you wire
+one of them to the backend, follow `restaurant_access` as the reference
+feature.
 
-## Normal Runtime Flow
+---
 
-For non-trivial business features, the normal flow is:
-
-```text
-Widget / Page
-    ↓
-Cubit or Bloc
-    ↓
-Use Case
-    ↓
-Repository Contract
-    ↓
-Repository Implementation
-    ↓
-Data Source
-    ↓
-External API / Database / SDK
-```
-
-Results normally return through:
-
-```text
-Data Source
-    ↓
-Repository
-    ↓
-Either<Failure, T>
-    ↓
-Use Case
-    ↓
-Cubit / Bloc
-    ↓
-State
-    ↓
-UI
-```
-
-Use Clean Architecture pragmatically. Do not create meaningless layers solely to satisfy a diagram.
-
-## Cubit vs Bloc
-
-Use the simplest state-management abstraction that correctly models the feature.
-
-Prefer **Cubit** when actions map directly to state transitions and no special event-stream behavior is required.
-
-Examples:
-
-- load data;
-- refresh;
-- submit a form;
-- simple CRUD;
-- toggle/select;
-- controlled pagination;
-- straightforward loading/success/failure flows.
-
-Prefer **Bloc** when explicit event processing is useful.
-
-Examples:
-
-- debounce;
-- throttle;
-- restartable work;
-- droppable work;
-- overlapping events;
-- event ordering;
-- concurrent event handling;
-- search-as-you-type;
-- real-time/event-driven flows;
-- pagination combined with search/filter/refresh where events may race.
-
-Do not choose Bloc merely because the state contains a lot of data.
-
-Do not force an event-heavy workflow into Cubit merely to reduce boilerplate.
-
-## State and Models
-
-For new code:
-
-- Cubit/Bloc states use Freezed.
-- API/database response models use Freezed + `json_serializable`.
-- Do not extend `Equatable` on Freezed classes.
-- Existing Equatable code does not need to be migrated unless the task already requires touching it.
-- Domain entities may use Freezed or plain immutable Dart depending on the domain behavior and existing project conventions.
-
-Do not manually edit generated files such as:
-
-- `*.freezed.dart`
-- `*.g.dart`
-
-Modify the source declaration and regenerate instead.
-
-## UI Rules
-
-Screens should primarily compose meaningful widgets.
-
-Feature-only widgets belong in:
+## Architecture (`clean`)
 
 ```text
-features/<feature>/presentation/widgets/
+lib/
+├── main.dart               # calls bootstrap()
+└── src/
+    ├── app/                    # composition: how the app is wired together
+    │   ├── bootstrap.dart      #   dotenv, Supabase, log level, DI, runApp
+    │   ├── app.dart            #   root widget, MaterialApp.router
+    │   ├── di/                 #   what gets registered in the locator (sl)
+    │   ├── routing/            #   AppRoute enum, router, redirect guard
+    │   ├── session/            #   AppSessionController (app-wide session)
+    │   └── cubits/             #   state shared by several features
+    ├── core/                   # infrastructure, reusable by any feature
+    │   ├── config/             #   RegexConfig
+    │   ├── error/              #   Failure, AppErrorHandler, mappers, runTask
+    │   ├── logging/            #   AppLogger facade
+    │   ├── services/           #   supabase/, google/, network/, storage/, media/
+    │   ├── shared/             #   widgets, enums, icons, blocs
+    │   ├── theme/              #   AppTheme + tokens
+    │   ├── usecases/           #   UseCase base contract, NoParams
+    │   └── utils/              #   debouncer, validation, keyboard
+    └── features/<feature>/
+        ├── data/               #   datasources, models, repository impls
+        ├── domain/             #   entities, repo contracts, use cases
+        └── presentation/       #   screens, widgets, cubits/blocs
 ```
 
-Widgets genuinely reused by unrelated features may move to:
+**Dependency direction**, enforced by `test/architecture_test.dart`:
 
 ```text
-core/widgets/
+features/  ->  app/, core/
+app/       ->  core/ (and features, to wire them)
+core/      ->  nothing above it
 ```
 
-Use the rule:
+- `core/` must never import `app/` or `features/`. If core code needs
+  something from above, the shared piece moves down into `core/`, or the
+  importing file moves up into `app/`.
+- Features must not import each other. State shared by several features
+  belongs in `app/` (`app/cubits/sign_out/` and `app/cubits/members_access/`
+  exist for exactly this: the profile screen needs both).
+- Use `package:restropulse/...` imports, never relative ones.
+  `always_use_package_imports` is on in `analysis_options.yaml`. Test helpers
+  under `test/support/` are the one exception (they are outside `lib/`).
+
+**Rules**
+
+- `domain/` is pure Dart: no Flutter imports, no imports from `data/`.
+- `data/` implements contracts from `domain/`, never the reverse.
+- Entities are not models: no `fromJson`/`toJson` on domain entities.
+- Use cases expose a single responsibility (one public `call()`).
+- `presentation/` talks to use cases or repositories, never datasources.
+
+---
+
+## State management (bloc)
+
+- Prefer **Cubit**: load, refresh, submit, toggle, controlled pagination.
+- Use **Bloc** only when event handling itself matters: debounce, throttle,
+  restartable/droppable work, search-as-you-type, racing refresh/filter
+  events (`bloc_concurrency` is available).
+- States are Freezed. Prefer one state class with status/data fields; use a
+  Freezed union only when the states are truly mutually exclusive.
+- `BlocBuilder`/`BlocSelector` for rendering; `BlocListener` for side
+  effects; `BlocConsumer` only when both are needed.
+- Keep handlers thin: delegate to use cases or repositories.
+- One cubit per feature flow; do not share cubits across unrelated features
+  (shared ones live in `app/cubits/`).
+- The page (or a deliberate parent) owns the cubit through
+  `BlocProvider(create: ...)`. Children read the existing instance. Never
+  call `close()` on a provider-created cubit.
+
+---
+
+## Navigation
+
+- All routes are in `lib/src/app/routing/app_router.dart`; route names and
+  paths come from the `AppRoute` enum in `app_route.dart`. Don't scatter
+  route tables elsewhere. (restropulse has one mode, so there is no
+  client/business split like saas.)
+- Navigate by name: `context.goNamed(AppRoute.x.name)` /
+  `context.pushNamed(...)`. No hard-coded path strings in widgets.
+- `go` replaces the stack; `push` pushes on top.
+- Redirects and guards live in `app_redirect.dart`, driven by
+  `AppSessionController`, never inside screens.
+
+---
+
+## Backend (supabase)
+
+- All Supabase calls go through a feature datasource, never from UI.
+- Row Level Security is on for every table; never bypass it in the client.
+- Session persistence is handled by the SDK; no manual token caching.
+- `.env` holds `SUPABASE_URL`/`SUPABASE_PUBLISHABLE_KEY` and their `_DEV_`
+  variants; `isForDevelopment` in `bootstrap.dart` picks one. Google sign-in
+  reads `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_CLIENT_ID`.
+- Schema lives in `supabase/migrations/`; use the `justfile`
+  (`just start`, `just reset`, `just migration <name>`, `just push`).
+  Backend functions are documented in
+  [supabase/RestroPulse_RPC_Reference.md](supabase/RestroPulse_RPC_Reference.md).
+
+---
+
+## Networking
+
+The app talks only to Supabase. There is **no HTTP client dependency**. Dio
+was removed because nothing called it, and `supabase_flutter` brings its own
+transport.
+
+- All backend access goes through a feature's datasource
+  (`data/datasources/`).
+- Datasources call backend functions through the `SupabaseRpc` extension
+  (`core/services/supabase/supabase_rpc_extension.dart`): `rpcMap`,
+  `rpcRows`, `rpcInt`, `rpcVoid`. The cast lives there once.
+- When a custom backend arrives: add the HTTP client back to `pubspec.yaml`
+  and add a mapping branch to `AppErrorHandler`. Do not interpret status
+  codes at call sites.
+
+---
+
+## Errors and failures
+
+The exception/`Either` boundary is the **repository**:
 
 ```text
-Local first.
-Shared when proven.
+datasource  throws (Supabase exceptions, like the SDK it wraps)
+repository  runTask(connection:) -> AppErrorHandler.toFailure() -> Either<Failure, T>
+use case    Either<Failure, T>
+cubit       folds into state: status + message/Failure
+screen      BlocListener presents it
 ```
 
-Do not extract trivial widgets merely to reduce line count.
+- Datasources **throw** and return **raw data** (`Map<String, dynamic>`,
+  a list of maps, a record of rows). They never call `fromJson`. No
+  `try`/`catch` unless the `catch` does something real.
+- Repositories take the datasource and `InternetConnectionService` by
+  constructor, and wrap every method in
+  `runTask(() async { ... }, connection: _connection)`. Offline answers
+  `NetworkFailure` without sending anything. The repository is where raw
+  data becomes a model and then an entity. No hand-written
+  `try`/`catch` → `Failure` in repositories. (Sign-out skips the
+  connection check on purpose: it must work offline.)
+- A repository that needs its own message for a local problem may `throw` a
+  `Failure` inside `runTask`; `AppErrorHandler` passes it through unchanged
+  (see `CountryRepositoryImpl`).
+- Everything error-related lives in `core/error/`: the `Failure` hierarchy,
+  `AppErrorHandler`, `supabase_failure_mapper.dart`,
+  `google_sign_in_failure_mapper.dart` and `runTask()`.
+- `AppErrorHandler.toFailure()` is the single entry point. Add new mappings
+  in the mappers, never at a call site.
+- Supabase errors are mapped by **error code**, not message text. The one
+  exception is `P0001`: our own database functions `raise exception '...'`
+  with the default code, so the known messages are listed in
+  `_raisedMessages` in the mapper. Add a line there when a new backend
+  function raises something the user can act on; anything unlisted gets the
+  generic message.
+- `Failure` is **sealed**: switch over it exhaustively. Subtypes:
+  `NetworkFailure`, `TimeoutFailure`, `ServerFailure`, `AuthFailure`,
+  `NotFoundFailure`, `ValidationFailure` (carries `fieldErrors`),
+  `RateLimitFailure`, `CacheFailure`, `UnknownFailure`, and
+  `AuthCancelledFailure` (user closed the Google sheet; stay quiet).
+- `Failure.message` is user-facing; `Failure.cause` is the original error and
+  is for logs only. Never render it, and never show a raw backend message.
+- `runTask()` reports but does **not** present: no toasts, no navigation.
+- Cubits put the failure message in their state. Toasts, dialogs and
+  navigation happen in a `BlocListener`, never inside a cubit, and never by
+  passing `BuildContext` into one.
 
-Do not place business logic or direct data access in widgets.
+---
 
-## Side Effects
+## Services & shared conventions
 
-Cubit/Bloc must not contain:
+- Services are plain classes registered as lazy singletons in
+  `serviceDependencies()` (`app/di/dependency_injection.dart`) and resolved
+  with `sl<ClassName>()`, never a `static instance`.
+- Depend on collaborators by constructor injection. Only the DI file and a
+  page's `BlocProvider(create:)` resolve from `sl`; never resolve it inside
+  a repository, use case or cubit.
+- Feature-specific backend code is a **datasource** in that feature's
+  `data/datasources/`, not a service in `core/services/`. `core/services/`
+  is for app-wide infrastructure (Supabase client, Google, connectivity,
+  storage, media).
+- Datasources are an abstract class plus `...Impl`, named
+  `<Thing>RemoteDatasource`.
+- Data models are named by role: a request body is `..._request_model.dart`
+  (`XRequestModel`); something parsed from the server or an asset is
+  `..._response_model.dart` (`XResponseModel`). They are Freezed +
+  `json_serializable` and expose `toEntity()`.
+- Never pass `BuildContext` into services or cubits.
+- Notifications: one system only, `showToast(context, message:, type:)`
+  (`core/shared/helpers/show_toast.dart`), typed by `ToastType`
+  (`info`, `success`, `warning`, `error`). Built on `FToast` (Flutter
+  overlay). Do not use `Fluttertoast.showToast`: that is the native path and
+  Android 11+ ignores every styling property. Do not reintroduce `SnackBar`
+  or `ScaffoldMessenger`. Show the toast before popping a screen, since it
+  needs a mounted context. Confirmations go through `AppConfirmationDialog`.
+- Logging: `AppLogger` (`core/logging/app_logger.dart`), never `print()` and
+  never the `logger` package directly. Levels `debug` / `info` / `warning` /
+  `error`, filtered by `AppLogger.minimumLevel`, which `bootstrap()` sets
+  (warnings and up in release). Attach a crash reporter to
+  `AppLogger.onRecord`.
+- Never log PII: emails, tokens, user content.
+- No barrel files. Import the file that defines the symbol, by its full
+  `package:restropulse/...` path. `test/architecture_test.dart` fails if a
+  barrel appears.
+- File names `snake_case.dart`; classes `PascalCase`; private members
+  `_camelCase`.
+- Prefer `const` constructors; avoid `dynamic` without justification.
+- No empty `catch` blocks: log, map to a failure, or rethrow.
+- Do not add packages that duplicate existing stack choices.
+- Never edit generated files (`*.freezed.dart`, `*.g.dart`,
+  `lib/gen/`). Change the source and run build_runner.
 
-- `BuildContext`;
-- `Navigator`;
-- `ScaffoldMessenger`;
-- dialog presentation;
-- route objects;
-- direct UI manipulation.
+### Dart / Flutter anti-patterns
 
-Use presentation listeners for one-off UI effects:
+- No business logic in widget `build()` methods.
+- No direct backend or network calls from presentation widgets.
+- No heavy logic inside cubit/bloc handlers; delegate outward.
+- Keep a feature's screen simple. Flutter is composed of widget blocks, so
+  lean on that. Extract a section into its own widget under that feature's
+  `presentation/widgets/` only when it earns it (real layout, its own state,
+  or reuse). Don't extract a section that is already small.
+- Local first, shared when proven: a widget moves to `core/shared/widgets/`
+  only once unrelated features really reuse it.
 
-- `BlocListener` for side effects;
-- `BlocBuilder` / `BlocSelector` for rendering;
-- `BlocConsumer` only when both are genuinely needed.
+---
 
-## Dependency Injection and Ownership
+## Key packages
 
-Use constructor injection inside classes.
+- `go_router`: declarative routing
+- `flutter_bloc`, `bloc_concurrency`: state management
+- `fpdart`: `Either<Failure, T>` at the repository boundary
+- `freezed`, `json_serializable`: states and models
+- `supabase_flutter`, `google_sign_in`
+- `internet_connection_checker_plus`: offline check in `runTask`
+- `get_it`: service locator (`sl`)
+- `shared_preferences`, `flutter_secure_storage`
+- `image_picker`, `flutter_timezone`
+- `fluttertoast` (`FToast` only, through `showToast`)
+- `fl_chart`, `flutter_svg`, `lottie`
+- `flutter_dotenv`, `flutter_gen` (assets and fonts)
 
-Do not resolve arbitrary dependencies from the service locator inside repositories, use cases, Cubits, or Blocs.
+---
 
-A page or deliberate parent scope normally owns a feature Cubit/Bloc through `BlocProvider`.
+## How to add a new feature
 
-Child widgets should consume the existing instance rather than creating duplicate state owners.
+1. Create the domain entity and repository contract under
+   `lib/src/features/<feature>/domain/`.
+2. Add use case(s) in `domain/usecases/`, each extending
+   `UseCase<T, Params>` with one `call()`. Use `NoParams` when the operation
+   takes nothing.
+3. Add the datasource (abstract + `Impl`, returns raw data), Freezed
+   response/request models, and the repository implementation (wraps every
+   call in `runTask(connection:)`) under `data/`.
+4. Register datasource, repository and use cases in
+   `lib/src/app/di/dependency_injection.dart` as `registerLazySingleton`,
+   cubits as `registerFactory`. Nothing resolves from `sl` unless it is
+   registered here.
+5. Add the cubit (Freezed state) under `presentation/cubits/`, taking its
+   dependencies through the constructor so tests can fake them.
+6. Build screens and widgets under `presentation/`.
+7. Add the route to `AppRoute` and `app_router.dart`.
+8. Run build_runner, then import new symbols directly; do not add a barrel.
 
-Do not manually close Cubits/Blocs created by `BlocProvider(create: ...)`; the provider owns their lifecycle.
+---
 
-## Error Handling
+## Safe to modify
 
-Repository contracts use:
+| Path                             | Guidance                                                |
+| -------------------------------- | ------------------------------------------------------- |
+| `lib/src/features/**`            | Feature screens, widgets, domain/data/presentation code |
+| `lib/src/core/shared/widgets/**` | Reusable UI components                                  |
+| `test/**`                        | Unit and widget tests                                   |
+| `README.md`                      | Project documentation                                   |
 
-```dart
-Either<Failure, T>
-```
+## Modify with caution
 
-from `fpdart`.
+| Path                                    | Why                                                       |
+| --------------------------------------- | --------------------------------------------------------- |
+| `lib/src/app/routing/**`                | Central navigation and guards; breaks deep links if wrong |
+| `lib/src/app/bootstrap.dart`            | Initialization order (dotenv, Supabase, DI)               |
+| `lib/src/app/session/**`                | Drives every redirect                                     |
+| `lib/src/core/error/**`                 | Every failure the user sees passes through here           |
+| `lib/src/core/theme/**`                 | Global visual system                                      |
+| `supabase/migrations/**`                | Database schema and RLS                                   |
+| `pubspec.yaml`                          | Dependency graph for the whole app                        |
+| `.env`                                  | Secrets; never commit real values                         |
 
-Data sources may throw known infrastructure exceptions.
+## Do not touch
 
-Repository implementations map those exceptions into the shared `Failure` hierarchy.
+| Path                                        | Why                          |
+| ------------------------------------------- | ---------------------------- |
+| `android/`, `ios/`, `web/`, desktop folders | Native project configuration |
+| `.env` with real secrets                    | Security                     |
+| `*.freezed.dart`, `*.g.dart`, `lib/gen/`    | Generated                    |
 
-Do not:
+---
 
-- introduce another result wrapper;
-- leak SDK exceptions across repository boundaries;
-- show raw infrastructure exception messages directly to users.
-
-## Secrets and Configuration
-
-Never hard-code:
-
-- private API keys;
-- service credentials;
-- access tokens;
-- database passwords;
-- backend/admin secrets.
-
-Client-safe configuration should use the project's configuration/environment mechanism.
-
-Secrets that grant privileged backend access must never be shipped inside a Flutter client.
-
-## Scope Discipline
-
-For every task:
-
-1. inspect before creating;
-2. reuse existing abstractions where appropriate;
-3. make the smallest coherent change;
-4. do not refactor unrelated code;
-5. do not introduce a new architecture when the existing one works;
-6. do not add packages without a concrete need;
-7. do not manually edit generated code.
-
-If a larger architectural change appears necessary, surface it rather than silently redesigning the project.
-
-Do not automatically create widget/UI tests for every feature. Only add UI tests when the interaction is complex, critical, or reasonably regression-prone. Prioritize tests for business logic and state behavior.
-
-## Verification
-
-After modifying Dart/Flutter code, run as applicable:
+## Verification after changes
 
 ```bash
-dart format .
-flutter analyze
-flutter test
+fvm flutter pub get
+fvm dart run build_runner build --delete-conflicting-outputs
+fvm dart format .
+fvm flutter analyze
+fvm flutter test
 ```
 
-When generated code is affected, run the project's existing build-runner command before analysis/tests.
+### What to test
 
-Review the final diff for architectural violations and unrelated changes.
+Test things that can silently break and that reading the code will not tell
+you: mapping tables, guards, wiring, layering rules, cubits with real
+branching. Do not test that a one-line delegation delegates. Widget tests
+only for complex or regression-prone interaction.
 
-## Final Self-Check
+Current suite, and why each part exists:
 
-Before considering a task complete, verify:
+| Area                              | Why it is worth a test                                            |
+| --------------------------------- | ----------------------------------------------------------------- |
+| `core/error/` mappers             | Big switch over SDK error codes; a wrong branch is invisible       |
+| `architecture_test`               | Layering rules the compiler cannot enforce                         |
+| `restaurant_access` repositories  | Raw rows → entity, exception → `Failure`, offline short-circuit    |
+| `internet_connection_service`     | The cached "yes" that keeps `runTask` from probing every call      |
+| `app_logger`                      | Level filter and the crash-reporter hook                           |
+| `app_redirect_test`               | Auth and restaurant-access redirect guards                         |
+| Screen tests that save or delete  | Call `letToastsExpire(tester)` (`test/support/`) before ending: a toast's timer outlives the test otherwise |
+| Cubit tests (auth, access)        | State transitions the screens depend on                            |
 
-- Does the code look like it belongs in this repository?
-- Did I inspect and reuse existing patterns?
-- Is Cubit vs Bloc appropriate for the actual event behavior?
-- Are new states/models using the established Freezed convention?
-- Is business logic outside widgets?
-- Is presentation isolated from infrastructure?
-- Does the repository boundary use `Either<Failure, T>`?
-- Are one-off UI effects handled by presentation listeners?
-- Is state ownership clear?
-- Did feature-specific code remain feature-local?
-- Did I avoid duplicate abstractions?
-- Did I avoid exposing secrets?
-- Did I keep the change scoped?
-- Do formatting, analysis, and relevant tests pass?
+Known failing (from before the saas alignment, still to fix):
+`app_redirect_test` (country selection), `create_restaurant_screen_test`,
+`choose_country_screen_test`, `profile_screen_test` (2), and the two splash
+tests in `widget_test.dart`. They test UI that changed after they were
+written.
+
+---
+
+## Hard limits
+
+- Do not disable `flutter_lints` rules without an explanatory comment.
+- Do not call backend or networking code directly from widgets.
+- Do not commit `.env` files containing production secrets.
+- Do not introduce a second state-management, routing, DI or result-wrapper
+  library (`Either<Failure, T>` from `fpdart` is the only one).
+- For UI tokens and spacing, use **[DESIGN.md](DESIGN.md)**.

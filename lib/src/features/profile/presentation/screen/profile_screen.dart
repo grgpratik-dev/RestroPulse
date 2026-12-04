@@ -1,22 +1,24 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
-import 'package:restropulse/src/app/router/app_route.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
-import 'package:restropulse/src/app/theme/app_radius.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
-import 'package:restropulse/src/core/widgets/app_confirmation_dialog.dart';
-import 'package:restropulse/src/features/auth/presentation/cubits/sign_out/sign_out_cubit.dart';
-import 'package:restropulse/src/features/auth/presentation/cubits/sign_out/sign_out_state.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
+import 'package:restropulse/src/app/cubits/sign_out/sign_out_cubit.dart';
+import 'package:restropulse/src/app/cubits/sign_out/sign_out_state.dart';
 
-import '../widgets/logout_confirmation_dialog.dart';
-import '../widgets/logout_tile.dart';
-import '../widgets/profile_header_card.dart';
-import '../widgets/settings_section.dart';
-import '../cubits/members_access/members_access_cubit.dart';
+import 'package:restropulse/src/features/profile/presentation/widgets/logout_confirmation_dialog.dart';
+import 'package:restropulse/src/features/profile/presentation/widgets/logout_tile.dart';
+import 'package:restropulse/src/features/profile/presentation/widgets/profile_header_card.dart';
+import 'package:restropulse/src/features/profile/presentation/widgets/settings_section.dart';
+import 'package:restropulse/src/app/cubits/members_access/members_access_cubit.dart';
 
 part '../widgets/settings_tile.dart';
 part '../widgets/members_access_settings_tile.dart';
@@ -145,23 +147,22 @@ class ProfileScreen extends StatelessWidget {
       listener: (context, state) {
         if (state.status != SignOutStatus.failure) return;
 
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(
-            SnackBar(content: Text(state.message ?? 'Could not log out.')),
-          );
+        showToast(
+          context,
+          message: state.message ?? 'Could not log out.',
+          type: ToastType.error,
+        );
       },
       child: scaffold,
     );
   }
 
   void _showPlaceholder(BuildContext context, String feature) {
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text('$feature settings are coming soon.')),
-      );
+    showToast(
+      context,
+      message: '$feature settings are coming soon.',
+      type: ToastType.info,
+    );
   }
 
   Future<void> _showCurrencySheet(BuildContext context, String currencyCode) {

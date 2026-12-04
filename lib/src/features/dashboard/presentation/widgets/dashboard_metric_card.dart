@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
-import 'package:restropulse/src/app/theme/app_radius.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
-import 'package:restropulse/src/app/theme/app_typography.dart';
-import 'package:restropulse/src/core/widgets/app_card.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
+import 'package:restropulse/src/core/shared/widgets/app_card.dart';
 
 enum MetricStatus { positive, negative, warning, neutral }
 

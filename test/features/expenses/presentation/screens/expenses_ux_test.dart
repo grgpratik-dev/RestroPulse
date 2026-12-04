@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restropulse/src/app/theme/app_theme.dart';
+import 'package:restropulse/src/core/theme/app_theme.dart';
 import 'package:restropulse/src/features/expenses/domain/models/expense.dart';
 import 'package:restropulse/src/features/expenses/presentation/screens/expense_category_details_screen.dart';
 import 'package:restropulse/src/features/expenses/presentation/screens/expense_details_screen.dart';

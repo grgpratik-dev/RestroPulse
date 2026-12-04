@@ -1,5 +1,5 @@
 import 'package:fpdart/fpdart.dart';
-import 'package:restropulse/src/core/errors/failures.dart';
+import 'package:restropulse/src/core/error/failure.dart';
 
 abstract class AuthRepository {
   Future<Either<Failure, void>> requestOtp(String email);

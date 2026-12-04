@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../../domain/entities/access_management.dart';
-import '../../../domain/repositories/access_management_repository.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/entities/access_management.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/repositories/access_management_repository.dart';
 part 'join_restaurant_cubit.freezed.dart';
 
 @freezed

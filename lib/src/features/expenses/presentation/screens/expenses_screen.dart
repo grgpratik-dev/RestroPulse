@@ -1,16 +1,18 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/app_route.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/app_add_floating_action_button.dart';
-import '../../../../core/widgets/app_feature_header.dart';
-import '../../domain/models/expense.dart';
-import '../widgets/expense_category_breakdown.dart';
-import '../widgets/expense_states.dart';
-import '../widgets/expense_summary_card.dart';
-import '../widgets/recent_expenses_list.dart';
-import 'expense_details_screen.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_add_floating_action_button.dart';
+import 'package:restropulse/src/core/shared/widgets/app_feature_header.dart';
+import 'package:restropulse/src/features/expenses/domain/models/expense.dart';
+import 'package:restropulse/src/features/expenses/presentation/widgets/expense_category_breakdown.dart';
+import 'package:restropulse/src/features/expenses/presentation/widgets/expense_states.dart';
+import 'package:restropulse/src/features/expenses/presentation/widgets/expense_summary_card.dart';
+import 'package:restropulse/src/features/expenses/presentation/widgets/recent_expenses_list.dart';
+import 'package:restropulse/src/features/expenses/presentation/screens/expense_details_screen.dart';
 
 enum ExpensesViewState { loaded, noPeriodData, empty, loading, error }
 
@@ -124,9 +126,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       _totalAdjustment += expense.amount;
       _transactionAdjustment += 1;
     });
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Expense added')));
+    showToast(context, message: 'Expense added', type: ToastType.success);
   }
 
   Future<void> _openExpense(Expense expense) async {
@@ -149,9 +149,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       }
     });
     if (result.deleted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Expense deleted')));
+      showToast(context, message: 'Expense deleted', type: ToastType.success);
     }
   }
 

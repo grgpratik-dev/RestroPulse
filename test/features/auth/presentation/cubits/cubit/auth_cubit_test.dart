@@ -1,7 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:restropulse/src/core/errors/failures.dart';
+import 'package:restropulse/src/core/error/failure.dart';
 import 'package:restropulse/src/features/auth/domain/repositories/auth_repository.dart';
 import 'package:restropulse/src/features/auth/domain/usecases/request_otp_usecase.dart';
 import 'package:restropulse/src/features/auth/domain/usecases/sign_in_with_google_usecase.dart';
@@ -57,7 +57,7 @@ void main() {
     'exposes OTP request failures',
     setUp: () {
       repository.signInResult = const Left(
-        SupabaseFailure('Unable to send the code.'),
+        AuthFailure('Unable to send the code.'),
       );
     },
     build: buildCubit,
@@ -79,7 +79,7 @@ void main() {
     'exposes OTP verification failures',
     setUp: () {
       repository.verifyResult = const Left(
-        SupabaseFailure('The code is invalid or expired.'),
+        AuthFailure('The code is invalid or expired.'),
       );
     },
     build: buildCubit,
@@ -112,10 +112,7 @@ void main() {
     'exposes Google sign-in failures',
     setUp: () {
       repository.googleSignInResult = const Left(
-        GoogleSignInFailure(
-          'Google sign-in is currently unavailable.',
-          googleCode: 'providerConfigurationError',
-        ),
+        AuthFailure('Google sign-in is currently unavailable.'),
       );
     },
     build: buildCubit,

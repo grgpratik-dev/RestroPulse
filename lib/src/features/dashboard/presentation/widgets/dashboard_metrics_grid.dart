@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_spacing.dart';
-import 'dashboard_metric_card.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/features/dashboard/presentation/widgets/dashboard_metric_card.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class DashboardMetricsGrid extends StatelessWidget {
   const DashboardMetricsGrid({

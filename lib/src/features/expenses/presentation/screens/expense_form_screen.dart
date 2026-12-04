@@ -1,17 +1,19 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
-import 'package:restropulse/src/core/widgets/app_text_form_field.dart';
+import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 
-import '../../../../app/di/dependency_injection.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/bloc/image_picker/image_picker_bloc.dart';
-import '../../domain/models/expense.dart';
-import '../widgets/expense_receipt_picker.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/app/di/dependency_injection.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
+import 'package:restropulse/src/features/expenses/domain/models/expense.dart';
+import 'package:restropulse/src/features/expenses/presentation/widgets/expense_receipt_picker.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class ExpenseFormScreen extends StatelessWidget {
   const ExpenseFormScreen({this.expense, super.key});
@@ -81,10 +83,10 @@ class _ExpenseFormState extends State<_ExpenseForm> {
       listenWhen: (previous, current) =>
           previous.status != current.status &&
           current.status == ImagePickerStatus.failure,
-      listener: (context, state) => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(state.errorMessage ?? 'Could not attach receipt.'),
-        ),
+      listener: (context, state) => showToast(
+        context,
+        message: state.errorMessage ?? 'Could not attach receipt.',
+        type: ToastType.error,
       ),
       child: Scaffold(
         appBar: AppBar(title: Text(_editing ? 'Edit Expense' : 'Add Expense')),

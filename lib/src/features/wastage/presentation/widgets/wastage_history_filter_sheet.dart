@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_spacing.dart';
-import '../../domain/models/wastage.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/features/wastage/domain/models/wastage.dart';
 
 enum WastageHistorySort {
   newest('Newest first'),

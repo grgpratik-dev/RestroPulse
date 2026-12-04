@@ -1,6 +1,6 @@
 import 'package:fpdart/fpdart.dart';
-import '../../../../core/errors/failures.dart';
-import '../entities/access_management.dart';
+import 'package:restropulse/src/core/error/failure.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/entities/access_management.dart';
 
 abstract class AccessManagementRepository {
   Future<Either<Failure, JoinInvitation>> resolveCode(String code);

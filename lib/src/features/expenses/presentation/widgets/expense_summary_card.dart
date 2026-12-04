@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../app/theme/app_typography.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../domain/models/expense.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
+import 'package:restropulse/src/core/shared/widgets/app_card.dart';
+import 'package:restropulse/src/features/expenses/domain/models/expense.dart';
 
 class ExpenseSummaryCard extends StatelessWidget {
   const ExpenseSummaryCard({

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
 
 class AmbientGlow extends StatelessWidget {
   const AmbientGlow({super.key, required this.size, this.opacity = 0.75});

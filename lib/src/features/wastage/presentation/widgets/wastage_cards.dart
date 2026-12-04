@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/app_divider.dart';
-import '../../../../core/widgets/app_section_heading.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../domain/models/wastage.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_divider.dart';
+import 'package:restropulse/src/core/shared/widgets/app_section_heading.dart';
+import 'package:restropulse/src/core/shared/widgets/app_card.dart';
+import 'package:restropulse/src/features/wastage/domain/models/wastage.dart';
 
 class WastageSummaryCard extends StatelessWidget {
   const WastageSummaryCard({

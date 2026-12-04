@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/features/sales/domain/models/sales_order.dart';
 
 class OrderChannelFilter extends StatelessWidget {

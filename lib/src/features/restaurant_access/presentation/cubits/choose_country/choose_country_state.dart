@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import '../../../domain/entities/country.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/entities/country.dart';
 
 part 'choose_country_state.freezed.dart';
 

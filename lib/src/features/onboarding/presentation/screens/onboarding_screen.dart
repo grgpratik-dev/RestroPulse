@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:restropulse/gen/assets.gen.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/app/session/app_session_controller.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 
 final onboardingData = [

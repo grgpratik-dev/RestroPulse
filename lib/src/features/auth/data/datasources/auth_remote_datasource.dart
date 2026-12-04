@@ -1,5 +1,5 @@
-import 'package:restropulse/src/core/services/network/google_service.dart';
-import 'package:restropulse/src/core/services/network/supabase_service.dart';
+import 'package:restropulse/src/core/services/google/google_service.dart';
+import 'package:restropulse/src/core/services/supabase/supabase_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract class AuthRemoteDatasource {

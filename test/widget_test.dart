@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restropulse/gen/assets.gen.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/features/splash/presentation/screens/splash_screen.dart';
 
 void main() {

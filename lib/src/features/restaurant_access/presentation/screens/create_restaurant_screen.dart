@@ -1,3 +1,5 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -6,18 +8,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
-import 'package:restropulse/src/app/router/app_route.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
-import 'package:restropulse/src/app/theme/app_radius.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
-import 'package:restropulse/src/core/bloc/image_picker/image_picker_bloc.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
-import 'package:restropulse/src/core/widgets/app_image_picker_bottom_sheet.dart';
-import 'package:restropulse/src/core/widgets/app_text_form_field.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_image_picker_bottom_sheet.dart';
+import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
+import 'package:restropulse/src/features/restaurant_access/presentation/widgets/option_picker_sheet.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/widgets/restaurant_logo_selector.dart';
 
-import '../../domain/entities/country.dart';
-import '../cubits/create_restaurant/create_restaurant_cubit.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/entities/country.dart';
+import 'package:restropulse/src/features/restaurant_access/presentation/cubits/create_restaurant/create_restaurant_cubit.dart';
 
 class CreateRestaurantScreen extends StatelessWidget {
   const CreateRestaurantScreen({
@@ -43,7 +46,9 @@ class CreateRestaurantScreen extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => sl<ImagePickerBloc>()),
-        BlocProvider(create: (_) => sl<CreateRestaurantCubit>()),
+        BlocProvider(
+          create: (_) => sl<CreateRestaurantCubit>()..loadOptions(country),
+        ),
       ],
       child: _CreateRestaurantForm(country: country, onCreated: onCreated),
     );
@@ -114,12 +119,10 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
           if (mounted) setState(() => _logo = bytes);
         } catch (_) {
           if (context.mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text(
-                  'Could not read the selected image. Please try another.',
-                ),
-              ),
+            showToast(
+              context,
+              message: 'Could not read the selected image. Please try another.',
+              type: ToastType.error,
             );
           }
         } finally {
@@ -307,20 +310,53 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
                             ),
                             const SizedBox(height: AppSpacing.spaceXs),
                             AppTextFormField(
-                              initialValue:
-                                  widget.country.defaultCurrencyCode ??
-                                  widget.country.currencyCodes.firstOrNull ??
-                                  '',
+                              key: ValueKey(
+                                'restaurant-currency-${state.currencyCode}',
+                              ),
+                              initialValue: state.currencyCode ?? '',
+                              hintText: 'Choose a currency',
                               readOnly: true,
+                              enabled:
+                                  !state.loading && state.restaurantId == null,
+                              onTap: () => _pickCurrency(state),
                               prefixIcon: SvgPicture.asset(
                                 AppIcons.currency,
                                 width: 22,
                                 height: 22,
                               ),
-                              suffixIcon: SvgPicture.asset(
-                                AppIcons.lock_outline_rounded,
-                                width: 20,
-                                height: 20,
+                            ),
+                            const SizedBox(height: AppSpacing.spaceMd),
+                            Text(
+                              'Timezone',
+                              style: theme.textTheme.labelLarge?.copyWith(
+                                color: AppColors.ink,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.spaceXs),
+                            AppTextFormField(
+                              key: ValueKey(
+                                'restaurant-timezone-${state.timezone}',
+                              ),
+                              initialValue:
+                                  state.timezone?.replaceAll('_', ' ') ?? '',
+                              hintText: 'Choose a timezone',
+                              readOnly: true,
+                              enabled:
+                                  !state.loading && state.restaurantId == null,
+                              onTap: () => _pickTimezone(state),
+                              prefixIcon: SvgPicture.asset(
+                                AppIcons.schedule_rounded,
+                                width: 22,
+                                height: 22,
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.spaceXs),
+                            Text(
+                              'Currency and timezone cannot be changed later. '
+                              'The timezone decides when your day starts.',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: AppColors.neutral600,
                               ),
                             ),
                             if (state.message != null)
@@ -366,6 +402,30 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
         ),
       ),
     );
+  }
+
+  Future<void> _pickCurrency(CreateRestaurantState state) async {
+    final cubit = context.read<CreateRestaurantCubit>();
+    final picked = await showOptionPickerSheet(
+      context,
+      title: 'Select currency',
+      searchHint: 'Search currency code',
+      options: state.currencies,
+      selected: state.currencyCode,
+    );
+    if (picked != null) cubit.selectCurrency(picked);
+  }
+
+  Future<void> _pickTimezone(CreateRestaurantState state) async {
+    final cubit = context.read<CreateRestaurantCubit>();
+    final picked = await showOptionPickerSheet(
+      context,
+      title: 'Select timezone',
+      searchHint: 'Search city or region',
+      options: state.timezones,
+      selected: state.timezone,
+    );
+    if (picked != null) cubit.selectTimezone(picked);
   }
 
   void _createRestaurant() {

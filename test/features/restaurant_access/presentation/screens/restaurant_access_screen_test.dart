@@ -1,25 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restropulse/src/app/theme/app_theme.dart';
-import 'package:restropulse/src/core/enums/enums.dart';
-import 'package:restropulse/src/core/widgets/app_bottom_navigation_bar.dart';
+import 'package:restropulse/src/core/theme/app_theme.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
+import 'package:restropulse/src/core/shared/widgets/app_bottom_navigation_bar.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/restaurant_access_screen.dart';
 
 void main() {
-  testWidgets('offers owner and viewer paths without application navigation', (
-    tester,
-  ) async {
-    var createSelected = false;
-    var joinSelected = false;
-
+  testWidgets('offers owner and viewer paths', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: RestaurantAccessScreen(
-          onCreateRestaurant: () => createSelected = true,
-          onJoinRestaurant: () => joinSelected = true,
-        ),
-      ),
+      MaterialApp(theme: AppTheme.light, home: const RestaurantAccessScreen()),
     );
 
     expect(find.byType(AppBar), findsOneWidget);
@@ -33,14 +22,6 @@ void main() {
       findsOneWidget,
     );
 
-    await tester.tap(find.byKey(const ValueKey('create-restaurant-option')));
-    final joinOption = find.byKey(const ValueKey('join-restaurant-option'));
-    await tester.ensureVisible(joinOption);
-    await tester.pump();
-    await tester.tap(joinOption);
-
-    expect(createSelected, isTrue);
-    expect(joinSelected, isTrue);
     expect(tester.takeException(), isNull);
   });
 

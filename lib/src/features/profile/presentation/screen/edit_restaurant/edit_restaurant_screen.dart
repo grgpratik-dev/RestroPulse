@@ -1,13 +1,15 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
-import 'package:restropulse/src/core/bloc/image_picker/image_picker_bloc.dart';
-import 'package:restropulse/src/core/widgets/app_image_picker_bottom_sheet.dart';
-import 'package:restropulse/src/core/widgets/app_text_form_field.dart';
+import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
+import 'package:restropulse/src/core/shared/widgets/app_image_picker_bottom_sheet.dart';
+import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 
-import '../../../../../app/theme/app_colors.dart';
-import '../../../../../app/theme/app_spacing.dart';
-import '../../widgets/profile_form_widgets.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/features/profile/presentation/widgets/profile_form_widgets.dart';
 
 class EditRestaurantScreen extends StatelessWidget {
   const EditRestaurantScreen({this.onSaved, super.key});
@@ -36,27 +38,21 @@ class _EditRestaurantFormState extends State<_EditRestaurantForm> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _phoneController;
-  late final TextEditingController _emailController;
   late final TextEditingController _addressController;
-  late final TextEditingController _cityController;
 
   @override
   void initState() {
     super.initState();
     _nameController = TextEditingController(text: 'Boys to Serve');
     _phoneController = TextEditingController(text: '+977 9800000000');
-    _emailController = TextEditingController(text: 'hello@boystoserve.com');
     _addressController = TextEditingController(text: 'Lakeside Road');
-    _cityController = TextEditingController(text: 'Pokhara, Nepal');
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
-    _emailController.dispose();
     _addressController.dispose();
-    _cityController.dispose();
     super.dispose();
   }
 
@@ -122,15 +118,6 @@ class _EditRestaurantFormState extends State<_EditRestaurantForm> {
 
                     validator: _required('Enter the business phone number'),
                   ),
-                  const SizedBox(height: AppSpacing.spaceMd),
-                  AppTextFormField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.email],
-
-                    validator: _emailValidator,
-                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.spaceXl),
@@ -140,20 +127,11 @@ class _EditRestaurantFormState extends State<_EditRestaurantForm> {
                     'Used to identify this restaurant to members and viewers.',
                 children: [
                   AppTextFormField(
+                    key: const ValueKey('edit-restaurant-location-field'),
                     controller: _addressController,
                     textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-
-                    validator: _required('Enter the restaurant address'),
-                  ),
-                  const SizedBox(height: AppSpacing.spaceMd),
-                  AppTextFormField(
-                    key: const ValueKey('edit-restaurant-location-field'),
-                    controller: _cityController,
-                    textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.done,
-
-                    validator: _required('Enter the city and country'),
+                    validator: _required('Enter the restaurant address'),
                     onFieldSubmitted: (_) => _save(),
                   ),
                 ],
@@ -179,22 +157,13 @@ class _EditRestaurantFormState extends State<_EditRestaurantForm> {
     return null;
   };
 
-  String? _emailValidator(String? value) {
-    final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Enter the business email';
-    if (!email.contains('@') || !email.contains('.')) {
-      return 'Enter a valid email address';
-    }
-    return null;
-  }
-
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     widget.onSaved?.call();
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Restaurant details updated.')),
-      );
+    showToast(
+      context,
+      message: 'Restaurant details updated.',
+      type: ToastType.success,
+    );
   }
 }

@@ -1,13 +1,15 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/app_route.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/app_confirmation_dialog.dart';
-import '../../domain/models/menu_item.dart';
-import '../widgets/menu_item_detail_widgets.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
+import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_detail_widgets.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class MenuItemDetailsScreen extends StatefulWidget {
   const MenuItemDetailsScreen({
@@ -102,8 +104,6 @@ class _MenuItemDetailsScreenState extends State<MenuItemDetailsScreen> {
     );
     if (!mounted || updated == null) return;
     setState(() => _item = updated);
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Menu item updated')));
+    showToast(context, message: 'Menu item updated', type: ToastType.success);
   }
 }

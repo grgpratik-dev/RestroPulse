@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/app_skeleton.dart';
-import '../../../../core/widgets/app_state_message.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_skeleton.dart';
+import 'package:restropulse/src/core/shared/widgets/app_state_message.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class MenuEmptyState extends StatelessWidget {
   const MenuEmptyState({required this.onAddItem, super.key});

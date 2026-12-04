@@ -1,11 +1,13 @@
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:restropulse/src/app/theme/app_colors.dart';
-import 'package:restropulse/src/app/theme/app_radius.dart';
-import 'package:restropulse/src/app/theme/app_spacing.dart';
-import 'package:restropulse/src/core/widgets/app_text_form_field.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 import 'package:restropulse/src/features/profile/presentation/widgets/help_and_support/issue_category_selector.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class ReportProblemScreen extends StatefulWidget {
   const ReportProblemScreen({super.key});
@@ -222,13 +224,11 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
   }
 
   void _showAttachmentPlaceholder() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(
-          content: Text('Screenshot attachments will be available soon.'),
-        ),
-      );
+    showToast(
+      context,
+      message: 'Screenshot attachments will be available soon.',
+      type: ToastType.info,
+    );
   }
 
   Future<void> _submit() async {
@@ -245,10 +245,10 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
     } on Exception {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('We could not submit your report. Please try again.'),
-        ),
+      showToast(
+        context,
+        message: 'We could not submit your report. Please try again.',
+        type: ToastType.error,
       );
     }
   }

@@ -1,10 +1,10 @@
 import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fpdart/fpdart.dart';
-import 'package:restropulse/src/core/errors/failures.dart';
+import 'package:restropulse/src/core/error/failure.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/access_management.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/cubits/join_restaurant/join_restaurant_cubit.dart';
-import 'package:restropulse/src/features/profile/presentation/cubits/members_access/members_access_cubit.dart';
+import 'package:restropulse/src/app/cubits/members_access/members_access_cubit.dart';
 import '../../../../support/fake_access_management_repository.dart';
 
 void main() {

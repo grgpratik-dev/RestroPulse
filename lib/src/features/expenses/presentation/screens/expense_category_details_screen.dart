@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:restropulse/src/core/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
-import '../../../../app/router/app_route.dart';
-import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/widgets/app_card.dart';
-import '../../domain/models/expense.dart';
-import '../widgets/expense_category_icon.dart';
-import '../widgets/expense_detail_widgets.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/shared/widgets/app_card.dart';
+import 'package:restropulse/src/features/expenses/domain/models/expense.dart';
+import 'package:restropulse/src/features/expenses/presentation/widgets/expense_category_icon.dart';
+import 'package:restropulse/src/features/expenses/presentation/widgets/expense_detail_widgets.dart';
 
 class ExpenseCategoryDetailsScreen extends StatelessWidget {
   const ExpenseCategoryDetailsScreen({

@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
-import 'package:restropulse/src/app/router/app_route.dart';
-import 'package:restropulse/src/app/theme/app_theme.dart';
-import 'package:restropulse/src/features/profile/presentation/cubits/members_access/members_access_cubit.dart';
+import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/theme/app_theme.dart';
+import 'package:restropulse/src/app/cubits/members_access/members_access_cubit.dart';
 import 'package:restropulse/src/features/profile/presentation/screen/profile_screen.dart';
 import '../../../../support/fake_access_management_repository.dart';
 
