@@ -11,7 +11,22 @@ short: what is true now, not a diary. History belongs in `git log`.
 
 ## Current task
 
-None in progress. The last session finished the items under "Done recently".
+None in progress.
+
+## Ready for the owner to commit
+
+- **CocoaPods → Swift Package Manager** (2026-12-04): Flutter upgraded to
+  3.47.7 (same as saas) so `fluttertoast` 10 (SPM) can be used; Podfiles,
+  `Podfile.lock`, `ios/Pods` and all Pods references removed from the iOS
+  and macOS projects; Flutter's SPM integration added. Flutter also raised
+  the iOS minimum to **15.0** and migrated to the UIScene lifecycle
+  (`AppDelegate.swift`, `Info.plist`). Commit the new
+  `ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/` and
+  `macos/...swiftpm/` folders too (they pin package versions).
+  Verified: `flutter build ios --simulator --debug` and
+  `flutter build macos --debug` succeed; analyzer clean; tests unchanged.
+- `AppCard` now wraps its child in a transparent `Material`: Flutter 3.47
+  asserts when a `ListTile` sits on a coloured box without one.
 
 ## Next step
 
@@ -45,7 +60,10 @@ None. Add any new product question to spec §50 when it is decided.
 
 ## Gotchas
 
-- Run Flutter through FVM: `fvm flutter …`, `fvm dart …`.
+- Run Flutter through FVM: `fvm flutter …`, `fvm dart …` (3.47.7).
+- iOS/macOS are SPM only: never `pod install` (see AGENTS.md).
+- Not checked on a device yet after the SPM/UIScene change: Google sign-in
+  (its URL scheme is unchanged in Info.plist), image picker, deep links.
 - 6 tests fail and **already failed before** 2026-12-04; they test UI that
   changed after they were written. Do not chase them unless that is the task:
   `app_redirect_test` (country selection), `choose_country_screen_test`,

@@ -40,6 +40,13 @@ the only shared state.** So:
 - restropulse and saas must share one coding style and flow. When a
   convention changes in one (error flow, naming, folder layout, docs), apply
   or at least flag the same change in the other.
+- **iOS and macOS use Swift Package Manager only.** Never run `pod install`
+  or add a Podfile. Before adding a plugin with native code, check it ships a
+  `Package.swift` (in the pub cache: `ios/<plugin>/Package.swift` or
+  `darwin/<plugin>/Package.swift`); if not, find an SPM alternative or ask.
+  Verify with `fvm flutter build ios --simulator --debug --config-only`: no
+  `Podfile` may come back. Same rule as saas.
+- Keep the Flutter version in `.fvmrc` equal to saas's.
 - Database changes go in **new** migration files under `supabase/migrations/`
   (a production project is configured in the `justfile`, so applied
   migrations must not be edited).
@@ -70,7 +77,8 @@ when a rule or the build changes; do not start a second spec file.
 | ScreenUtil       | no                                                        |
 | Localization     | disabled                                                  |
 | Dotenv           | enabled                                                   |
-| Flutter version  | pinned with FVM (`.fvmrc`); run tools as `fvm flutter …`  |
+| Flutter version  | 3.47.7 via FVM (`.fvmrc`), same as saas; run `fvm flutter …` |
+| iOS / macOS deps | Swift Package Manager only (no CocoaPods)                 |
 
 ### What is real and what is mock
 

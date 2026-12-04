@@ -42,7 +42,9 @@ class AppCard extends StatelessWidget {
           ),
         ],
       ),
-      child: child,
+      // A transparent Material so list tiles and ink inside the card paint on
+      // top of its background instead of being hidden by it.
+      child: Material(type: MaterialType.transparency, child: child),
     );
   }
 }
