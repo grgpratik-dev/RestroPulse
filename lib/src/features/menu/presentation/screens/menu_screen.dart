@@ -13,6 +13,7 @@ import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart
 import 'package:restropulse/src/core/shared/widgets/app_feature_header.dart';
 import 'package:restropulse/src/core/shared/widgets/app_period_selector.dart';
 import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
+import 'package:restropulse/src/features/menu/domain/entities/menu_performance.dart';
 import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_card.dart';
 import 'package:restropulse/src/features/menu/presentation/widgets/menu_performance_highlights.dart';
 import 'package:restropulse/src/features/menu/presentation/widgets/menu_states.dart';
@@ -55,6 +56,7 @@ class _MenuScreenState extends State<MenuScreen> {
           items: state.items,
           period: state.period,
           status: state.status,
+          summary: state.summary,
           onPeriodChanged: (period) =>
               context.read<MenuCubit>().setPeriod(period),
           onRetry: () => context.read<MenuCubit>().load(),
@@ -76,6 +78,7 @@ class _MenuScreenState extends State<MenuScreen> {
     required List<MenuItem> items,
     required MenuAnalysisPeriod period,
     required MenuLoadStatus status,
+    MenuPerformanceSummary? summary,
     required ValueChanged<MenuAnalysisPeriod> onPeriodChanged,
     required VoidCallback onRetry,
   }) {
@@ -121,9 +124,15 @@ class _MenuScreenState extends State<MenuScreen> {
               onChanged: onPeriodChanged,
             ),
             const SizedBox(height: AppSpacing.spaceLg),
-            if (analysisItems.any((item) => item.unitsSold > 0)) ...[
+            if (status == MenuLoadStatus.loaded &&
+                (widget.useBackend
+                    ? summary != null && analysisItems.isNotEmpty
+                    : analysisItems.any((item) => item.unitsSold > 0))) ...[
               IntrinsicHeight(
-                child: MenuPerformanceHighlights(items: analysisItems),
+                child: MenuPerformanceHighlights(
+                  items: analysisItems,
+                  summary: summary,
+                ),
               ),
               const SizedBox(height: AppSpacing.spaceXl),
             ],
@@ -181,9 +190,9 @@ class _MenuScreenState extends State<MenuScreen> {
           MenuItemCard(
             item: item,
             demandMultiplier: widget.useBackend ? 1 : period.fixtureMultiplier,
-            onTap: () => _openDetails(item),
+            onTap: () => _openDetails(item, period),
             onAction: widget.canManage
-                ? (action) => _handleItemAction(item, action)
+                ? (action) => _handleItemAction(item, period, action)
                 : null,
           ),
           const SizedBox(height: AppSpacing.spaceSm),
@@ -206,14 +215,15 @@ class _MenuScreenState extends State<MenuScreen> {
     showToast(context, message: 'Menu item added', type: ToastType.success);
   }
 
-  Future<void> _openDetails(MenuItem item) async {
+  Future<void> _openDetails(MenuItem item, MenuAnalysisPeriod period) async {
     final deleted = await context.pushNamed<bool>(
       AppRoute.menuItemDetails.name,
       extra: MenuItemDetailsData(
         item: item,
+        period: period,
         periodLabel:
-            '${_period.label} · ${widget.useBackend ? _period.dateLabel : _period.fixtureDateLabel}',
-        demandMultiplier: widget.useBackend ? 1 : _period.fixtureMultiplier,
+            '${period.label} · ${widget.useBackend ? period.dateLabel : period.fixtureDateLabel}',
+        demandMultiplier: widget.useBackend ? 1 : period.fixtureMultiplier,
       ),
     );
     if (!mounted || deleted != true) return;
@@ -229,12 +239,16 @@ class _MenuScreenState extends State<MenuScreen> {
     showToast(context, message: 'Menu item deleted', type: ToastType.success);
   }
 
-  Future<void> _handleItemAction(MenuItem item, String action) async {
+  Future<void> _handleItemAction(
+    MenuItem item,
+    MenuAnalysisPeriod period,
+    String action,
+  ) async {
     final sourceItem = widget.useBackend
         ? item
         : _items.firstWhere((entry) => entry.id == item.id);
     if (action == 'details') {
-      await _openDetails(item);
+      await _openDetails(item, period);
       return;
     }
     if (action == 'edit') {

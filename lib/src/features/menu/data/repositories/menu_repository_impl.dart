@@ -4,6 +4,7 @@ import 'package:restropulse/src/core/error/task_runner.dart';
 import 'package:restropulse/src/core/services/network/internet_connection_service.dart';
 import 'package:restropulse/src/features/menu/data/datasources/menu_remote_datasource.dart';
 import 'package:restropulse/src/features/menu/domain/entities/menu_category.dart';
+import 'package:restropulse/src/features/menu/domain/entities/menu_performance.dart';
 import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
 import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
 
@@ -12,6 +13,66 @@ final class MenuRepositoryImpl implements MenuRepository {
 
   final MenuRemoteDatasource _remote;
   final InternetConnectionService _connection;
+
+  @override
+  Future<Either<Failure, MenuPerformanceSummary>> getSummary(
+    MenuAnalysisPeriod period,
+  ) => runTask(() async {
+    final range = period.range;
+    final row = await _remote.getSummary(range.start, range.end);
+    final seller = row['best_seller_item_name'] as String?;
+    final profitable = row['most_profitable_item_name'] as String?;
+    final margin = (row['most_profitable_margin_percent'] as num?)?.toDouble();
+    return MenuPerformanceSummary(
+      bestSeller: seller == null
+          ? null
+          : (
+              name: seller,
+              units: (row['best_seller_units_sold'] as num).toInt(),
+            ),
+      mostProfitable: profitable == null || margin == null
+          ? null
+          : (name: profitable, marginPercent: margin),
+    );
+  }, connection: _connection);
+
+  @override
+  Future<Either<Failure, MenuItemPerformance>> getItemPerformance(
+    String id,
+    MenuAnalysisPeriod period,
+  ) => runTask(() async {
+    final range = period.range;
+    final row = await _remote.getItemPerformance(
+      id: id,
+      start: range.start,
+      end: range.end,
+      previousStart: DateTime(
+        range.start.year,
+        range.start.month - period.months,
+      ),
+    );
+    double? amount(String key) => (row[key] as num?)?.toDouble();
+    return MenuItemPerformance(
+      sellingPrice: (row['selling_price'] as num).toDouble(),
+      estimatedCost: amount('estimated_cost'),
+      foodCostPercent: amount('food_cost_percent'),
+      contributionPerUnit: amount('contribution_per_unit'),
+      unitsSold: (row['units_sold'] as num).toInt(),
+      revenue: (row['revenue'] as num).toDouble(),
+      historicalCost: amount('estimated_total_cost'),
+      historicalContribution: amount('total_contribution'),
+      ordersContainingItem: (row['orders_containing_item'] as num).toInt(),
+      previousUnitsSold: (row['previous_units_sold'] as num).toInt(),
+      unitsSoldChangePercent: amount('units_sold_change_percent'),
+      signal: switch (row['status']) {
+        'review_cost' => MenuPerformanceSignal.reviewCost,
+        'high_demand' => MenuPerformanceSignal.highDemand,
+        'healthy_margin' => MenuPerformanceSignal.healthyMargin,
+        'low_demand' => MenuPerformanceSignal.lowDemand,
+        _ => null,
+      },
+    );
+  }, connection: _connection);
 
   @override
   Future<Either<Failure, List<MenuCategory>>> getCategories() =>
@@ -46,6 +107,7 @@ final class MenuRepositoryImpl implements MenuRepository {
             categoryId: row['category_id'] as String?,
             sellingPrice: price,
             estimatedCost: cost ?? 0,
+            hasEstimatedCost: cost != null,
             unitsSold: (row['units_sold'] as num?)?.toInt() ?? 0,
             revenue: (row['revenue'] as num?)?.toDouble() ?? 0,
             historicalCost: 0,

@@ -11,6 +11,25 @@ short: what is true now, not a diary. History belongs in `git log`.
 
 ## Current task
 
+**Menu performance RPCs wired.** The Menu screen reads best seller and
+historical margin from the summary RPC. Item details use the selected
+period to load current pricing, sales, historical cost and contribution,
+and previous-period units. A rollback-only local Supabase check passed
+for historical margin, a restaurant-local date boundary, previous
+period comparison, zero sales, and unknown costs. Flutter analysis and six
+focused tests passed, including a late-response regression test. The iOS
+simulator verified the no-sales state, summary margin, missing-cost detail,
+and historical contribution against local orders. Range selection retains
+the existing device-calendar month presets. Supabase interprets the date
+boundaries in the restaurant's timezone.
+
+**Menu item navigation fixed and verified on iOS.** The router now
+serializes the Menu detail payload and the item passed to the Edit form.
+Details keep the selected performance period. The simulator walkthrough
+passed with local Supabase: the owner opened details and the prefilled
+Edit form, and the viewer opened details without Edit or Delete controls.
+Flutter analysis and five focused Menu and architecture tests passed.
+
 **Menu and Sales backend milestone.** Menu writes now supply
 the current restaurant ID, a successful add refreshes the list, category
 deletion uses the existing foreign key to uncategorize items, and Menu
@@ -24,8 +43,18 @@ Saved-order details are read-only until edit and delete are implemented.
 The same smoke test confirmed single and batch persistence, decimal totals,
 and viewer order reads. Flutter analysis and 19 focused tests passed.
 The device time zone currently determines Sales date grouping.
-The iOS debug simulator build installed and launched. The simulator UI
-inspection timed out before an authenticated owner/viewer walkthrough.
+The iOS simulator walkthrough used a temporary integration harness with a
+separate test app and local OTP accounts. The owner saved an item, recorded
+a single order for Rs 12.34, and saw it in Today's Sales and Sales
+History. The viewer saw the same Menu item and order in Sales History,
+with Add, Item actions, and Record sales hidden. These walkthrough checks
+passed on the iPhone 18 Pro simulator. The walkthrough accounts and data
+are local test fixtures.
+Opening the viewer's item details originally triggered a
+`JsonUnsupportedObjectError` for `MenuItemDetailsData`. The route codec
+fix above resolved it. A rapid scripted account switch also
+triggered a duplicate navigation key in debug. Waiting for sign-out to
+settle before signing in as the viewer let the walkthrough continue.
 
 **Replace the app's SVG icon catalog with HugeIcons.** Implementation complete
 in the working tree (2026-12-04): the app now renders the shared icon registry
@@ -154,9 +183,9 @@ Test data left in the local DB: restaurant "Sim Caf" owned by
 
 Menu management and Sales entry and history are connected to the backend.
 
-1. Finish the authenticated Menu and Sales simulator walkthrough.
-2. Finish Menu summary and detail analytics, photo uploads, and Sales
-   restaurant-timezone grouping. Saved-order editing and deleting are pending.
+1. Connect Menu photo uploads to Supabase Storage.
+2. Finish Sales restaurant-timezone grouping. Saved-order editing and
+   deleting are pending.
 3. Wire Expenses, Wastage, Dashboard, Reports, and Profile header.
 4. Add a name step after sign-in (bug 7), and address the 6 old failing tests.
 

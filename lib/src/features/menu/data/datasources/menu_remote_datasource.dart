@@ -8,6 +8,13 @@ abstract interface class MenuRemoteDatasource {
     required DateTime startDate,
     required DateTime endDate,
   });
+  Future<Map<String, dynamic>> getSummary(DateTime start, DateTime end);
+  Future<Map<String, dynamic>> getItemPerformance({
+    required String id,
+    required DateTime start,
+    required DateTime end,
+    required DateTime previousStart,
+  });
   Future<void> saveItem(Map<String, dynamic> values);
   Future<void> deleteItem(String id);
   Future<void> saveCategory({String? id, required String name});
@@ -19,6 +26,34 @@ final class MenuRemoteDatasourceImpl implements MenuRemoteDatasource {
 
   final SupabaseService _supabaseService;
   SupabaseClient get _client => _supabaseService.supabaseClient;
+
+  @override
+  Future<Map<String, dynamic>> getSummary(DateTime start, DateTime end) async {
+    final rows = await _client.rpcRows(
+      'get_menu_performance_summary',
+      params: {'p_start_date': _date(start), 'p_end_date': _date(end)},
+    );
+    return rows.single;
+  }
+
+  @override
+  Future<Map<String, dynamic>> getItemPerformance({
+    required String id,
+    required DateTime start,
+    required DateTime end,
+    required DateTime previousStart,
+  }) async {
+    final rows = await _client.rpcRows(
+      'get_menu_item_performance_detail',
+      params: {
+        'p_item_id': id,
+        'p_start_date': _date(start),
+        'p_end_date': _date(end),
+        'p_previous_start_date': _date(previousStart),
+      },
+    );
+    return rows.single;
+  }
 
   Future<String> _restaurantId() async {
     final user = _supabaseService.currentUser;

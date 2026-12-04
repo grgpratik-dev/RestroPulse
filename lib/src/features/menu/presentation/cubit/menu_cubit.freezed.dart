@@ -14,7 +14,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$MenuState {
 
- MenuLoadStatus get status; MenuAnalysisPeriod get period; List<MenuItem> get items; List<MenuCategory> get categories; String? get message;
+ MenuLoadStatus get status; MenuAnalysisPeriod get period; List<MenuItem> get items; List<MenuCategory> get categories; MenuPerformanceSummary? get summary; String? get message;
 /// Create a copy of MenuState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -25,16 +25,16 @@ $MenuStateCopyWith<MenuState> get copyWith => _$MenuStateCopyWithImpl<MenuState>
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MenuState&&(identical(other.status, status) || other.status == status)&&(identical(other.period, period) || other.period == period)&&const DeepCollectionEquality().equals(other.items, items)&&const DeepCollectionEquality().equals(other.categories, categories)&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MenuState&&(identical(other.status, status) || other.status == status)&&(identical(other.period, period) || other.period == period)&&const DeepCollectionEquality().equals(other.items, items)&&const DeepCollectionEquality().equals(other.categories, categories)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,period,const DeepCollectionEquality().hash(items),const DeepCollectionEquality().hash(categories),message);
+int get hashCode => Object.hash(runtimeType,status,period,const DeepCollectionEquality().hash(items),const DeepCollectionEquality().hash(categories),summary,message);
 
 @override
 String toString() {
-  return 'MenuState(status: $status, period: $period, items: $items, categories: $categories, message: $message)';
+  return 'MenuState(status: $status, period: $period, items: $items, categories: $categories, summary: $summary, message: $message)';
 }
 
 
@@ -45,7 +45,7 @@ abstract mixin class $MenuStateCopyWith<$Res>  {
   factory $MenuStateCopyWith(MenuState value, $Res Function(MenuState) _then) = _$MenuStateCopyWithImpl;
 @useResult
 $Res call({
- MenuLoadStatus status, MenuAnalysisPeriod period, List<MenuItem> items, List<MenuCategory> categories, String? message
+ MenuLoadStatus status, MenuAnalysisPeriod period, List<MenuItem> items, List<MenuCategory> categories, MenuPerformanceSummary? summary, String? message
 });
 
 
@@ -62,13 +62,14 @@ class _$MenuStateCopyWithImpl<$Res>
 
 /// Create a copy of MenuState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? period = null,Object? items = null,Object? categories = null,Object? message = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? period = null,Object? items = null,Object? categories = null,Object? summary = freezed,Object? message = freezed,}) {
   return _then(_self.copyWith(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as MenuLoadStatus,period: null == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
 as MenuAnalysisPeriod,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<MenuItem>,categories: null == categories ? _self.categories : categories // ignore: cast_nullable_to_non_nullable
-as List<MenuCategory>,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as List<MenuCategory>,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as MenuPerformanceSummary?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -154,10 +155,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MenuLoadStatus status,  MenuAnalysisPeriod period,  List<MenuItem> items,  List<MenuCategory> categories,  String? message)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MenuLoadStatus status,  MenuAnalysisPeriod period,  List<MenuItem> items,  List<MenuCategory> categories,  MenuPerformanceSummary? summary,  String? message)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MenuState() when $default != null:
-return $default(_that.status,_that.period,_that.items,_that.categories,_that.message);case _:
+return $default(_that.status,_that.period,_that.items,_that.categories,_that.summary,_that.message);case _:
   return orElse();
 
 }
@@ -175,10 +176,10 @@ return $default(_that.status,_that.period,_that.items,_that.categories,_that.mes
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MenuLoadStatus status,  MenuAnalysisPeriod period,  List<MenuItem> items,  List<MenuCategory> categories,  String? message)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MenuLoadStatus status,  MenuAnalysisPeriod period,  List<MenuItem> items,  List<MenuCategory> categories,  MenuPerformanceSummary? summary,  String? message)  $default,) {final _that = this;
 switch (_that) {
 case _MenuState():
-return $default(_that.status,_that.period,_that.items,_that.categories,_that.message);case _:
+return $default(_that.status,_that.period,_that.items,_that.categories,_that.summary,_that.message);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -195,10 +196,10 @@ return $default(_that.status,_that.period,_that.items,_that.categories,_that.mes
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MenuLoadStatus status,  MenuAnalysisPeriod period,  List<MenuItem> items,  List<MenuCategory> categories,  String? message)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MenuLoadStatus status,  MenuAnalysisPeriod period,  List<MenuItem> items,  List<MenuCategory> categories,  MenuPerformanceSummary? summary,  String? message)?  $default,) {final _that = this;
 switch (_that) {
 case _MenuState() when $default != null:
-return $default(_that.status,_that.period,_that.items,_that.categories,_that.message);case _:
+return $default(_that.status,_that.period,_that.items,_that.categories,_that.summary,_that.message);case _:
   return null;
 
 }
@@ -210,7 +211,7 @@ return $default(_that.status,_that.period,_that.items,_that.categories,_that.mes
 
 
 class _MenuState implements MenuState {
-  const _MenuState({this.status = MenuLoadStatus.initial, this.period = MenuAnalysisPeriod.month, final  List<MenuItem> items = const <MenuItem>[], final  List<MenuCategory> categories = const <MenuCategory>[], this.message}): _items = items,_categories = categories;
+  const _MenuState({this.status = MenuLoadStatus.initial, this.period = MenuAnalysisPeriod.month, final  List<MenuItem> items = const <MenuItem>[], final  List<MenuCategory> categories = const <MenuCategory>[], this.summary, this.message}): _items = items,_categories = categories;
   
 
 @override@JsonKey() final  MenuLoadStatus status;
@@ -229,6 +230,7 @@ class _MenuState implements MenuState {
   return EqualUnmodifiableListView(_categories);
 }
 
+@override final  MenuPerformanceSummary? summary;
 @override final  String? message;
 
 /// Create a copy of MenuState
@@ -241,16 +243,16 @@ _$MenuStateCopyWith<_MenuState> get copyWith => __$MenuStateCopyWithImpl<_MenuSt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MenuState&&(identical(other.status, status) || other.status == status)&&(identical(other.period, period) || other.period == period)&&const DeepCollectionEquality().equals(other._items, _items)&&const DeepCollectionEquality().equals(other._categories, _categories)&&(identical(other.message, message) || other.message == message));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MenuState&&(identical(other.status, status) || other.status == status)&&(identical(other.period, period) || other.period == period)&&const DeepCollectionEquality().equals(other._items, _items)&&const DeepCollectionEquality().equals(other._categories, _categories)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.message, message) || other.message == message));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,status,period,const DeepCollectionEquality().hash(_items),const DeepCollectionEquality().hash(_categories),message);
+int get hashCode => Object.hash(runtimeType,status,period,const DeepCollectionEquality().hash(_items),const DeepCollectionEquality().hash(_categories),summary,message);
 
 @override
 String toString() {
-  return 'MenuState(status: $status, period: $period, items: $items, categories: $categories, message: $message)';
+  return 'MenuState(status: $status, period: $period, items: $items, categories: $categories, summary: $summary, message: $message)';
 }
 
 
@@ -261,7 +263,7 @@ abstract mixin class _$MenuStateCopyWith<$Res> implements $MenuStateCopyWith<$Re
   factory _$MenuStateCopyWith(_MenuState value, $Res Function(_MenuState) _then) = __$MenuStateCopyWithImpl;
 @override @useResult
 $Res call({
- MenuLoadStatus status, MenuAnalysisPeriod period, List<MenuItem> items, List<MenuCategory> categories, String? message
+ MenuLoadStatus status, MenuAnalysisPeriod period, List<MenuItem> items, List<MenuCategory> categories, MenuPerformanceSummary? summary, String? message
 });
 
 
@@ -278,13 +280,14 @@ class __$MenuStateCopyWithImpl<$Res>
 
 /// Create a copy of MenuState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? period = null,Object? items = null,Object? categories = null,Object? message = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? status = null,Object? period = null,Object? items = null,Object? categories = null,Object? summary = freezed,Object? message = freezed,}) {
   return _then(_MenuState(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as MenuLoadStatus,period: null == period ? _self.period : period // ignore: cast_nullable_to_non_nullable
 as MenuAnalysisPeriod,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<MenuItem>,categories: null == categories ? _self._categories : categories // ignore: cast_nullable_to_non_nullable
-as List<MenuCategory>,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
+as List<MenuCategory>,summary: freezed == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
+as MenuPerformanceSummary?,message: freezed == message ? _self.message : message // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

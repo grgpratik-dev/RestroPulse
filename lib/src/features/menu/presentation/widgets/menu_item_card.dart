@@ -27,6 +27,7 @@ class MenuItemCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final currency = NumberFormat.decimalPattern();
+    final hasFoodCost = item.hasEstimatedCost && item.sellingPrice > 0;
     final status = MenuPerformanceClassifier.classify(
       item,
       demandMultiplier: demandMultiplier,
@@ -62,7 +63,7 @@ class MenuItemCard extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(width: 6),
-                          _CompactStatus(status: status),
+                          if (hasFoodCost) _CompactStatus(status: status),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -77,9 +78,11 @@ class MenuItemCard extends StatelessWidget {
                           Expanded(
                             child: _Metric(
                               label: 'FOOD COST',
-                              value:
-                                  '${item.foodCostPercentage.toStringAsFixed(0)}%',
-                              positive: item.foodCostPercentage <= 30,
+                              value: hasFoodCost
+                                  ? '${item.foodCostPercentage.toStringAsFixed(0)}%'
+                                  : 'Unavailable',
+                              positive:
+                                  hasFoodCost && item.foodCostPercentage <= 30,
                             ),
                           ),
                         ],

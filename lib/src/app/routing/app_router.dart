@@ -21,6 +21,7 @@ import 'package:restropulse/src/features/expenses/presentation/screens/expense_f
 import 'package:restropulse/src/features/expenses/presentation/screens/expense_history_screen.dart';
 import 'package:restropulse/src/features/expenses/presentation/screens/expenses_screen.dart';
 import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
+import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
 import 'package:restropulse/src/features/menu/presentation/screens/menu_categories_screen.dart';
 import 'package:restropulse/src/features/menu/presentation/screens/menu_item_details_screen.dart';
 import 'package:restropulse/src/features/menu/presentation/screens/menu_item_form_screen.dart';
@@ -63,7 +64,7 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
     navigatorKey: rootNavigatorKey,
     initialLocation: AppRoute.splash.path,
     refreshListenable: appSessionController,
-    extraCodec: const _CountryExtraCodec(),
+    extraCodec: const _RouteExtraCodec(),
     redirect: (context, state) =>
         appRedirect(appSessionController.status, state.matchedLocation),
     routes: [
@@ -297,6 +298,8 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
           if (extra is MenuItemDetailsData) {
             return MenuItemDetailsScreen(
               item: extra.item,
+              period: extra.period,
+              repository: sl<MenuRepository>(),
               periodLabel: extra.periodLabel,
               demandMultiplier: extra.demandMultiplier,
               canManage: isOwner(),
@@ -351,23 +354,49 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
   );
 }
 
-/// Keeps the selected country available when GoRouter serializes its state.
-/// Other extra values are passed through for routes that use simple values.
-final class _CountryExtraCodec extends Codec<Object?, Object?> {
-  const _CountryExtraCodec();
+/// Converts typed route payloads to values the platform can serialize.
+final class _RouteExtraCodec extends Codec<Object?, Object?> {
+  const _RouteExtraCodec();
 
   @override
-  Converter<Object?, Object?> get encoder => const _CountryExtraEncoder();
+  Converter<Object?, Object?> get encoder => const _RouteExtraEncoder();
 
   @override
-  Converter<Object?, Object?> get decoder => const _CountryExtraDecoder();
+  Converter<Object?, Object?> get decoder => const _RouteExtraDecoder();
 }
 
-final class _CountryExtraEncoder extends Converter<Object?, Object?> {
-  const _CountryExtraEncoder();
+final class _RouteExtraEncoder extends Converter<Object?, Object?> {
+  const _RouteExtraEncoder();
 
   @override
   Object? convert(Object? input) {
+    if (input is MenuItemDetailsData) {
+      return <String, Object?>{
+        r'$type': 'menuItemDetails',
+        'item': convert(input.item),
+        'period': input.period.name,
+        'periodLabel': input.periodLabel,
+        'demandMultiplier': input.demandMultiplier,
+      };
+    }
+    if (input is MenuItem) {
+      return <String, Object?>{
+        r'$type': 'menuItem',
+        'id': input.id,
+        'name': input.name,
+        'category': input.category,
+        'categoryId': input.categoryId,
+        'sellingPrice': input.sellingPrice,
+        'estimatedCost': input.estimatedCost,
+        'hasEstimatedCost': input.hasEstimatedCost,
+        'unitsSold': input.unitsSold,
+        'revenue': input.revenue,
+        'historicalCost': input.historicalCost,
+        'ordersContainingItem': input.ordersContainingItem,
+        'notes': input.notes,
+        'imagePath': input.imagePath,
+      };
+    }
     if (input is! Country) return input;
     return <String, Object?>{
       r'$type': 'country',
@@ -380,18 +409,44 @@ final class _CountryExtraEncoder extends Converter<Object?, Object?> {
   }
 }
 
-final class _CountryExtraDecoder extends Converter<Object?, Object?> {
-  const _CountryExtraDecoder();
+final class _RouteExtraDecoder extends Converter<Object?, Object?> {
+  const _RouteExtraDecoder();
 
   @override
   Object? convert(Object? input) {
-    if (input is! Map || input[r'$type'] != 'country') return input;
-    return Country(
-      code: input['code'] as String,
-      name: input['name'] as String,
-      flag: input['flag'] as String,
-      currencyCodes: (input['currencyCodes'] as List).cast<String>(),
-      defaultCurrencyCode: input['defaultCurrencyCode'] as String?,
-    );
+    if (input is! Map) return input;
+    return switch (input[r'$type']) {
+      'country' => Country(
+        code: input['code'] as String,
+        name: input['name'] as String,
+        flag: input['flag'] as String,
+        currencyCodes: (input['currencyCodes'] as List).cast<String>(),
+        defaultCurrencyCode: input['defaultCurrencyCode'] as String?,
+      ),
+      'menuItem' => MenuItem(
+        id: input['id'] as String,
+        name: input['name'] as String,
+        category: input['category'] as String,
+        categoryId: input['categoryId'] as String?,
+        sellingPrice: (input['sellingPrice'] as num).toDouble(),
+        estimatedCost: (input['estimatedCost'] as num).toDouble(),
+        hasEstimatedCost: input['hasEstimatedCost'] as bool? ?? true,
+        unitsSold: input['unitsSold'] as int,
+        revenue: (input['revenue'] as num).toDouble(),
+        historicalCost: (input['historicalCost'] as num).toDouble(),
+        ordersContainingItem: input['ordersContainingItem'] as int,
+        notes: input['notes'] as String?,
+        imagePath: input['imagePath'] as String?,
+      ),
+      'menuItemDetails' => MenuItemDetailsData(
+        item: convert(input['item']) as MenuItem,
+        period: input['period'] == null
+            ? MenuAnalysisPeriod.month
+            : MenuAnalysisPeriod.values.byName(input['period'] as String),
+        periodLabel: input['periodLabel'] as String,
+        demandMultiplier: (input['demandMultiplier'] as num).toDouble(),
+      ),
+      _ => input,
+    };
   }
 }

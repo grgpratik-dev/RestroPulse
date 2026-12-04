@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:restropulse/src/features/menu/domain/entities/menu_category.dart';
+import 'package:restropulse/src/features/menu/domain/entities/menu_performance.dart';
 import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
 import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
 
@@ -15,6 +16,7 @@ abstract class MenuState with _$MenuState {
     @Default(MenuAnalysisPeriod.month) MenuAnalysisPeriod period,
     @Default(<MenuItem>[]) List<MenuItem> items,
     @Default(<MenuCategory>[]) List<MenuCategory> categories,
+    MenuPerformanceSummary? summary,
     String? message,
   }) = _MenuState;
 }
@@ -23,25 +25,28 @@ final class MenuCubit extends Cubit<MenuState> {
   MenuCubit(this._repository) : super(const MenuState());
 
   final MenuRepository _repository;
+  int _loadVersion = 0;
 
   Future<void> load() async {
-    if (state.status == MenuLoadStatus.loading) return;
+    if (state.status == MenuLoadStatus.saving) return;
+    final version = ++_loadVersion;
+    final period = state.period;
     emit(state.copyWith(status: MenuLoadStatus.loading, message: null));
-    final results = await Future.wait([
-      _repository.getItems(state.period),
+    final (items, categories, summary) = await (
+      _repository.getItems(period),
       _repository.getCategories(),
-    ]);
-    if (isClosed) return;
-    final items = results[0] as dynamic;
-    final categories = results[1] as dynamic;
-    if (items.isLeft() || categories.isLeft()) {
-      final failure = items.isLeft()
-          ? items.getLeft().toNullable()
-          : categories.getLeft().toNullable();
+      _repository.getSummary(period),
+    ).wait;
+    if (isClosed || version != _loadVersion) return;
+    final failure =
+        items.getLeft().toNullable() ??
+        categories.getLeft().toNullable() ??
+        summary.getLeft().toNullable();
+    if (failure != null) {
       emit(
         state.copyWith(
           status: MenuLoadStatus.failure,
-          message: failure?.message,
+          message: failure.message,
         ),
       );
       return;
@@ -52,16 +57,20 @@ final class MenuCubit extends Cubit<MenuState> {
         items: items.getRight().toNullable() ?? const <MenuItem>[],
         categories:
             categories.getRight().toNullable() ?? const <MenuCategory>[],
+        summary: summary.getRight().toNullable(),
       ),
     );
   }
 
   Future<void> setPeriod(MenuAnalysisPeriod period) async {
-    emit(state.copyWith(period: period));
+    if (state.period == period || state.status == MenuLoadStatus.saving) return;
+    emit(state.copyWith(period: period, summary: null, items: const []));
     await load();
   }
 
   Future<bool> deleteItem(String id) async {
+    if (state.status == MenuLoadStatus.saving) return false;
+    _loadVersion++;
     emit(state.copyWith(status: MenuLoadStatus.saving, message: null));
     final result = await _repository.deleteItem(id);
     if (isClosed) return false;
@@ -76,6 +85,7 @@ final class MenuCubit extends Cubit<MenuState> {
         return false;
       },
       (_) {
+        emit(state.copyWith(status: MenuLoadStatus.loaded));
         load();
         return true;
       },

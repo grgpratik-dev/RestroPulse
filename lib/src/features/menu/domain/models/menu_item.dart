@@ -47,11 +47,13 @@ enum MenuAnalysisPeriod {
 class MenuItemDetailsData {
   const MenuItemDetailsData({
     required this.item,
+    this.period = MenuAnalysisPeriod.month,
     required this.periodLabel,
     required this.demandMultiplier,
   });
 
   final MenuItem item;
+  final MenuAnalysisPeriod period;
   final String periodLabel;
   final double demandMultiplier;
 }
@@ -106,6 +108,7 @@ class MenuItem {
     this.categoryId,
     required this.sellingPrice,
     required this.estimatedCost,
+    this.hasEstimatedCost = true,
     required this.unitsSold,
     required this.revenue,
     required this.historicalCost,
@@ -120,6 +123,7 @@ class MenuItem {
   final String? categoryId;
   final double sellingPrice;
   final double estimatedCost;
+  final bool hasEstimatedCost;
 
   /// Aggregated from historical order-item snapshots, never current prices.
   final int unitsSold;
@@ -157,6 +161,7 @@ class MenuItem {
       categoryId: categoryId ?? this.categoryId,
       sellingPrice: sellingPrice ?? this.sellingPrice,
       estimatedCost: estimatedCost ?? this.estimatedCost,
+      hasEstimatedCost: estimatedCost != null || hasEstimatedCost,
       unitsSold: unitsSold ?? this.unitsSold,
       revenue: revenue ?? this.revenue,
       historicalCost: historicalCost ?? this.historicalCost,

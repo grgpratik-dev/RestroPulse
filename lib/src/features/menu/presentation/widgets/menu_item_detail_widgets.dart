@@ -7,6 +7,7 @@ import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/shared/widgets/app_card.dart';
 import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
+import 'package:restropulse/src/features/menu/domain/entities/menu_performance.dart';
 import 'package:restropulse/src/features/menu/presentation/widgets/menu_performance_chip.dart';
 
 class MenuItemHeader extends StatelessWidget {
@@ -63,13 +64,21 @@ class MenuItemHeader extends StatelessWidget {
 }
 
 class MenuPricingCard extends StatelessWidget {
-  const MenuPricingCard({required this.item, super.key});
+  const MenuPricingCard({required this.item, this.performance, super.key});
 
   final MenuItem item;
+  final MenuItemPerformance? performance;
 
   @override
   Widget build(BuildContext context) {
-    final currency = NumberFormat.decimalPattern();
+    final data = performance;
+    final cost = data == null ? item.estimatedCost : data.estimatedCost;
+    final foodCost = data == null
+        ? item.foodCostPercentage
+        : data.foodCostPercent;
+    final contribution = data == null
+        ? item.contributionPerUnit
+        : data.contributionPerUnit;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,13 +95,13 @@ class MenuPricingCard extends StatelessWidget {
               Expanded(
                 child: DetailMetric(
                   label: 'Selling price',
-                  value: 'Rs ${currency.format(item.sellingPrice)}',
+                  value: _money(data?.sellingPrice ?? item.sellingPrice),
                 ),
               ),
               Expanded(
                 child: DetailMetric(
                   label: 'Estimated cost',
-                  value: 'Rs ${currency.format(item.estimatedCost)}',
+                  value: _money(cost),
                 ),
               ),
             ],
@@ -103,14 +112,16 @@ class MenuPricingCard extends StatelessWidget {
               Expanded(
                 child: DetailMetric(
                   label: 'Food cost',
-                  value: '${item.foodCostPercentage.toStringAsFixed(1)}%',
+                  value: foodCost == null
+                      ? 'Unavailable'
+                      : '${foodCost.toStringAsFixed(1)}%',
                 ),
               ),
               Expanded(
                 child: DetailMetric(
                   label: 'Contribution',
-                  value: 'Rs ${currency.format(item.contributionPerUnit)}',
-                  positive: true,
+                  value: _money(contribution),
+                  positive: contribution != null && contribution > 0,
                 ),
               ),
             ],
@@ -125,15 +136,32 @@ class MenuPerformanceCard extends StatelessWidget {
   const MenuPerformanceCard({
     required this.item,
     this.periodLabel = '1M · August 2026',
+    this.performance,
     super.key,
   });
 
   final MenuItem item;
   final String periodLabel;
+  final MenuItemPerformance? performance;
 
   @override
   Widget build(BuildContext context) {
-    final currency = NumberFormat.decimalPattern();
+    final data = performance;
+    final units = data?.unitsSold ?? item.unitsSold;
+    final cost = data == null
+        ? item.estimatedHistoricalCost
+        : data.historicalCost;
+    final contribution = data == null
+        ? item.estimatedHistoricalContribution
+        : data.historicalContribution;
+    final change = data?.unitsSoldChangePercent;
+    final signal = switch (data?.signal) {
+      MenuPerformanceSignal.reviewCost => 'Review cost',
+      MenuPerformanceSignal.highDemand => 'High demand',
+      MenuPerformanceSignal.healthyMargin => 'Healthy margin',
+      MenuPerformanceSignal.lowDemand => 'Low demand',
+      null => null,
+    };
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,20 +176,22 @@ class MenuPerformanceCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.spaceSm,
-                  vertical: AppSpacing.spaceXs,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: .1),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  periodLabel,
-                  style: TextStyle(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w700,
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.spaceSm,
+                    vertical: AppSpacing.spaceXs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: .1),
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Text(
+                    periodLabel,
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ),
@@ -171,15 +201,12 @@ class MenuPerformanceCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: DetailMetric(
-                  label: 'Units sold',
-                  value: '${item.unitsSold}',
-                ),
+                child: DetailMetric(label: 'Units sold', value: '$units'),
               ),
               Expanded(
                 child: DetailMetric(
                   label: 'Revenue',
-                  value: 'Rs ${currency.format(item.revenue)}',
+                  value: _money(data?.revenue ?? item.revenue),
                 ),
               ),
             ],
@@ -190,15 +217,14 @@ class MenuPerformanceCard extends StatelessWidget {
               Expanded(
                 child: DetailMetric(
                   label: 'Estimated cost',
-                  value: 'Rs ${currency.format(item.estimatedHistoricalCost)}',
+                  value: _money(cost),
                 ),
               ),
               Expanded(
                 child: DetailMetric(
                   label: 'Contribution',
-                  value:
-                      'Rs ${currency.format(item.estimatedHistoricalContribution)}',
-                  positive: true,
+                  value: _money(contribution),
+                  positive: contribution != null && contribution > 0,
                 ),
               ),
             ],
@@ -206,23 +232,33 @@ class MenuPerformanceCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.spaceMd),
           DetailMetric(
             label: 'Orders containing item',
-            value: '${item.ordersContainingItem}',
+            value: '${data?.ordersContainingItem ?? item.ordersContainingItem}',
           ),
-          if (item.unitsSold > 0) ...[
+          if (data != null) ...[
             const SizedBox(height: AppSpacing.spaceMd),
-            const Text(
-              '↑ 8.4% units sold vs previous period',
-              style: TextStyle(
-                color: AppColors.primary,
-                fontWeight: FontWeight.w700,
-              ),
+            if (units == 0) const Text('No sales in this period.'),
+            DetailMetric(
+              label: 'Previous period units sold',
+              value: '${data.previousUnitsSold}',
             ),
+            if (change != null)
+              Text(
+                '${change > 0 ? '+' : ''}${change.toStringAsFixed(1)}% units sold vs previous period',
+              ),
+            if (signal != null) ...[
+              const SizedBox(height: AppSpacing.spaceSm),
+              Text(signal, style: Theme.of(context).textTheme.titleSmall),
+            ],
           ],
         ],
       ),
     );
   }
 }
+
+String _money(double? value) => value == null
+    ? 'Unavailable'
+    : 'Rs ${NumberFormat('#,##0.##').format(value)}';
 
 class MenuClassificationCard extends StatelessWidget {
   const MenuClassificationCard({

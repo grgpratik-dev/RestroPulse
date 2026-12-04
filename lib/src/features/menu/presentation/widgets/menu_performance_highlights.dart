@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
@@ -6,23 +7,29 @@ import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/theme/app_typography.dart';
 import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
+import 'package:restropulse/src/features/menu/domain/entities/menu_performance.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class MenuPerformanceHighlights extends StatelessWidget {
-  const MenuPerformanceHighlights({required this.items, super.key});
+  const MenuPerformanceHighlights({
+    required this.items,
+    this.summary,
+    super.key,
+  });
 
   final List<MenuItem> items;
+  final MenuPerformanceSummary? summary;
 
   @override
   Widget build(BuildContext context) {
-    final soldItems = items.where((item) => item.unitsSold > 0).toList();
-    if (soldItems.isEmpty) return const SizedBox.shrink();
-    final bestSeller = soldItems.reduce(
-      (a, b) => a.unitsSold >= b.unitsSold ? a : b,
-    );
-    final mostProfitable = soldItems.reduce(
-      (a, b) => a.marginPercentage >= b.marginPercentage ? a : b,
-    );
+    final performance = summary ?? _previewSummary();
+    final bestSeller = performance.bestSeller;
+    final mostProfitable = performance.mostProfitable;
+    if (bestSeller == null) {
+      return summary == null
+          ? const SizedBox.shrink()
+          : const Text('No menu sales in this period.');
+    }
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -32,7 +39,7 @@ class MenuPerformanceHighlights extends StatelessWidget {
             eyebrow: 'BEST SELLER',
             icon: AppIcons.local_fire_department_outlined,
             itemName: bestSeller.name,
-            value: '${bestSeller.unitsSold}',
+            value: NumberFormat.decimalPattern().format(bestSeller.units),
             suffix: 'units sold',
             isPrimary: false,
           ),
@@ -42,13 +49,33 @@ class MenuPerformanceHighlights extends StatelessWidget {
           child: _HighlightCard(
             eyebrow: 'MOST PROFITABLE',
             icon: AppIcons.trending_up_rounded,
-            itemName: mostProfitable.name,
-            value: '${mostProfitable.marginPercentage.toStringAsFixed(0)}%',
-            suffix: 'margin',
+            itemName: mostProfitable?.name ?? 'No margin available',
+            value: mostProfitable == null
+                ? '—'
+                : '${NumberFormat('0.#').format(mostProfitable.marginPercent)}%',
+            suffix: mostProfitable == null ? '' : 'margin',
             isPrimary: true,
           ),
         ),
       ],
+    );
+  }
+
+  MenuPerformanceSummary _previewSummary() {
+    final sold = items.where((item) => item.unitsSold > 0).toList();
+    if (sold.isEmpty) return const MenuPerformanceSummary();
+    final bestSeller = sold.reduce(
+      (a, b) => a.unitsSold >= b.unitsSold ? a : b,
+    );
+    final profitable = sold.reduce(
+      (a, b) => a.marginPercentage >= b.marginPercentage ? a : b,
+    );
+    return MenuPerformanceSummary(
+      bestSeller: (name: bestSeller.name, units: bestSeller.unitsSold),
+      mostProfitable: (
+        name: profitable.name,
+        marginPercent: profitable.marginPercentage,
+      ),
     );
   }
 }

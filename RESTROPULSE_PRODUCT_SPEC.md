@@ -1399,7 +1399,7 @@ For Phase 1, because one user can belong to only one restaurant, this lookup rem
 - restaurant access check and redirects;
 - choose country, create restaurant (logo, currency and timezone pickers), join by code, waiting for approval;
 - Members & Access (members, pending requests, join code).
-- Menu item and category management, with period-based item performance. Summary and detail RPCs and photo uploads remain pending.
+- Menu item and category management, with period-based item performance, summary highlights, and detailed sales and historical contribution. Photo uploads remain pending.
 - Sales today, history, single-order and batch entry, and read-only saved-order details. The app currently groups sales using the device's time zone.
 
 **App, still on mock data:**
@@ -1429,7 +1429,7 @@ Every route is in `lib/src/app/routing/app_route.dart`. This is what each screen
 | Dashboard | Dashboard `/dashboard` | `get_dashboard_snapshot` |
 | Sales | Sales, Sales History, Add Order, Batch Entry, Order Details | `get_sales_summary`, `get_sales_trend`, `get_sales_by_channel`, `create_order`, `create_orders_batch`, `orders`/`order_items` tables |
 | Expenses | Expenses, History, Add, Details, Category Details, Categories | `get_expense_summary`, `get_expenses_by_category`, `expenses`/`expense_categories` tables, `clear_expense_receipt_path` |
-| Menu | Menu, Add Item, Item Details, Categories | `get_menu_performance_summary`, `get_menu_items_performance`, `get_menu_item_performance_detail`, `menu_items`/`menu_categories` tables |
+| Menu | Menu, Add Item, Item Details, Categories | ✅ `get_menu_performance_summary`, `get_menu_items_performance`, `get_menu_item_performance_detail`, `menu_items`/`menu_categories` tables |
 | Wastage | Wastage, History, Record, Details | `get_wastage_summary`, `get_wastage_by_reason`, `wastage_entries` table |
 | Reports | Reports `/reports` | `get_report_overview`, `get_report_revenue_expense_trend`, `get_report_drivers` |
 | Profile | Profile, Edit Restaurant, Personal Information | `profiles`/`restaurants` tables, `clear_own_avatar_path`, `clear_restaurant_logo_path`, `transfer_restaurant_ownership`, `delete_owned_restaurant` |
