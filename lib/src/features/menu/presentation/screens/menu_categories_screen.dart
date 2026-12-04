@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import 'package:restropulse/src/core/shared/widgets/app_add_floating_action_button.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -56,7 +57,7 @@ class _MenuCategoriesScreenState extends State<MenuCategoriesScreen> {
             AppSpacing.spaceMd,
             AppSpacing.spaceSm,
             AppSpacing.spaceMd,
-            AppSpacing.space6xl,
+            AppAddFloatingActionButton.scrollClearance,
           ),
           children: [
             MenuCategorySummaryCard(

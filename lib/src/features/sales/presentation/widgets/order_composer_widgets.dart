@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
+import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -93,17 +95,18 @@ class OrderMenuBrowser extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextField(
+        AppTextFormField(
           key: const ValueKey('menu-search-field'),
           controller: searchController,
           onChanged: onSearchChanged,
-          decoration: InputDecoration(
-            hintText: 'Search menu items',
-            prefixIcon: SvgPicture.asset(
-              AppIcons.search_rounded,
-              width: 22,
-              height: 22,
-            ),
+          inputType: AppTextFieldInputType.search,
+          textInputAction: TextInputAction.search,
+          autocorrect: false,
+          hintText: 'Search menu items',
+          prefixIcon: SvgPicture.asset(
+            AppIcons.search_rounded,
+            width: 22,
+            height: 22,
           ),
         ),
         const SizedBox(height: AppSpacing.spaceSm),
@@ -259,22 +262,14 @@ class OrderTotalsCard extends StatelessWidget {
               Expanded(
                 child: TextButton.icon(
                   onPressed: onAddDiscount,
-                  icon: SvgPicture.asset(
-                    AppIcons.sell_outlined,
-                    width: 20,
-                    height: 20,
-                  ),
+                  icon: AppSvgIcon(AppIcons.sell_outlined, size: 20),
                   label: Text(discount > 0 ? 'Edit Discount' : 'Add Discount'),
                 ),
               ),
               Expanded(
                 child: TextButton.icon(
                   onPressed: onAddNote,
-                  icon: SvgPicture.asset(
-                    AppIcons.note_add_outlined,
-                    width: 20,
-                    height: 20,
-                  ),
+                  icon: AppSvgIcon(AppIcons.note_add_outlined, size: 20),
                   label: const Text('Add Note'),
                 ),
               ),

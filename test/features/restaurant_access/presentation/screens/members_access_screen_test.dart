@@ -27,7 +27,7 @@ void main() {
     );
 
     await tester.pumpAndSettle();
-    expect(find.text('1 members'), findsOneWidget);
+    expect(find.text('1 member'), findsOneWidget);
     expect(find.text('RP-ABC123'), findsOneWidget);
     expect(find.text('Applicant'), findsOneWidget);
 

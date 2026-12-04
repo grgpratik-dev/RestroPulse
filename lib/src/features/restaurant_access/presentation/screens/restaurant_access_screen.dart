@@ -15,13 +15,18 @@ class RestaurantAccessScreen extends StatelessWidget {
     this.appStatus = AppStatus.noRestaurantAccess,
     this.failureMessage,
     this.onRetry,
-
+    this.onSignOut,
     super.key,
   });
 
   final AppStatus appStatus;
   final String? failureMessage;
   final VoidCallback? onRetry;
+
+  /// Lets someone who signed in with the wrong account get back out before
+  /// they have a restaurant (Profile, where Log out lives, is not reachable
+  /// yet).
+  final VoidCallback? onSignOut;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +35,14 @@ class RestaurantAccessScreen extends StatelessWidget {
       appBar: AppBar(
         centerTitle: true,
         title: appName(context: context, withIcon: true),
+        actions: [
+          if (onSignOut != null)
+            TextButton(
+              key: const ValueKey('restaurant-access-sign-out'),
+              onPressed: onSignOut,
+              child: const Text('Sign out'),
+            ),
+        ],
       ),
       body: SafeArea(top: false, child: _buildContent()),
     );

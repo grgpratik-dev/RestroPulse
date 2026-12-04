@@ -101,6 +101,7 @@ class _EditRestaurantFormState extends State<_EditRestaurantForm> {
                     'This information identifies the restaurant throughout RestroPulse.',
                 children: [
                   AppTextFormField(
+                    labelText: 'Restaurant name',
                     key: const ValueKey('edit-restaurant-name-field'),
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
@@ -111,6 +112,7 @@ class _EditRestaurantFormState extends State<_EditRestaurantForm> {
                   ),
                   const SizedBox(height: AppSpacing.spaceMd),
                   AppTextFormField(
+                    labelText: 'Business phone',
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
                     textInputAction: TextInputAction.next,
@@ -127,6 +129,8 @@ class _EditRestaurantFormState extends State<_EditRestaurantForm> {
                     'Used to identify this restaurant to members and viewers.',
                 children: [
                   AppTextFormField(
+                    labelText: 'Address',
+                    hintText: 'Street, area and city',
                     key: const ValueKey('edit-restaurant-location-field'),
                     controller: _addressController,
                     textCapitalization: TextCapitalization.words,

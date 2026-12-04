@@ -140,13 +140,17 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
       GoRoute(
         path: AppRoute.restaurantAccess.path,
         name: AppRoute.restaurantAccess.name,
-        builder: (context, state) => ListenableBuilder(
-          listenable: appSessionController,
-          builder: (context, _) => RestaurantAccessScreen(
-            appStatus: appSessionController.status,
-            failureMessage:
-                appSessionController.restaurantAccessFailure?.message,
-            onRetry: appSessionController.refreshRestaurantAccess,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<SignOutCubit>(),
+          child: ListenableBuilder(
+            listenable: appSessionController,
+            builder: (context, _) => RestaurantAccessScreen(
+              appStatus: appSessionController.status,
+              failureMessage:
+                  appSessionController.restaurantAccessFailure?.message,
+              onRetry: appSessionController.refreshRestaurantAccess,
+              onSignOut: () => context.read<SignOutCubit>().signOut(),
+            ),
           ),
         ),
       ),

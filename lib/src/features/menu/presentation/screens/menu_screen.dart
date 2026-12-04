@@ -72,7 +72,7 @@ class _MenuScreenState extends State<MenuScreen> {
             AppSpacing.spaceMd,
             AppSpacing.spaceXs,
             AppSpacing.spaceMd,
-            AppSpacing.space6xl,
+            AppAddFloatingActionButton.scrollClearance,
           ),
           children: [
             const AppFeatureHeader(

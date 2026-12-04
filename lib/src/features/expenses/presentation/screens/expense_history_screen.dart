@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 import 'package:restropulse/src/app/routing/app_route.dart';
@@ -147,12 +147,11 @@ class _ExpenseHistoryScreenState extends State<ExpenseHistoryScreen> {
                       ? AppColors.expenseSurface
                       : null,
                 ),
-                icon: SvgPicture.asset(
+                icon: AppSvgIcon(
                   _filters.isActive
                       ? AppIcons.filter_alt_rounded
                       : AppIcons.filter_alt_outlined,
-                  width: 18,
-                  height: 18,
+                  size: 18,
                 ),
                 label: const Text('Filter'),
               ),

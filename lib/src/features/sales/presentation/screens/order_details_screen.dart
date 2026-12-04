@@ -1,3 +1,4 @@
+import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
 import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
@@ -132,11 +133,7 @@ class OrderDetailsScreen extends StatelessWidget {
                 foregroundColor: theme.colorScheme.error,
                 side: BorderSide(color: theme.colorScheme.error),
               ),
-              icon: SvgPicture.asset(
-                AppIcons.delete_outline_rounded,
-                width: 20,
-                height: 20,
-              ),
+              icon: AppSvgIcon(AppIcons.delete_outline_rounded, size: 20),
               label: const Text('Delete Order'),
             ),
           ],

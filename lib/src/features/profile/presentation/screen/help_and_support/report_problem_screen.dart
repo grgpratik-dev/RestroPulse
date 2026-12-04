@@ -1,3 +1,4 @@
+import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
 import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
@@ -107,6 +108,8 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
           ),
           const SizedBox(height: AppSpacing.spaceMd),
           AppTextFormField(
+            labelText: 'Subject',
+            hintText: 'Briefly describe the issue',
             key: const ValueKey('issue-subject-field'),
             controller: _subjectController,
             textInputAction: TextInputAction.next,
@@ -124,6 +127,8 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
           ),
           const SizedBox(height: AppSpacing.spaceMd),
           AppTextFormField(
+            labelText: 'Description',
+            hintText: 'Tell us what happened and what you expected to happen.',
             key: const ValueKey('issue-description-field'),
             controller: _descriptionController,
             minLines: 5,
@@ -140,11 +145,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
           const SizedBox(height: AppSpacing.spaceMd),
           OutlinedButton.icon(
             onPressed: _showAttachmentPlaceholder,
-            icon: SvgPicture.asset(
-              AppIcons.attach_file_rounded,
-              width: 20,
-              height: 20,
-            ),
+            icon: AppSvgIcon(AppIcons.attach_file_rounded, size: 20),
             label: const Text('Attach Screenshot (Optional)'),
           ),
           const SizedBox(height: AppSpacing.spaceLg),

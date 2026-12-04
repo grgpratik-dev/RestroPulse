@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -31,7 +32,7 @@ class MembersSummaryCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$totalMembers members',
+            '$totalMembers ${totalMembers == 1 ? 'member' : 'members'}',
             style: theme.textTheme.headlineSmall?.copyWith(
               color: AppColors.surface,
               fontWeight: FontWeight.w700,
@@ -50,7 +51,10 @@ class MembersSummaryCard extends StatelessWidget {
             runSpacing: AppSpacing.spaceXs,
             children: [
               const _CountChip(label: '1 Owner'),
-              _CountChip(label: '$viewerCount Viewers'),
+              _CountChip(
+                label:
+                    '$viewerCount ${viewerCount == 1 ? 'Viewer' : 'Viewers'}',
+              ),
             ],
           ),
         ],
@@ -199,21 +203,13 @@ class RestaurantJoinCodeCard extends StatelessWidget {
                 FilledButton.icon(
                   key: const ValueKey('copy-join-code-button'),
                   onPressed: onCopy,
-                  icon: SvgPicture.asset(
-                    AppIcons.copy_rounded,
-                    width: 18,
-                    height: 18,
-                  ),
+                  icon: AppSvgIcon(AppIcons.copy_rounded, size: 18),
                   label: const Text('Copy code'),
                 ),
                 OutlinedButton.icon(
                   key: const ValueKey('regenerate-join-code-button'),
                   onPressed: onRegenerate,
-                  icon: SvgPicture.asset(
-                    AppIcons.refresh_rounded,
-                    width: 18,
-                    height: 18,
-                  ),
+                  icon: AppSvgIcon(AppIcons.refresh_rounded, size: 18),
                   label: const Text('Regenerate'),
                 ),
                 TextButton(onPressed: onToggle, child: const Text('Disable')),
@@ -223,11 +219,7 @@ class RestaurantJoinCodeCard extends StatelessWidget {
             FilledButton.icon(
               key: const ValueKey('generate-join-code-button'),
               onPressed: onToggle,
-              icon: SvgPicture.asset(
-                AppIcons.add_rounded,
-                width: 20,
-                height: 20,
-              ),
+              icon: AppSvgIcon(AppIcons.add_rounded, size: 20),
               label: const Text('Generate join code'),
             ),
         ],

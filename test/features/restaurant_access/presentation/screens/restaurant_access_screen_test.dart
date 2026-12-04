@@ -57,4 +57,18 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('offers sign out when the router provides it', (tester) async {
+    var signedOut = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: RestaurantAccessScreen(onSignOut: () => signedOut = true),
+      ),
+    );
+
+    await tester.tap(find.byKey(const ValueKey('restaurant-access-sign-out')));
+
+    expect(signedOut, isTrue);
+  });
 }

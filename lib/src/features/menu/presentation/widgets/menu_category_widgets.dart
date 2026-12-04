@@ -183,6 +183,8 @@ class _MenuCategoryEditorSheetState extends State<MenuCategoryEditorSheet> {
               ),
               const SizedBox(height: AppSpacing.spaceMd),
               AppTextFormField(
+                labelText: 'Category name',
+                hintText: 'e.g. Desserts',
                 key: const ValueKey('menu-category-name-field'),
                 controller: _controller,
                 autofocus: true,

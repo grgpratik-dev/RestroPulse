@@ -131,6 +131,8 @@ class _MenuItemFormState extends State<_MenuItemForm> {
                 MenuPhotoPicker(initialPath: widget.item?.imagePath),
                 const SizedBox(height: AppSpacing.spaceLg),
                 AppTextFormField(
+                  labelText: 'Item name',
+                  hintText: 'e.g. Chicken Momo',
                   controller: _nameController,
                   textCapitalization: TextCapitalization.words,
 
@@ -171,6 +173,7 @@ class _MenuItemFormState extends State<_MenuItemForm> {
                   children: [
                     Expanded(
                       child: AppTextFormField(
+                        labelText: 'Selling price',
                         controller: _priceController,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
@@ -191,6 +194,7 @@ class _MenuItemFormState extends State<_MenuItemForm> {
                     const SizedBox(width: AppSpacing.spaceSm),
                     Expanded(
                       child: AppTextFormField(
+                        labelText: 'Estimated cost',
                         controller: _costController,
                         keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
@@ -219,6 +223,8 @@ class _MenuItemFormState extends State<_MenuItemForm> {
                 MenuCostPreview(sellingPrice: _price, estimatedCost: _cost),
                 const SizedBox(height: AppSpacing.spaceMd),
                 AppTextFormField(
+                  labelText: 'Notes (optional)',
+                  hintText: 'Add a short note about this item',
                   controller: _notesController,
                   minLines: 3,
                   maxLines: 5,

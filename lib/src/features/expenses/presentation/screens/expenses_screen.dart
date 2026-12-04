@@ -54,7 +54,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
             AppSpacing.spaceMd,
             AppSpacing.spaceXs,
             AppSpacing.spaceMd,
-            AppSpacing.space6xl + AppSpacing.space3xl,
+            AppAddFloatingActionButton.scrollClearance,
           ),
           children: [
             const AppFeatureHeader(

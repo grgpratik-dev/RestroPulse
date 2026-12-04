@@ -1,3 +1,4 @@
+import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
 import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'dart:io';
@@ -133,11 +134,7 @@ class _ExpenseDetailsScreenState extends State<ExpenseDetailsScreen> {
                 foregroundColor: Theme.of(context).colorScheme.error,
                 side: BorderSide(color: Theme.of(context).colorScheme.error),
               ),
-              icon: SvgPicture.asset(
-                AppIcons.delete_outline_rounded,
-                width: 24,
-                height: 24,
-              ),
+              icon: const AppSvgIcon(AppIcons.delete_outline_rounded, size: 24),
               label: const Text('Delete Expense'),
             ),
           ],

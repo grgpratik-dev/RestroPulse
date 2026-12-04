@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -54,22 +54,14 @@ class SupportActionCard extends StatelessWidget {
           const SizedBox(height: AppSpacing.spaceMd),
           OutlinedButton.icon(
             onPressed: onEmailSupport,
-            icon: SvgPicture.asset(
-              AppIcons.email_outlined,
-              width: 20,
-              height: 20,
-            ),
+            icon: AppSvgIcon(AppIcons.email_outlined, size: 20),
             label: const Text('Email Support'),
           ),
           const SizedBox(height: AppSpacing.spaceSm),
           FilledButton.icon(
             key: const ValueKey('report-problem-button'),
             onPressed: onReportProblem,
-            icon: SvgPicture.asset(
-              AppIcons.bug_report_outlined,
-              width: 20,
-              height: 20,
-            ),
+            icon: AppSvgIcon(AppIcons.bug_report_outlined, size: 20),
             label: const Text('Report a Problem'),
           ),
         ],

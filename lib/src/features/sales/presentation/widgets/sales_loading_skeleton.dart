@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -119,11 +120,7 @@ class SalesOrdersEmptyState extends StatelessWidget {
             width: double.infinity,
             child: FilledButton.icon(
               onPressed: onRecordSales,
-              icon: SvgPicture.asset(
-                AppIcons.add_rounded,
-                width: 20,
-                height: 20,
-              ),
+              icon: AppSvgIcon(AppIcons.add_rounded, size: 20),
               label: const Text('Record Sales'),
             ),
           ),

@@ -127,6 +127,8 @@ class _ExpenseFormState extends State<_ExpenseForm> {
                 ),
                 const SizedBox(height: AppSpacing.spaceLg),
                 AppTextFormField(
+                  labelText: 'Amount',
+                  hintText: '0',
                   controller: _amountController,
                   autofocus: !_editing,
                   keyboardType: const TextInputType.numberWithOptions(
@@ -205,6 +207,8 @@ class _ExpenseFormState extends State<_ExpenseForm> {
                 ),
                 const SizedBox(height: AppSpacing.spaceMd),
                 AppTextFormField(
+                  labelText: 'Description',
+                  hintText: 'e.g. Chicken supplier',
                   controller: _descriptionController,
                   textCapitalization: TextCapitalization.sentences,
 
@@ -219,10 +223,13 @@ class _ExpenseFormState extends State<_ExpenseForm> {
                   child: InputDecorator(
                     decoration: InputDecoration(
                       labelText: 'Date',
-                      suffixIcon: SvgPicture.asset(
-                        AppIcons.calendar_today_outlined,
-                        width: 22,
-                        height: 22,
+                      suffixIcon: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.spaceSm),
+                        child: SvgPicture.asset(
+                          AppIcons.calendar_today_outlined,
+                          width: 22,
+                          height: 22,
+                        ),
                       ),
                     ),
                     child: Text(DateFormat('MMM d, yyyy').format(_date)),
@@ -250,6 +257,8 @@ class _ExpenseFormState extends State<_ExpenseForm> {
                 ),
                 const SizedBox(height: AppSpacing.spaceMd),
                 AppTextFormField(
+                  labelText: 'Notes (optional)',
+                  hintText: 'Add any useful details',
                   controller: _notesController,
                   minLines: 3,
                   maxLines: 5,

@@ -46,7 +46,7 @@ class SalesScreen extends StatelessWidget {
               AppSpacing.spaceMd,
               AppSpacing.spaceXs,
               AppSpacing.spaceMd,
-              AppSpacing.space6xl,
+              AppAddFloatingActionButton.scrollClearance,
             ),
             children: [
               const AppFeatureHeader(

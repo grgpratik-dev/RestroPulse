@@ -125,20 +125,14 @@ class AppTextFormField extends StatelessWidget {
   }
 
   InputDecoration _getDecoration() {
+    // Only wrap an icon that exists: an empty Container expands to fill the
+    // field and pushes the hint and the typed text out of view. Icons are
+    // capped at 24 so an unsized SVG cannot blow up the field.
     final decoration = InputDecoration(
       labelText: labelText,
       hintText: hintText,
-      prefixIcon: Container(
-        padding: EdgeInsets.all(AppSpacing.spaceSm),
-        child: prefixIcon,
-      ),
-      suffixIcon: suffixIcon == null
-          ? null
-          : Container(
-              // color: Colors.red,
-              padding: EdgeInsets.all(AppSpacing.spaceSm),
-              child: suffixIcon,
-            ),
+      prefixIcon: prefixIcon == null ? null : _iconSlot(prefixIcon!),
+      suffixIcon: suffixIcon == null ? null : _iconSlot(suffixIcon!),
     );
 
     return switch (variant) {
@@ -149,6 +143,18 @@ class AppTextFormField extends StatelessWidget {
         focusedBorder: InputBorder.none,
       ),
     };
+  }
+
+  Widget _iconSlot(Widget icon) {
+    // A button keeps its own 48-point tap target.
+    if (icon is IconButton) return icon;
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.spaceSm),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 24, maxHeight: 24),
+        child: icon,
+      ),
+    );
   }
 
   TextInputType _keyboardTypeFor(AppTextFieldInputType inputType) {

@@ -15,6 +15,22 @@ None in progress.
 
 ## Ready for the owner to commit
 
+- **Quick fixes from the walkthrough** (2026-12-04, checked in the
+  simulator):
+  - Form fields show their labels/hints again (23 fields). Root cause was in
+    `AppTextFormField`: an empty prefix `Container` expanded and hid the
+    hint and text; icons are now only wrapped when present and capped at 24.
+  - Restaurant Access screen has a "Sign out" button (`onSignOut`, wired in
+    the router to `SignOutCubit`).
+  - New `AppSvgIcon` (`core/shared/widgets/app_svg_icon.dart`) takes colour
+    and size from the button's `IconTheme`; 17 button icons use it, so icons
+    match button text instead of staying dark.
+  - "1 member" / "1 Viewer" plurals.
+  - `AppAddFloatingActionButton.scrollClearance` so the last item on Sales,
+    Expenses, Menu and both category screens scrolls clear of the + button.
+  - New Order search uses `AppTextFormField`; date-field calendar icons
+    padded (no more oversized icons).
+
 - **CocoaPods → Swift Package Manager** (2026-12-04): Flutter upgraded to
   3.47.7 (same as saas) so `fluttertoast` 10 (SPM) can be used; Podfiles,
   `Podfile.lock`, `ios/Pods` and all Pods references removed from the iOS
@@ -28,17 +44,60 @@ None in progress.
 - `AppCard` now wraps its child in a transparent `Material`: Flutter 3.47
   asserts when a `ListTile` sits on a coloured box without one.
 
+## App status (simulator walkthrough, 2026-12-04)
+
+Walked through the app on the iOS Simulator against the local Supabase,
+signed in as the local test account `test@gmail.com`.
+
+**Works end to end (real backend):** splash, onboarding, sign-in session,
+restaurant access screen, choose country, create restaurant (currency and
+timezone pickers, saved correctly), Members & Access (members, join code
+generate/copy/regenerate/disable, pending requests), Profile's member count
+and currency.
+
+**UI finished, data fake:** Dashboard, Sales (+ new order, batch entry,
+history), Expenses (+ add, categories, history), Menu Performance, Wastage,
+Reports, Profile header, Edit Restaurant, Personal Information, Help &
+Support. Their `data/` folders are **empty** and their blocs are generated
+stubs; Wastage has no state layer at all. Backend functions for all of them
+already exist (spec §47).
+
+**Bugs and gaps seen:**
+
+1. "Order saved" / "Expense added" toasts appear but **nothing is saved**
+   (verified: 0 orders in the database); totals never change.
+2. A brand-new restaurant shows Rs 28,450 revenue, 142 orders, Pulse 84,
+   menu items, "Boys to Serve" logo and header, and "Pratik Gurung" as owner,
+   for **every** user (hard-coded in `profile_header_card.dart`,
+   `edit_restaurant_screen.dart`, `personal_information_screen.dart`).
+3. Mock numbers disagree between screens: orders 142 (Dashboard) vs 42
+   (Sales); expenses +9.8% (Expenses) vs +18.6% (Reports).
+4. Dates are frozen: "Today · Aug 16", "August 2026", expense date default
+   Aug 16 2026.
+5. ~~Form fields lost their labels~~ fixed.
+6. ~~No sign-out on Restaurant Access~~ fixed.
+7. Nothing asks for the user's name, so members show as "Unnamed member".
+8. ~~Plural, + button overlap, dark button icons, oversized icons~~ fixed.
+   Still open: Terms/Privacy are "coming soon" placeholders (message reads
+   "…settings are coming soon"); version "1.0.0" hard-coded; Reports
+   "Export" is a placeholder.
+9. Expense History shows Rs 0 / 0 transactions for the month the Expenses
+   tab shows Rs 478,300 (two different mock sources).
+
+Test data left in the local DB: restaurant "Sim Caf" owned by
+`test@gmail.com`, join code `RP-C00487`. Local only; `just reset` clears it.
+
 ## Next step
 
-The owner has not picked the next task yet. Likely candidates:
+The owner has not picked the next task yet. Suggested order:
 
-1. Apply the new migration (`just reset` locally, `just push` to the linked
-   remote), then wire the **Expenses** module to the backend, following
-   `features/restaurant_access` as the reference. Expenses is first because
-   its schema just changed (per-expense type, system categories).
-2. Fix the 6 old failing tests (see Gotchas).
-3. Wire Menu, Sales, Wastage, Dashboard, Reports in turn
-   (spec §47 maps each screen to its backend functions).
+1. Apply the new migration (`supabase migration up` locally; `just push` to
+   the linked remote).
+2. Wire the operational modules to the backend one at a time, following
+   `features/restaurant_access`: **Menu first** (Sales needs real menu items),
+   then Sales (fixes bug 1), Expenses, Wastage, Dashboard, Reports, Profile
+   header. Each one removes its share of bugs 2–4.
+3. A name step after sign-in (bug 7), and the 6 old failing tests.
 
 ## Done recently (2026-12-04)
 
@@ -72,7 +131,11 @@ None. Add any new product question to spec §50 when it is decided.
   `await letToastsExpire(tester);` (`test/support/toast_test_helpers.dart`).
 - After changing Freezed/JSON classes run
   `fvm dart run build_runner build --delete-conflicting-outputs`.
-- The new migration is **not applied** to any database yet.
+- The new migration `20261204000000_…` is **not applied** to any database
+  yet (local has every earlier one).
 - A local Supabase stack named `saas` may be running on the default ports;
   restropulse's stack uses the same ports, so stop one before starting the
   other.
+- Simulator check: `fvm flutter build ios --simulator --debug`, then launch
+  `build/ios/iphonesimulator/Runner.app`. The local mail catcher (Mailpit,
+  `http://127.0.0.1:54324`) shows sign-in codes for local test accounts.

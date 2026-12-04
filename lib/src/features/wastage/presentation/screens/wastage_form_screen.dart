@@ -99,6 +99,8 @@ class _WastageFormScreenState extends State<WastageFormScreen> {
               ),
               const SizedBox(height: AppSpacing.spaceLg),
               AppTextFormField(
+                labelText: 'Item or ingredient',
+                hintText: 'e.g. Chicken',
                 controller: _itemController,
                 autofocus: !_editing,
                 textCapitalization: TextCapitalization.words,
@@ -109,6 +111,7 @@ class _WastageFormScreenState extends State<WastageFormScreen> {
               ),
               const SizedBox(height: AppSpacing.spaceMd),
               AppTextFormField(
+                labelText: 'Estimated loss',
                 controller: _lossController,
                 keyboardType: const TextInputType.numberWithOptions(
                   decimal: true,
@@ -175,6 +178,7 @@ class _WastageFormScreenState extends State<WastageFormScreen> {
                 children: [
                   Expanded(
                     child: AppTextFormField(
+                      labelText: 'Quantity (optional)',
                       controller: _quantityController,
                       keyboardType: const TextInputType.numberWithOptions(
                         decimal: true,
@@ -227,10 +231,13 @@ class _WastageFormScreenState extends State<WastageFormScreen> {
                 child: InputDecorator(
                   decoration: InputDecoration(
                     labelText: 'Date',
-                    suffixIcon: SvgPicture.asset(
-                      AppIcons.calendar_today_outlined,
-                      width: 22,
-                      height: 22,
+                    suffixIcon: Padding(
+                      padding: const EdgeInsets.all(AppSpacing.spaceSm),
+                      child: SvgPicture.asset(
+                        AppIcons.calendar_today_outlined,
+                        width: 22,
+                        height: 22,
+                      ),
                     ),
                   ),
                   child: Text(DateFormat('MMM d, yyyy').format(_date)),
@@ -238,6 +245,8 @@ class _WastageFormScreenState extends State<WastageFormScreen> {
               ),
               const SizedBox(height: AppSpacing.spaceMd),
               AppTextFormField(
+                labelText: 'Notes (optional)',
+                hintText: 'Add any useful details',
                 controller: _notesController,
                 minLines: 3,
                 maxLines: 5,

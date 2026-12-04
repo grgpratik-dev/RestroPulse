@@ -220,6 +220,8 @@ class _ExpenseCategoryEditorSheetState
               ),
               const SizedBox(height: AppSpacing.spaceMd),
               AppTextFormField(
+                labelText: 'Category name',
+                hintText: 'e.g. Insurance',
                 key: const ValueKey('expense-category-name-field'),
                 controller: _controller,
                 autofocus: true,

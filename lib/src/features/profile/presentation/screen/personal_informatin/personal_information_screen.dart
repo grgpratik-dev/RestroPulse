@@ -103,6 +103,7 @@ class _PersonalInformationFormState extends State<_PersonalInformationForm> {
                     'Your personal details are separate from the restaurant profile.',
                 children: [
                   AppTextFormField(
+                    labelText: 'Full name',
                     key: const ValueKey('personal-name-field'),
                     controller: _nameController,
                     textCapitalization: TextCapitalization.words,
@@ -112,6 +113,7 @@ class _PersonalInformationFormState extends State<_PersonalInformationForm> {
                   ),
                   const SizedBox(height: AppSpacing.spaceMd),
                   AppTextFormField(
+                    labelText: 'Email address',
                     key: const ValueKey('personal-email-field'),
                     controller: _emailController,
                     keyboardType: TextInputType.emailAddress,
@@ -122,6 +124,7 @@ class _PersonalInformationFormState extends State<_PersonalInformationForm> {
                   ),
                   const SizedBox(height: AppSpacing.spaceMd),
                   AppTextFormField(
+                    labelText: 'Phone number',
                     controller: _phoneController,
                     keyboardType: TextInputType.phone,
                     textInputAction: TextInputAction.done,
@@ -139,6 +142,7 @@ class _PersonalInformationFormState extends State<_PersonalInformationForm> {
                     'Access is managed by the restaurant owner from Members & Access.',
                 children: [
                   AppTextFormField(
+                    labelText: 'Current role',
                     initialValue: 'Owner · Boys to Serve',
                     readOnly: true,
                     suffixIcon: SvgPicture.asset(

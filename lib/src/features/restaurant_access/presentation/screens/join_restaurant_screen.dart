@@ -177,6 +177,7 @@ class _JoinRestaurantScreenState extends State<_JoinRestaurantForm> {
                                   ),
                                   const SizedBox(height: AppSpacing.spaceXs),
                                   AppTextFormField(
+                                    hintText: 'e.g. RP-7K9M2',
                                     key: const ValueKey(
                                       'invitation-code-field',
                                     ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -108,11 +109,7 @@ class AccessRequestPendingView extends StatelessWidget {
                   width: double.infinity,
                   child: OutlinedButton.icon(
                     onPressed: onRefresh,
-                    icon: SvgPicture.asset(
-                      AppIcons.refresh_rounded,
-                      width: 18,
-                      height: 18,
-                    ),
+                    icon: AppSvgIcon(AppIcons.refresh_rounded, size: 18),
                     label: const Text('Check Again'),
                   ),
                 ),

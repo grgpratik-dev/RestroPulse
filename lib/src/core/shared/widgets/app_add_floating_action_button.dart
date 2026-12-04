@@ -18,6 +18,12 @@ class AppAddFloatingActionButton extends StatelessWidget {
   final String tooltip;
   final Object heroTag;
 
+  /// Bottom padding a scrolling screen under this button needs so its last
+  /// item can scroll clear of it: the lift above the bottom bar, the button
+  /// itself (56) and a gap.
+  static const double scrollClearance =
+      AppSpacing.space6xl + 56 + AppSpacing.spaceLg;
+
   @override
   Widget build(BuildContext context) {
     return Padding(
