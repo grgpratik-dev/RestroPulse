@@ -15,9 +15,14 @@ import 'package:restropulse/src/features/sales/presentation/screens/order_entry_
 import 'package:restropulse/src/features/sales/presentation/widgets/order_detail_widgets.dart';
 
 class OrderDetailsScreen extends StatelessWidget {
-  const OrderDetailsScreen({required this.order, super.key});
+  const OrderDetailsScreen({
+    required this.order,
+    this.canManage = true,
+    super.key,
+  });
 
   final SalesOrder order;
+  final bool canManage;
 
   @override
   Widget build(BuildContext context) {
@@ -31,11 +36,12 @@ class OrderDetailsScreen extends StatelessWidget {
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
         actions: [
-          IconButton(
-            tooltip: 'Edit order',
-            onPressed: () => _editOrder(context),
-            icon: AppIcon(AppIcons.edit_outlined, width: 24, height: 24),
-          ),
+          if (canManage)
+            IconButton(
+              tooltip: 'Edit order',
+              onPressed: () => _editOrder(context),
+              icon: AppIcon(AppIcons.edit_outlined, width: 24, height: 24),
+            ),
         ],
       ),
       body: SafeArea(
@@ -122,15 +128,16 @@ class OrderDetailsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: AppSpacing.spaceLg),
-            OutlinedButton.icon(
-              onPressed: () => _confirmDelete(context),
-              style: OutlinedButton.styleFrom(
-                foregroundColor: theme.colorScheme.error,
-                side: BorderSide(color: theme.colorScheme.error),
+            if (canManage)
+              OutlinedButton.icon(
+                onPressed: () => _confirmDelete(context),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: theme.colorScheme.error,
+                  side: BorderSide(color: theme.colorScheme.error),
+                ),
+                icon: AppIcon(AppIcons.delete_outline_rounded, size: 20),
+                label: const Text('Delete Order'),
               ),
-              icon: AppIcon(AppIcons.delete_outline_rounded, size: 20),
-              label: const Text('Delete Order'),
-            ),
           ],
         ),
       ),

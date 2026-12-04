@@ -7,6 +7,7 @@ import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/shared/widgets/app_period_selector.dart';
 import 'package:restropulse/src/features/sales/domain/models/sales_order.dart';
+import 'package:restropulse/src/features/sales/domain/repositories/sales_repository.dart';
 import 'package:restropulse/src/features/sales/presentation/widgets/order_channel_filter.dart';
 import 'package:restropulse/src/features/sales/presentation/widgets/sales_channel_card.dart';
 import 'package:restropulse/src/features/sales/presentation/widgets/sales_history_data.dart';
@@ -16,9 +17,10 @@ import 'package:restropulse/src/features/sales/presentation/widgets/sales_order_
 import 'package:restropulse/src/features/sales/presentation/screens/order_details_screen.dart';
 
 class SalesHistoryScreen extends StatefulWidget {
-  const SalesHistoryScreen({this.initialDate, super.key});
+  const SalesHistoryScreen({this.initialDate, this.repository, super.key});
 
   final DateTime? initialDate;
+  final SalesRepository? repository;
 
   @override
   State<SalesHistoryScreen> createState() => _SalesHistoryScreenState();
@@ -29,6 +31,10 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
   SalesHistoryPeriod _selectedPeriod = SalesHistoryPeriod.month;
   DateTimeRange? _customRange;
   OrderChannel? _selectedChannel;
+  List<SalesOrder> _orders = const [];
+  bool _isLoading = false;
+  String? _error;
+  int _loadVersion = 0;
 
   DateTimeRange get _selectedRange {
     return _customRange ?? _selectedPeriod.rangeEndingOn(_anchorDate);
@@ -37,7 +43,35 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
   @override
   void initState() {
     super.initState();
-    _anchorDate = widget.initialDate ?? SalesHistoryMockData.latestRecordedDate;
+    _anchorDate =
+        widget.initialDate ??
+        (widget.repository == null
+            ? SalesHistoryMockData.latestRecordedDate
+            : DateTime.now());
+    _loadOrders();
+  }
+
+  Future<void> _loadOrders() async {
+    final repository = widget.repository;
+    if (repository == null) return;
+    final version = ++_loadVersion;
+    final range = _selectedRange;
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
+    final result = await repository.getOrders(
+      SalesHistoryMockData.historyStart(range),
+      DateTime(range.end.year, range.end.month, range.end.day + 1),
+    );
+    if (!mounted || version != _loadVersion) return;
+    setState(() {
+      _isLoading = false;
+      result.fold(
+        (failure) => _error = failure.message,
+        (orders) => _orders = orders,
+      );
+    });
   }
 
   @override
@@ -46,6 +80,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     final snapshot = SalesHistoryMockData.snapshot(
       range,
       grouping: _customRange == null ? _selectedPeriod.trendGrouping : null,
+      recordedOrders: widget.repository == null ? null : _orders,
     );
     final visibleOrders =
         snapshot.orders
@@ -58,7 +93,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     final groupedOrders = _groupOrdersByDate(visibleOrders);
     final orderCountLabel = _selectedChannel == null
         ? '${snapshot.totalOrders} orders'
-        : '${_filteredOrderCount(snapshot.totalOrders, _selectedChannel!)} results';
+        : '${widget.repository == null ? _filteredOrderCount(snapshot.totalOrders, _selectedChannel!) : visibleOrders.length} results';
 
     return Scaffold(
       appBar: AppBar(
@@ -87,6 +122,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                   _selectedPeriod = period;
                   _customRange = null;
                 });
+                _loadOrders();
               },
               title: 'Sales history period',
               showDescription: false,
@@ -123,78 +159,87 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
               ],
             ),
             const SizedBox(height: AppSpacing.spaceXs),
-            PeriodSalesSummaryCard(
-              revenue: snapshot.totalSales,
-              orders: snapshot.totalOrders,
-              averageOrder: snapshot.averageOrder,
-              change: snapshot.change,
-            ),
-            const SizedBox(height: AppSpacing.spaceMd),
-            SalesHistoryTrendCard(
-              points: snapshot.trend,
-              grouping: snapshot.trendGrouping,
-            ),
-            const SizedBox(height: AppSpacing.spaceMd),
-            SalesChannelCard(totalRevenue: snapshot.totalSales),
-            const SizedBox(height: AppSpacing.spaceLg),
-            Row(
-              children: [
-                Expanded(
+            if (_isLoading)
+              const Center(child: CircularProgressIndicator())
+            else if (_error != null)
+              TextButton(onPressed: _loadOrders, child: Text('$_error Retry'))
+            else ...[
+              PeriodSalesSummaryCard(
+                revenue: snapshot.totalSales,
+                orders: snapshot.totalOrders,
+                averageOrder: snapshot.averageOrder,
+                change: snapshot.change,
+              ),
+              const SizedBox(height: AppSpacing.spaceMd),
+              SalesHistoryTrendCard(
+                points: snapshot.trend,
+                grouping: snapshot.trendGrouping,
+              ),
+              const SizedBox(height: AppSpacing.spaceMd),
+              SalesChannelCard(
+                totalRevenue: snapshot.totalSales,
+                orders: widget.repository == null ? null : snapshot.orders,
+              ),
+              const SizedBox(height: AppSpacing.spaceLg),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Orders',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    orderCountLabel,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.spaceSm),
+              OrderChannelFilter(
+                selectedChannel: _selectedChannel,
+                onSelected: (channel) {
+                  setState(() => _selectedChannel = channel);
+                },
+              ),
+              const SizedBox(height: AppSpacing.spaceMd),
+              if (groupedOrders.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: AppSpacing.spaceLg,
+                  ),
                   child: Text(
-                    'Orders',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    'No orders found for this period and channel.',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
+              else
+                for (final group in groupedOrders.entries) ...[
+                  Text(
+                    DateFormat('MMM d').format(group.key),
+                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w800,
                     ),
                   ),
-                ),
-                Text(
-                  orderCountLabel,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.spaceSm),
-            OrderChannelFilter(
-              selectedChannel: _selectedChannel,
-              onSelected: (channel) {
-                setState(() => _selectedChannel = channel);
-              },
-            ),
-            const SizedBox(height: AppSpacing.spaceMd),
-            if (groupedOrders.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: AppSpacing.spaceLg,
-                ),
-                child: Text(
-                  'No orders found for this period and channel.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              )
-            else
-              for (final group in groupedOrders.entries) ...[
-                Text(
-                  DateFormat('MMM d').format(group.key),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: AppSpacing.spaceSm),
-                for (var index = 0; index < group.value.length; index++) ...[
-                  SalesOrderCard(
-                    order: group.value[index],
-                    onTap: () => _openOrder(context, group.value[index]),
-                  ),
-                  if (index != group.value.length - 1)
-                    const SizedBox(height: AppSpacing.spaceXs),
+                  const SizedBox(height: AppSpacing.spaceSm),
+                  for (var index = 0; index < group.value.length; index++) ...[
+                    SalesOrderCard(
+                      order: group.value[index],
+                      onTap: () => _openOrder(context, group.value[index]),
+                    ),
+                    if (index != group.value.length - 1)
+                      const SizedBox(height: AppSpacing.spaceXs),
+                  ],
+                  const SizedBox(height: AppSpacing.spaceMd),
                 ],
-                const SizedBox(height: AppSpacing.spaceMd),
-              ],
+            ],
           ],
         ),
       ),
@@ -206,10 +251,11 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
       context: context,
       initialDateRange: _selectedRange,
       firstDate: DateTime(2025, 1),
-      lastDate: SalesHistoryMockData.latestRecordedDate,
+      lastDate: _anchorDate,
     );
     if (!mounted || selected == null) return;
     setState(() => _customRange = selected);
+    await _loadOrders();
   }
 
   Map<DateTime, List<SalesOrder>> _groupOrdersByDate(List<SalesOrder> orders) {
@@ -247,7 +293,12 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
 
   void _openOrder(BuildContext context, SalesOrder order) {
     Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => OrderDetailsScreen(order: order)),
+      MaterialPageRoute<void>(
+        builder: (_) => OrderDetailsScreen(
+          order: order,
+          canManage: widget.repository == null,
+        ),
+      ),
     );
   }
 }

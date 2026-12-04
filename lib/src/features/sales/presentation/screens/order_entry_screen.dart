@@ -8,17 +8,20 @@ import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/shared/widgets/app_card.dart';
 import 'package:restropulse/src/features/sales/domain/models/sales_order.dart';
+import 'package:restropulse/src/features/sales/domain/repositories/sales_repository.dart';
 import 'package:restropulse/src/features/sales/presentation/widgets/order_composer_widgets.dart';
 
 class OrderEntryScreen extends StatefulWidget {
   const OrderEntryScreen({
     this.isBatchMode = false,
     this.initialOrder,
+    this.repository,
     super.key,
   });
 
   final bool isBatchMode;
   final SalesOrder? initialOrder;
+  final SalesRepository? repository;
 
   @override
   State<OrderEntryScreen> createState() => _OrderEntryScreenState();
@@ -32,18 +35,24 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
   String _category = 'Popular';
   String _searchQuery = '';
   String? _notes;
-  int _discount = 0;
+  num _discount = 0;
+  List<MenuItemSnapshot>? _liveItems;
+  String? _menuError;
   int _orderSequence = 43;
   bool _isSaving = false;
   String? _editingSessionOrderNumber;
 
   bool get _isEditing => widget.initialOrder != null;
+  List<MenuItemSnapshot> get _menuItems =>
+      widget.repository == null ? SalesMockData.menuItems : _liveItems ?? [];
 
   List<MenuItemSnapshot> get _visibleMenuItems {
-    return SalesMockData.menuItems.where((item) {
-      final matchesCategory = _category == 'Popular'
-          ? item.isPopular
-          : item.category == _category;
+    return _menuItems.where((item) {
+      final matchesCategory =
+          _category == 'All' ||
+          (_category == 'Popular'
+              ? item.isPopular
+              : item.category == _category);
       final matchesSearch = item.name.toLowerCase().contains(
         _searchQuery.trim().toLowerCase(),
       );
@@ -51,19 +60,23 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
     }).toList();
   }
 
-  int get _subtotal {
-    return SalesMockData.menuItems.fold(0, (total, item) {
+  num get _subtotal {
+    return _menuItems.fold(0, (total, item) {
       return total + item.sellingPrice * (_quantities[item.id] ?? 0);
     });
   }
 
-  int get _sessionTotal {
+  num get _sessionTotal {
     return _sessionOrders.fold(0, (total, order) => total + order.total);
   }
 
   @override
   void initState() {
     super.initState();
+    if (widget.repository != null) {
+      _category = 'All';
+      _loadMenu();
+    }
     final order = widget.initialOrder;
     if (order == null) return;
 
@@ -73,6 +86,17 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
     for (final item in order.items) {
       _quantities[item.menuItemId] = item.quantity;
     }
+  }
+
+  Future<void> _loadMenu() async {
+    final result = await widget.repository!.getSellableItems();
+    if (!mounted) return;
+    setState(
+      () => result.fold((failure) => _menuError = failure.message, (items) {
+        _menuError = null;
+        _liveItems = items;
+      }),
+    );
   }
 
   @override
@@ -113,7 +137,7 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
                 total: _sessionTotal,
               ),
               const SizedBox(height: AppSpacing.spaceMd),
-            ] else
+            ] else if (widget.repository == null || _isEditing)
               Text(
                 _isEditing
                     ? widget.initialOrder!.orderNumber
@@ -143,20 +167,35 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
               ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
             const SizedBox(height: AppSpacing.spaceSm),
-            OrderMenuBrowser(
-              searchController: _searchController,
-              selectedCategory: _category,
-              items: _visibleMenuItems,
-              quantities: _quantities,
-              onSearchChanged: (query) => setState(() => _searchQuery = query),
-              onCategorySelected: (category) {
-                setState(() => _category = category);
-              },
-              onItemTap: _increment,
-            ),
+            if (_menuError != null)
+              TextButton(onPressed: _loadMenu, child: Text('$_menuError Retry'))
+            else if (widget.repository != null && _liveItems == null)
+              const Center(child: CircularProgressIndicator())
+            else
+              OrderMenuBrowser(
+                categories: widget.repository == null
+                    ? const ['Popular', 'Momo', 'Burgers', 'Pizza', 'Drinks']
+                    : [
+                        'All',
+                        ..._menuItems
+                            .map((item) => item.category)
+                            .toSet()
+                            .where((name) => name != 'All'),
+                      ],
+                searchController: _searchController,
+                selectedCategory: _category,
+                items: _visibleMenuItems,
+                quantities: _quantities,
+                onSearchChanged: (query) =>
+                    setState(() => _searchQuery = query),
+                onCategorySelected: (category) {
+                  setState(() => _category = category);
+                },
+                onItemTap: _increment,
+              ),
             const SizedBox(height: AppSpacing.spaceMd),
             CurrentOrderItems(
-              items: SalesMockData.menuItems,
+              items: _menuItems,
               quantities: _quantities,
               onIncrement: _increment,
               onDecrement: _decrement,
@@ -203,7 +242,11 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
                 width: double.infinity,
                 child: FilledButton(
                   key: const ValueKey('save-order-button'),
-                  onPressed: _isSaving ? null : _saveOrder,
+                  onPressed:
+                      _isSaving ||
+                          (widget.repository != null && _liveItems == null)
+                      ? null
+                      : _saveOrder,
                   child: _isSaving
                       ? const SizedBox.square(
                           dimension: 22,
@@ -216,7 +259,9 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
                           _isEditing
                               ? 'Update Order'
                               : widget.isBatchMode
-                              ? 'Save & Add Next'
+                              ? (widget.repository == null
+                                    ? 'Save & Add Next'
+                                    : 'Add to Batch')
                               : 'Save Order',
                         ),
                 ),
@@ -224,7 +269,12 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
               if (widget.isBatchMode) ...[
                 const SizedBox(height: AppSpacing.space2xs),
                 TextButton(
-                  onPressed: _sessionOrders.isEmpty ? null : _finishBatch,
+                  onPressed:
+                      _isSaving ||
+                          _sessionOrders.isEmpty ||
+                          (widget.repository != null && _quantities.isNotEmpty)
+                      ? null
+                      : _finishBatch,
                   child: const Text('Finish Batch'),
                 ),
               ],
@@ -363,7 +413,7 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
   }
 
   Future<void> _saveOrder() async {
-    if (_subtotal == 0) {
+    if (_quantities.isEmpty) {
       showToast(
         context,
         message: 'Add at least one menu item.',
@@ -371,10 +421,41 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
       );
       return;
     }
+    if (_discount > _subtotal) {
+      showToast(
+        context,
+        message: 'Discount cannot exceed the subtotal.',
+        type: ToastType.warning,
+      );
+      return;
+    }
 
     setState(() => _isSaving = true);
+    final repository = widget.repository;
+    if (repository != null && !widget.isBatchMode) {
+      final result = await repository.saveOrder((
+        channel: _channel,
+        quantities: Map.of(_quantities),
+        discount: _discount,
+        notes: _notes,
+      ));
+      if (!mounted) return;
+      result.fold(
+        (failure) {
+          setState(() => _isSaving = false);
+          showToast(context, message: failure.message, type: ToastType.error);
+        },
+        (_) {
+          showToast(context, message: 'Order saved', type: ToastType.success);
+          Navigator.of(context).pop(true);
+        },
+      );
+      return;
+    }
     try {
-      await Future<void>.delayed(const Duration(milliseconds: 650));
+      if (repository == null) {
+        await Future<void>.delayed(const Duration(milliseconds: 650));
+      }
       if (!mounted) return;
 
       if (widget.isBatchMode) {
@@ -401,7 +482,9 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
         });
         showToast(
           context,
-          message: 'Order saved. Ready for the next bill.',
+          message: repository == null
+              ? 'Order saved. Ready for the next bill.'
+              : 'Order added to batch.',
           type: ToastType.success,
         );
       } else {
@@ -424,7 +507,28 @@ class _OrderEntryScreenState extends State<OrderEntryScreen> {
     }
   }
 
-  void _finishBatch() {
+  Future<void> _finishBatch() async {
+    final repository = widget.repository;
+    if (repository != null) {
+      setState(() => _isSaving = true);
+      final result = await repository.saveBatch([
+        for (final order in _sessionOrders)
+          (
+            channel: order.channel,
+            quantities: order.quantities,
+            discount: order.discount,
+            notes: order.notes,
+          ),
+      ]);
+      if (!mounted) return;
+      final failure = result.getLeft().toNullable();
+      if (failure != null) {
+        setState(() => _isSaving = false);
+        showToast(context, message: failure.message, type: ToastType.error);
+        return;
+      }
+      showToast(context, message: 'Batch saved', type: ToastType.success);
+    }
     Navigator.of(context).pop(_sessionOrders.length);
   }
 
@@ -446,7 +550,7 @@ class _BatchHeader extends StatelessWidget {
   const _BatchHeader({required this.orderCount, required this.total});
 
   final int orderCount;
-  final int total;
+  final num total;
 
   @override
   Widget build(BuildContext context) {
@@ -541,8 +645,8 @@ class _BatchOrderSummary {
 
   final String orderNumber;
   final OrderChannel channel;
-  final int total;
+  final num total;
   final Map<String, int> quantities;
-  final int discount;
+  final num discount;
   final String? notes;
 }

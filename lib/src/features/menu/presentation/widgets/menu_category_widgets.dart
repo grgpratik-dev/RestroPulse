@@ -59,7 +59,7 @@ class MenuCategoryTile extends StatelessWidget {
   });
 
   final String name;
-  final VoidCallback onRename;
+  final VoidCallback? onRename;
   final VoidCallback? onDelete;
 
   @override
@@ -85,27 +85,33 @@ class MenuCategoryTile extends StatelessWidget {
                 ),
               ),
             ),
-            PopupMenuButton<String>(
-              tooltip: '$name category actions',
-              onSelected: (action) {
-                if (action == 'rename') onRename();
-                if (action == 'delete') onDelete?.call();
-              },
-              itemBuilder: (context) => [
-                const PopupMenuItem(value: 'rename', child: Text('Rename')),
-                if (onDelete != null)
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Text(
-                      'Delete',
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+            if (onRename != null || onDelete != null)
+              PopupMenuButton<String>(
+                tooltip: '$name category actions',
+                onSelected: (action) {
+                  if (action == 'rename') onRename?.call();
+                  if (action == 'delete') onDelete?.call();
+                },
+                itemBuilder: (context) => [
+                  if (onRename != null)
+                    const PopupMenuItem(value: 'rename', child: Text('Rename')),
+                  if (onDelete != null)
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text(
+                        'Delete',
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
                       ),
                     ),
-                  ),
-              ],
-              icon: AppIcon(AppIcons.more_vert_rounded, width: 24, height: 24),
-            ),
+                ],
+                icon: AppIcon(
+                  AppIcons.more_vert_rounded,
+                  width: 24,
+                  height: 24,
+                ),
+              ),
           ],
         ),
       ),

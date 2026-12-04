@@ -74,6 +74,7 @@ class OrderMenuBrowser extends StatelessWidget {
     required this.onSearchChanged,
     required this.onCategorySelected,
     required this.onItemTap,
+    this.categories = const ['Popular', 'Momo', 'Burgers', 'Pizza', 'Drinks'],
     super.key,
   });
 
@@ -85,7 +86,7 @@ class OrderMenuBrowser extends StatelessWidget {
   final ValueChanged<String> onCategorySelected;
   final ValueChanged<MenuItemSnapshot> onItemTap;
 
-  static const categories = ['Popular', 'Momo', 'Burgers', 'Pizza', 'Drinks'];
+  final List<String> categories;
 
   @override
   Widget build(BuildContext context) {
@@ -221,8 +222,8 @@ class OrderTotalsCard extends StatelessWidget {
     super.key,
   });
 
-  final int subtotal;
-  final int discount;
+  final num subtotal;
+  final num discount;
   final VoidCallback onAddDiscount;
   final VoidCallback onAddNote;
 

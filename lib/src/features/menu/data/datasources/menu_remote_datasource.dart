@@ -20,6 +20,22 @@ final class MenuRemoteDatasourceImpl implements MenuRemoteDatasource {
   final SupabaseService _supabaseService;
   SupabaseClient get _client => _supabaseService.supabaseClient;
 
+  Future<String> _restaurantId() async {
+    final user = _supabaseService.currentUser;
+    if (user == null) {
+      throw const AuthException(
+        'Sign in to manage your menu.',
+        code: 'session_missing',
+      );
+    }
+    final membership = await _client
+        .from('restaurant_memberships')
+        .select('restaurant_id')
+        .eq('profile_id', user.id)
+        .single();
+    return membership['restaurant_id'] as String;
+  }
+
   @override
   Future<List<Map<String, dynamic>>> getCategories() async {
     final rows = await _client
@@ -60,28 +76,52 @@ final class MenuRemoteDatasourceImpl implements MenuRemoteDatasource {
   Future<void> saveItem(Map<String, dynamic> values) async {
     final id = values.remove('id');
     if (id == null) {
-      await _client.from('menu_items').insert(values);
+      await _client.from('menu_items').insert({
+        ...values,
+        'restaurant_id': await _restaurantId(),
+      });
     } else {
-      await _client.from('menu_items').update(values).eq('id', id);
+      await _client
+          .from('menu_items')
+          .update(values)
+          .eq('id', id)
+          .select('id')
+          .single();
     }
   }
 
   @override
-  Future<void> deleteItem(String id) =>
-      _client.from('menu_items').update({'is_active': false}).eq('id', id);
+  Future<void> deleteItem(String id) => _client
+      .from('menu_items')
+      .update({'is_active': false})
+      .eq('id', id)
+      .select('id')
+      .single();
 
   @override
   Future<void> saveCategory({String? id, required String name}) async {
     if (id == null) {
-      await _client.from('menu_categories').insert({'name': name});
+      await _client.from('menu_categories').insert({
+        'name': name,
+        'restaurant_id': await _restaurantId(),
+      });
     } else {
-      await _client.from('menu_categories').update({'name': name}).eq('id', id);
+      await _client
+          .from('menu_categories')
+          .update({'name': name})
+          .eq('id', id)
+          .select('id')
+          .single();
     }
   }
 
   @override
-  Future<void> deleteCategory(String id) =>
-      _client.from('menu_categories').update({'is_active': false}).eq('id', id);
+  Future<void> deleteCategory(String id) => _client
+      .from('menu_categories')
+      .delete()
+      .eq('id', id)
+      .select('id')
+      .single();
 
   String _date(DateTime value) =>
       '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';

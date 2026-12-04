@@ -21,7 +21,7 @@ class MenuItemCard extends StatelessWidget {
 
   final MenuItem item;
   final VoidCallback onTap;
-  final ValueChanged<String> onAction;
+  final ValueChanged<String>? onAction;
   final double demandMultiplier;
 
   @override
@@ -107,34 +107,35 @@ class MenuItemCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                PopupMenuButton<String>(
-                  tooltip: 'Item actions',
-                  onSelected: onAction,
-                  itemBuilder: (_) => [
-                    const PopupMenuItem(
-                      value: 'details',
-                      child: Text('View details'),
-                    ),
-                    const PopupMenuItem(
-                      value: 'edit',
-                      child: Text('Edit item'),
-                    ),
-                    PopupMenuItem(
-                      value: 'delete',
-                      child: Text(
-                        'Delete item',
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.error,
+                if (onAction != null)
+                  PopupMenuButton<String>(
+                    tooltip: 'Item actions',
+                    onSelected: onAction,
+                    itemBuilder: (_) => [
+                      const PopupMenuItem(
+                        value: 'details',
+                        child: Text('View details'),
+                      ),
+                      const PopupMenuItem(
+                        value: 'edit',
+                        child: Text('Edit item'),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Text(
+                          'Delete item',
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                          ),
                         ),
                       ),
+                    ],
+                    icon: AppIcon(
+                      AppIcons.more_vert_rounded,
+                      width: 24,
+                      height: 24,
                     ),
-                  ],
-                  icon: AppIcon(
-                    AppIcons.more_vert_rounded,
-                    width: 24,
-                    height: 24,
                   ),
-                ),
               ],
             ),
           ),

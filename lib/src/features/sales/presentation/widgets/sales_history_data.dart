@@ -59,9 +59,9 @@ class SalesHistorySnapshot {
     required this.orders,
   });
 
-  final int totalSales;
+  final num totalSales;
   final int totalOrders;
-  final int averageOrder;
+  final num averageOrder;
   final double change;
   final SalesTrendGrouping trendGrouping;
   final List<SalesHistoryTrendPoint> trend;
@@ -127,9 +127,10 @@ abstract final class SalesHistoryMockData {
   static SalesHistorySnapshot snapshot(
     DateTimeRange range, {
     SalesTrendGrouping? grouping,
+    List<SalesOrder>? recordedOrders,
   }) {
-    final dailyValues = _dailyValues(range);
-    final totalSales = dailyValues.fold<int>(
+    final dailyValues = _dailyValues(range, recordedOrders);
+    final totalSales = dailyValues.fold<num>(
       0,
       (total, value) => total + value.revenue,
     );
@@ -140,7 +141,8 @@ abstract final class SalesHistoryMockData {
     final previousRange = _previousEquivalentRange(range);
     final previousSales = _dailyValues(
       previousRange,
-    ).fold<int>(0, (total, value) => total + value.revenue);
+      recordedOrders,
+    ).fold<num>(0, (total, value) => total + value.revenue);
     final change = previousSales == 0
         ? 0.0
         : ((totalSales - previousSales) / previousSales) * 100;
@@ -149,31 +151,50 @@ abstract final class SalesHistoryMockData {
     return SalesHistorySnapshot(
       totalSales: totalSales,
       totalOrders: totalOrders,
-      averageOrder: totalOrders == 0 ? 0 : (totalSales / totalOrders).round(),
+      averageOrder: totalOrders == 0
+          ? 0
+          : recordedOrders == null
+          ? (totalSales / totalOrders).round()
+          : totalSales / totalOrders,
       change: change,
       trendGrouping: resolvedGrouping,
       trend: _groupTrend(dailyValues, resolvedGrouping),
-      orders: orders
+      orders: (recordedOrders ?? orders)
           .where((order) => _contains(range, order.orderedAt))
           .toList(),
     );
   }
 
-  static List<_DailySalesValue> _dailyValues(DateTimeRange range) {
+  static DateTime historyStart(DateTimeRange range) =>
+      _previousEquivalentRange(range).start;
+
+  static List<_DailySalesValue> _dailyValues(
+    DateTimeRange range,
+    List<SalesOrder>? recordedOrders,
+  ) {
     final values = <_DailySalesValue>[];
+    final byDay = <DateTime, List<SalesOrder>>{};
+    for (final order in recordedOrders ?? const <SalesOrder>[]) {
+      byDay.putIfAbsent(_dateOnly(order.orderedAt), () => []).add(order);
+    }
     var day = _dateOnly(range.start);
     final end = _dateOnly(range.end);
 
     while (!day.isAfter(end)) {
-      final revenue = _revenueFor(day);
+      final dailyOrders = byDay[day] ?? const <SalesOrder>[];
+      final revenue = recordedOrders == null
+          ? _revenueFor(day)
+          : dailyOrders.fold<num>(0, (total, order) => total + order.total);
       values.add(
         _DailySalesValue(
           date: day,
           revenue: revenue,
-          orders: (revenue / 700).round(),
+          orders: recordedOrders == null
+              ? (revenue / 700).round()
+              : dailyOrders.length,
         ),
       );
-      day = day.add(const Duration(days: 1));
+      day = DateTime(day.year, day.month, day.day + 1);
     }
     return values;
   }
@@ -327,6 +348,6 @@ class _DailySalesValue {
   });
 
   final DateTime date;
-  final int revenue;
+  final num revenue;
   final int orders;
 }

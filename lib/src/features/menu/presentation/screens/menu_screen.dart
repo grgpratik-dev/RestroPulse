@@ -26,12 +26,14 @@ class MenuScreen extends StatefulWidget {
     this.viewState = MenuViewState.loaded,
     this.initialItems,
     this.useBackend = false,
+    this.canManage = true,
     super.key,
   });
 
   final MenuViewState viewState;
   final List<MenuItem>? initialItems;
   final bool useBackend;
+  final bool canManage;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -86,11 +88,13 @@ class _MenuScreenState extends State<MenuScreen> {
             .toList()
           ..sort((a, b) => b.revenue.compareTo(a.revenue));
     return Scaffold(
-      floatingActionButton: AppAddFloatingActionButton(
-        onPressed: _openAddItem,
-        tooltip: 'Add menu item',
-        heroTag: 'menu-add-item-fab',
-      ),
+      floatingActionButton: widget.canManage
+          ? AppAddFloatingActionButton(
+              onPressed: _openAddItem,
+              tooltip: 'Add menu item',
+              heroTag: 'menu-add-item-fab',
+            )
+          : null,
       body: SafeArea(
         top: false,
         child: ListView(
@@ -169,7 +173,7 @@ class _MenuScreenState extends State<MenuScreen> {
       return MenuErrorState(onRetry: onRetry);
     }
     if (items.isEmpty) {
-      return MenuEmptyState(onAddItem: _openAddItem);
+      return MenuEmptyState(onAddItem: widget.canManage ? _openAddItem : null);
     }
     return Column(
       children: [
@@ -178,7 +182,9 @@ class _MenuScreenState extends State<MenuScreen> {
             item: item,
             demandMultiplier: widget.useBackend ? 1 : period.fixtureMultiplier,
             onTap: () => _openDetails(item),
-            onAction: (action) => _handleItemAction(item, action),
+            onAction: widget.canManage
+                ? (action) => _handleItemAction(item, action)
+                : null,
           ),
           const SizedBox(height: AppSpacing.spaceSm),
         ],
@@ -187,12 +193,14 @@ class _MenuScreenState extends State<MenuScreen> {
   }
 
   Future<void> _openAddItem() async {
-    final item = await context.pushNamed<MenuItem>(AppRoute.addMenuItem.name);
-    if (!mounted || item == null) return;
     if (widget.useBackend) {
+      final saved = await context.pushNamed<bool>(AppRoute.addMenuItem.name);
+      if (!mounted || saved != true) return;
       await context.read<MenuCubit>().load();
       if (!mounted) return;
     } else {
+      final item = await context.pushNamed<MenuItem>(AppRoute.addMenuItem.name);
+      if (!mounted || item == null) return;
       setState(() => _items.insert(0, item));
     }
     showToast(context, message: 'Menu item added', type: ToastType.success);
@@ -210,8 +218,8 @@ class _MenuScreenState extends State<MenuScreen> {
     );
     if (!mounted || deleted != true) return;
     if (widget.useBackend) {
-      await context.read<MenuCubit>().deleteItem(item.id);
-      if (!mounted) return;
+      final saved = await context.read<MenuCubit>().deleteItem(item.id);
+      if (!mounted || !saved) return;
     } else {
       setState(() {
         _items.removeWhere((entry) => entry.id == item.id);
@@ -263,8 +271,8 @@ class _MenuScreenState extends State<MenuScreen> {
     );
     if (!mounted || confirmed != true) return;
     if (widget.useBackend) {
-      await context.read<MenuCubit>().deleteItem(item.id);
-      if (!mounted) return;
+      final saved = await context.read<MenuCubit>().deleteItem(item.id);
+      if (!mounted || !saved) return;
     } else {
       setState(() {
         _items.removeWhere((entry) => entry.id == item.id);

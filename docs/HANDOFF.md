@@ -11,6 +11,22 @@ short: what is true now, not a diary. History belongs in `git log`.
 
 ## Current task
 
+**Menu and Sales backend milestone.** Menu writes now supply
+the current restaurant ID, a successful add refreshes the list, category
+deletion uses the existing foreign key to uncategorize items, and Menu
+management controls are owner-only. A rollback-only local Supabase smoke
+test passed for owner writes, viewer reads and write denial, uncategorizing
+items, soft deletion, and historical sales preservation.
+
+Sales now reads sellable Menu items and loads real orders for Today and
+Sales History. New Order and Finish Batch use the existing Supabase RPCs.
+Saved-order details are read-only until edit and delete are implemented.
+The same smoke test confirmed single and batch persistence, decimal totals,
+and viewer order reads. Flutter analysis and 19 focused tests passed.
+The device time zone currently determines Sales date grouping.
+The iOS debug simulator build installed and launched. The simulator UI
+inspection timed out before an authenticated owner/viewer walkthrough.
+
 **Replace the app's SVG icon catalog with HugeIcons.** Implementation complete
 in the working tree (2026-12-04): the app now renders the shared icon registry
 through `hugeicons`/`AppIcon`; the old SVG catalog and direct render calls are
@@ -103,8 +119,7 @@ timezone pickers, saved correctly), Members & Access (members, join code
 generate/copy/regenerate/disable, pending requests), Profile's member count
 and currency.
 
-**UI finished, data fake:** Dashboard, Sales (+ new order, batch entry,
-history), Expenses (+ add, categories, history), Wastage,
+**UI finished, data fake:** Dashboard, Expenses (+ add, categories, history), Wastage,
 Reports, Profile header, Edit Restaurant, Personal Information, Help &
 Support. Their `data/` folders are **empty** and their blocs are generated
 stubs; Wastage has no state layer at all. Backend functions for all of them
@@ -137,14 +152,12 @@ Test data left in the local DB: restaurant "Sim Caf" owned by
 
 ## Next step
 
-Menu is now connected to the backend. Suggested next order:
+Menu management and Sales entry and history are connected to the backend.
 
-1. Apply the new migration (`supabase migration up` locally; `just push` to
-   the linked remote).
-2. Check Menu in the iOS simulator against local Supabase, including owner
-   writes and viewer read-only behavior.
-3. Wire Sales next (it can now consume real menu items), then Expenses,
-   Wastage, Dashboard, Reports, and Profile header.
+1. Finish the authenticated Menu and Sales simulator walkthrough.
+2. Finish Menu summary and detail analytics, photo uploads, and Sales
+   restaurant-timezone grouping. Saved-order editing and deleting are pending.
+3. Wire Expenses, Wastage, Dashboard, Reports, and Profile header.
 4. Add a name step after sign-in (bug 7), and address the 6 old failing tests.
 
 ## Done recently (2026-12-04)

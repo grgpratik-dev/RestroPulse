@@ -70,7 +70,7 @@ class SalesErrorCard extends StatelessWidget {
 class SalesOrdersEmptyState extends StatelessWidget {
   const SalesOrdersEmptyState({required this.onRecordSales, super.key});
 
-  final VoidCallback onRecordSales;
+  final VoidCallback? onRecordSales;
 
   @override
   Widget build(BuildContext context) {
@@ -115,14 +115,15 @@ class SalesOrdersEmptyState extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.spaceMd),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: onRecordSales,
-              icon: AppIcon(AppIcons.add_rounded, size: 20),
-              label: const Text('Record Sales'),
+          if (onRecordSales != null)
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: onRecordSales,
+                icon: AppIcon(AppIcons.add_rounded, size: 20),
+                label: const Text('Record Sales'),
+              ),
             ),
-          ),
         ],
       ),
     );

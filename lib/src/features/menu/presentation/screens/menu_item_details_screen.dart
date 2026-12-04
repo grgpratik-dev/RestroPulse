@@ -16,12 +16,14 @@ class MenuItemDetailsScreen extends StatefulWidget {
     required this.item,
     this.periodLabel = '1M · August 2026',
     this.demandMultiplier = 1,
+    this.canManage = true,
     super.key,
   });
 
   final MenuItem item;
   final String periodLabel;
   final double demandMultiplier;
+  final bool canManage;
 
   @override
   State<MenuItemDetailsScreen> createState() => _MenuItemDetailsScreenState();
@@ -36,7 +38,8 @@ class _MenuItemDetailsScreenState extends State<MenuItemDetailsScreen> {
       appBar: AppBar(
         title: const Text('Menu Item Details'),
         actions: [
-          TextButton(onPressed: _editItem, child: const Text('Edit Item')),
+          if (widget.canManage)
+            TextButton(onPressed: _editItem, child: const Text('Edit Item')),
           const SizedBox(width: AppSpacing.spaceXs),
         ],
       ),
@@ -61,15 +64,16 @@ class _MenuItemDetailsScreenState extends State<MenuItemDetailsScreen> {
               demandMultiplier: widget.demandMultiplier,
             ),
             const SizedBox(height: AppSpacing.spaceLg),
-            OutlinedButton.icon(
-              onPressed: _confirmDelete,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: Theme.of(context).colorScheme.error,
-                side: BorderSide(color: Theme.of(context).colorScheme.error),
+            if (widget.canManage)
+              OutlinedButton.icon(
+                onPressed: _confirmDelete,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Theme.of(context).colorScheme.error,
+                  side: BorderSide(color: Theme.of(context).colorScheme.error),
+                ),
+                icon: const AppIcon(AppIcons.delete_outline_rounded, size: 24),
+                label: const Text('Delete Menu Item'),
               ),
-              icon: const AppIcon(AppIcons.delete_outline_rounded, size: 24),
-              label: const Text('Delete Menu Item'),
-            ),
           ],
         ),
       ),

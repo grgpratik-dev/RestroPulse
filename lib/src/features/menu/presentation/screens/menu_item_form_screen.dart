@@ -60,10 +60,10 @@ class _MenuItemFormState extends State<_MenuItemForm> {
     final item = widget.item;
     _nameController = TextEditingController(text: item?.name);
     _priceController = TextEditingController(
-      text: item == null ? '' : item.sellingPrice.toStringAsFixed(0),
+      text: item == null ? '' : item.sellingPrice.toStringAsFixed(2),
     );
     _costController = TextEditingController(
-      text: item == null ? '' : item.estimatedCost.toStringAsFixed(0),
+      text: item == null ? '' : item.estimatedCost.toStringAsFixed(2),
     );
     _notesController = TextEditingController(text: item?.notes);
     _category = item?.category;
@@ -73,28 +73,39 @@ class _MenuItemFormState extends State<_MenuItemForm> {
         _categories.add(_category!);
       }
     } else {
+      if (_category != null) _categories.add(_category!);
       _loadCategories();
     }
   }
 
-  Future<void> _loadCategories() async {
+  Future<void> _loadCategories({String? select}) async {
     final result = await sl<MenuRepository>().getCategories();
     if (!mounted) return;
-    result.fold((_) {}, (categories) {
-      setState(() {
-        _categories
-          ..clear()
-          ..addAll(categories.map((category) => category.name));
-        _categoryIds
-          ..clear()
-          ..addEntries(
-            categories.map((category) => MapEntry(category.name, category.id)),
-          );
-        if (_category != null && !_categories.contains(_category)) {
-          _categories.add(_category!);
-        }
-      });
-    });
+    result.fold(
+      (failure) {
+        showToast(context, message: failure.message, type: ToastType.error);
+      },
+      (categories) {
+        setState(() {
+          _categories
+            ..clear()
+            ..addAll(categories.map((category) => category.name));
+          _categoryIds
+            ..clear()
+            ..addEntries(
+              categories.map(
+                (category) => MapEntry(category.name, category.id),
+              ),
+            );
+          if (_category != null && !_categories.contains(_category)) {
+            _categories.add(_category!);
+          }
+          if (select != null && _categoryIds.containsKey(select)) {
+            _category = select;
+          }
+        });
+      },
+    );
   }
 
   @override
@@ -157,8 +168,10 @@ class _MenuItemFormState extends State<_MenuItemForm> {
                   ),
                 ),
                 const SizedBox(height: AppSpacing.spaceLg),
-                MenuPhotoPicker(initialPath: widget.item?.imagePath),
-                const SizedBox(height: AppSpacing.spaceLg),
+                if (!widget.useBackend) ...[
+                  MenuPhotoPicker(initialPath: widget.item?.imagePath),
+                  const SizedBox(height: AppSpacing.spaceLg),
+                ],
                 AppTextFormField(
                   labelText: 'Item name',
                   hintText: 'e.g. Chicken Momo',
@@ -175,6 +188,12 @@ class _MenuItemFormState extends State<_MenuItemForm> {
                   initialValue: _category,
                   decoration: const InputDecoration(labelText: 'Category'),
                   items: [
+                    if (widget.useBackend &&
+                        !_categories.contains('Uncategorized'))
+                      const DropdownMenuItem(
+                        value: 'Uncategorized',
+                        child: Text('Uncategorized'),
+                      ),
                     ..._categories.map(
                       (category) => DropdownMenuItem(
                         value: category,
@@ -193,8 +212,9 @@ class _MenuItemFormState extends State<_MenuItemForm> {
                       setState(() => _category = value);
                     }
                   },
-                  validator: (value) =>
-                      _category == null ? 'Select a category' : null,
+                  validator: (value) => !widget.useBackend && _category == null
+                      ? 'Select a category'
+                      : null,
                 ),
                 const SizedBox(height: AppSpacing.spaceMd),
                 Row(
@@ -315,6 +335,19 @@ class _MenuItemFormState extends State<_MenuItemForm> {
     );
     controller.dispose();
     if (!mounted || value == null || value.isEmpty) return;
+    if (widget.useBackend) {
+      setState(() => _isSaving = true);
+      final result = await sl<MenuRepository>().saveCategory(name: value);
+      if (!mounted) return;
+      final failure = result.getLeft().toNullable();
+      if (failure == null) {
+        await _loadCategories(select: value);
+      } else {
+        showToast(context, message: failure.message, type: ToastType.error);
+      }
+      if (mounted) setState(() => _isSaving = false);
+      return;
+    }
     setState(() {
       if (!_categories.contains(value)) _categories.add(value);
       _category = value;
@@ -359,14 +392,34 @@ class _MenuItemFormState extends State<_MenuItemForm> {
           description: _notesController.text.trim().isEmpty
               ? null
               : _notesController.text.trim(),
-          imagePath: context.read<ImagePickerBloc>().state.image?.path,
+          imagePath: widget.item?.imagePath,
         ),
       );
       if (!mounted) return;
-      result.fold((failure) {
-        setState(() => _isSaving = false);
-        showToast(context, message: failure.message, type: ToastType.error);
-      }, (_) => Navigator.pop(context, widget.item));
+      result.fold(
+        (failure) {
+          setState(() => _isSaving = false);
+          showToast(context, message: failure.message, type: ToastType.error);
+        },
+        (_) {
+          final item = widget.item;
+          if (item == null) {
+            Navigator.pop(context, true);
+          } else {
+            Navigator.pop(
+              context,
+              item.copyWith(
+                name: _nameController.text.trim(),
+                category: _category ?? 'Uncategorized',
+                categoryId: _categoryIds[_category],
+                sellingPrice: _price,
+                estimatedCost: _cost,
+                notes: _notesController.text.trim(),
+              ),
+            );
+          }
+        },
+      );
       return;
     }
     await Future<void>.delayed(const Duration(milliseconds: 650));

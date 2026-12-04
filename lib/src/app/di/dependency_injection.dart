@@ -44,6 +44,9 @@ import 'package:restropulse/src/features/onboarding/presentation/bloc/onboarding
 import 'package:restropulse/src/features/menu/data/datasources/menu_remote_datasource.dart';
 import 'package:restropulse/src/features/menu/data/repositories/menu_repository_impl.dart';
 import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
+import 'package:restropulse/src/features/sales/data/datasources/sales_remote_datasource.dart';
+import 'package:restropulse/src/features/sales/data/repositories/sales_repository_impl.dart';
+import 'package:restropulse/src/features/sales/domain/repositories/sales_repository.dart';
 import 'package:restropulse/src/features/menu/presentation/cubit/menu_cubit.dart';
 
 // create global get_it(service locator) instance
@@ -91,6 +94,7 @@ void serviceDependencies() {
 }
 
 void datasourceDependencies() {
+  sl.registerLazySingleton(() => SalesRemoteDatasource(sl()));
   sl.registerLazySingleton<AccessManagementRemoteDatasource>(
     () => AccessManagementRemoteDatasourceImpl(sl()),
   );
@@ -113,6 +117,9 @@ void datasourceDependencies() {
 }
 
 void repositoryDependencies() {
+  sl.registerLazySingleton<SalesRepository>(
+    () => SalesRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<AccessManagementRepository>(
     () => AccessManagementRepositoryImpl(sl(), sl()),
   );

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:restropulse/src/features/restaurant_access/domain/entities/country.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/entities/restaurant_access.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -38,6 +39,7 @@ import 'package:restropulse/src/features/restaurant_access/presentation/screens/
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/join_restaurant_screen.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/restaurant_access_screen.dart';
 import 'package:restropulse/src/features/sales/domain/models/sales_order.dart';
+import 'package:restropulse/src/features/sales/domain/repositories/sales_repository.dart';
 import 'package:restropulse/src/features/sales/presentation/screens/order_details_screen.dart';
 import 'package:restropulse/src/features/sales/presentation/screens/order_entry_screen.dart';
 import 'package:restropulse/src/features/sales/presentation/screens/sales_history_screen.dart';
@@ -54,6 +56,8 @@ import 'package:restropulse/src/features/splash/presentation/screens/splash_scre
 final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 GoRouter createAppRouter(AppSessionController appSessionController) {
+  bool isOwner() =>
+      appSessionController.restaurantAccess?.role == RestaurantRole.owner;
   return GoRouter(
     debugLogDiagnostics: kDebugMode,
     navigatorKey: rootNavigatorKey,
@@ -82,7 +86,10 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
               GoRoute(
                 path: AppRoute.sales.path,
                 name: AppRoute.sales.name,
-                builder: (context, state) => SalesScreen(),
+                builder: (context, state) => SalesScreen(
+                  repository: sl<SalesRepository>(),
+                  canManage: isOwner(),
+                ),
               ),
             ],
           ),
@@ -102,7 +109,7 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
                 name: AppRoute.menu.name,
                 builder: (context, state) => BlocProvider(
                   create: (_) => sl<MenuCubit>()..load(),
-                  child: const MenuScreen(useBackend: true),
+                  child: MenuScreen(useBackend: true, canManage: isOwner()),
                 ),
               ),
             ],
@@ -276,6 +283,7 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
       GoRoute(
         path: AppRoute.addMenuItem.path,
         name: AppRoute.addMenuItem.name,
+        redirect: (_, _) => isOwner() ? null : AppRoute.menu.path,
         builder: (context, state) => MenuItemFormScreen(
           item: state.extra as MenuItem?,
           useBackend: true,
@@ -291,10 +299,12 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
               item: extra.item,
               periodLabel: extra.periodLabel,
               demandMultiplier: extra.demandMultiplier,
+              canManage: isOwner(),
             );
           }
           return MenuItemDetailsScreen(
             item: extra as MenuItem? ?? MenuMockData.items.first,
+            canManage: isOwner(),
           );
         },
       ),
@@ -302,17 +312,23 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
         path: AppRoute.menuCategories.path,
         name: AppRoute.menuCategories.name,
         builder: (context, state) =>
-            const MenuCategoriesScreen(useBackend: true),
+            MenuCategoriesScreen(useBackend: true, canManage: isOwner()),
       ),
       GoRoute(
         path: AppRoute.addOrder.path,
         name: AppRoute.addOrder.name,
-        builder: (context, state) => const OrderEntryScreen(),
+        redirect: (_, _) => isOwner() ? null : AppRoute.sales.path,
+        builder: (context, state) =>
+            OrderEntryScreen(repository: sl<SalesRepository>()),
       ),
       GoRoute(
         path: AppRoute.batchEntry.path,
         name: AppRoute.batchEntry.name,
-        builder: (context, state) => const OrderEntryScreen(isBatchMode: true),
+        redirect: (_, _) => isOwner() ? null : AppRoute.sales.path,
+        builder: (context, state) => OrderEntryScreen(
+          isBatchMode: true,
+          repository: sl<SalesRepository>(),
+        ),
       ),
       GoRoute(
         path: AppRoute.orderDetails.path,
@@ -321,13 +337,15 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
           final order = state.extra as SalesOrder?;
           return OrderDetailsScreen(
             order: order ?? SalesMockData.todayOrders.first,
+            canManage: order == null || order.id.startsWith('order-'),
           );
         },
       ),
       GoRoute(
         path: AppRoute.salesHistory.path,
         name: AppRoute.salesHistory.name,
-        builder: (context, state) => const SalesHistoryScreen(),
+        builder: (context, state) =>
+            SalesHistoryScreen(repository: sl<SalesRepository>()),
       ),
     ],
   );

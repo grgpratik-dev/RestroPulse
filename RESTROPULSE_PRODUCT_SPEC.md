@@ -6,7 +6,7 @@
 **Frontend:** Flutter  
 **Backend:** Supabase / PostgreSQL  
 **Release strategy:** Global  
-**Current stage:** Backend schema, RLS and functions are built. In the app, authentication and restaurant access are wired to Supabase; the operational modules still run on mock data.
+**Current stage:** Backend schema, RLS and functions are built. Authentication, restaurant access, Menu management, and Sales entry and history are wired to Supabase.
 **Last checked against the code and migrations:** 2026-12-04
 
 This is the single product and application spec for RestroPulse. Where the product intent and the current build differ, the section says so. **§50 Decisions** records product calls and when they were made. Engineering conventions live in [AGENTS.md](AGENTS.md); UI tokens in [DESIGN.md](DESIGN.md); backend functions in [supabase/RestroPulse_RPC_Reference.md](supabase/RestroPulse_RPC_Reference.md).
@@ -245,7 +245,7 @@ For example, when the current role is Viewer:
 - Delete actions are unavailable;
 - Owner-only screens are inaccessible.
 
-**Current build:** only Members & Access is role-aware so far (a Viewer sees the member list without codes or approval actions). The operational screens (Sales, Expenses, Menu, Wastage) do not hide owner actions yet; that comes with wiring each module to the backend. RLS already blocks Viewer writes server-side.
+**Current build:** Members & Access, Menu, and Sales hide owner actions from viewers. Expenses and Wastage still use mock data. RLS blocks viewer writes server-side.
 
 ## Backend
 
@@ -1399,20 +1399,20 @@ For Phase 1, because one user can belong to only one restaurant, this lookup rem
 - restaurant access check and redirects;
 - choose country, create restaurant (logo, currency and timezone pickers), join by code, waiting for approval;
 - Members & Access (members, pending requests, join code).
+- Menu item and category management, with period-based item performance. Summary and detail RPCs and photo uploads remain pending.
+- Sales today, history, single-order and batch entry, and read-only saved-order details. The app currently groups sales using the device's time zone.
 
 **App, still on mock data:**
 
 - Dashboard and Restaurant Pulse;
-- Sales (order entry, batch entry, history, details);
 - Expenses and expense categories;
-- Menu, menu categories and menu performance;
 - Wastage;
 - Reports;
 - Edit Restaurant, Personal Information, Help & Support, Report a Problem.
 
 Profile's member counts and currency already come from the backend.
 
-**Not built anywhere yet:** push sending, a notification inbox screen, the Viewer read-only UI in operational screens.
+**Not built in the app yet:** push sending, a notification inbox screen, and editing or deleting saved orders.
 
 ---
 

@@ -21,8 +21,8 @@ class MenuItemSnapshot {
   final String id;
   final String name;
   final String category;
-  final int sellingPrice;
-  final int estimatedCost;
+  final num sellingPrice;
+  final num estimatedCost;
   final bool isPopular;
 }
 
@@ -40,10 +40,10 @@ class SalesOrderItem {
   final String menuItemId;
   final String name;
   final int quantity;
-  final int unitPrice;
-  final int unitCost;
+  final num unitPrice;
+  final num unitCost;
 
-  int get lineTotal => quantity * unitPrice;
+  num get lineTotal => quantity * unitPrice;
 }
 
 class SalesOrder {
@@ -64,13 +64,13 @@ class SalesOrder {
   final DateTime orderedAt;
   final OrderChannel channel;
   final List<SalesOrderItem> items;
-  final int discount;
+  final num discount;
   final String? notes;
 
-  int get subtotal => items.fold(0, (total, item) => total + item.lineTotal);
-  int get total => subtotal - discount;
+  num get subtotal => items.fold(0, (total, item) => total + item.lineTotal);
+  num get total => subtotal - discount;
   int get itemCount => items.fold(0, (total, item) => total + item.quantity);
-  int get estimatedFoodCost =>
+  num get estimatedFoodCost =>
       items.fold(0, (total, item) => total + item.unitCost * item.quantity);
 }
 

@@ -16,9 +16,9 @@ class PeriodSalesSummaryCard extends StatelessWidget {
     super.key,
   });
 
-  final int revenue;
+  final num revenue;
   final int orders;
-  final int averageOrder;
+  final num averageOrder;
   final double change;
 
   @override
@@ -68,7 +68,7 @@ class _MetricsSurface extends StatelessWidget {
   const _MetricsSurface({required this.orders, required this.averageOrder});
 
   final int orders;
-  final int averageOrder;
+  final num averageOrder;
 
   @override
   Widget build(BuildContext context) {

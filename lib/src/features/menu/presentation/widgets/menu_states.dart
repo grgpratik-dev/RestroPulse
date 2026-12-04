@@ -8,19 +8,24 @@ import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 class MenuEmptyState extends StatelessWidget {
   const MenuEmptyState({required this.onAddItem, super.key});
 
-  final VoidCallback onAddItem;
+  final VoidCallback? onAddItem;
 
   @override
   Widget build(BuildContext context) {
     return AppStateMessage(
       icon: AppIcons.menu_book_outlined,
       title: 'Your menu is empty',
-      message:
-          'Add menu items so RestroPulse can track item sales, food cost, and profitability.',
+      message: onAddItem == null
+          ? 'Menu items will appear here after the owner adds them.'
+          : 'Add menu items so RestroPulse can track item sales, food cost, and profitability.',
       verticalPadding: AppSpacing.space2xl,
       maxWidth: 320,
       actions: [
-        FilledButton(onPressed: onAddItem, child: const Text('Add Menu Item')),
+        if (onAddItem != null)
+          FilledButton(
+            onPressed: onAddItem,
+            child: const Text('Add Menu Item'),
+          ),
       ],
     );
   }

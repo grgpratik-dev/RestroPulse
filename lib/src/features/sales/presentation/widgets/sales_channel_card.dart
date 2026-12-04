@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:restropulse/src/features/sales/domain/models/sales_order.dart';
 import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
@@ -7,16 +9,36 @@ import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 import 'package:restropulse/src/core/shared/widgets/app_card.dart';
 
 class SalesChannelCard extends StatelessWidget {
-  const SalesChannelCard({required this.totalRevenue, super.key});
+  const SalesChannelCard({required this.totalRevenue, this.orders, super.key});
 
-  final int totalRevenue;
+  final num totalRevenue;
+  final List<SalesOrder>? orders;
 
   @override
   Widget build(BuildContext context) {
-    final dineInRevenue = (totalRevenue * .55).round();
-    final takeawayRevenue = (totalRevenue * .25).round();
-    final deliveryRevenue = totalRevenue - dineInRevenue - takeawayRevenue;
-    String amount(int value) => 'Rs ${_formatAmount(value)}';
+    num revenue(OrderChannel channel, num fixture) =>
+        orders
+            ?.where((order) => order.channel == channel)
+            .fold<num>(0, (total, order) => total + order.total) ??
+        fixture;
+    final dineInRevenue = revenue(
+      OrderChannel.dineIn,
+      (totalRevenue * .55).round(),
+    );
+    final takeawayRevenue = revenue(
+      OrderChannel.takeaway,
+      (totalRevenue * .25).round(),
+    );
+    final deliveryRevenue = revenue(
+      OrderChannel.delivery,
+      totalRevenue - dineInRevenue - takeawayRevenue,
+    );
+    int percent(num value, int fixture) => orders == null
+        ? fixture
+        : totalRevenue == 0
+        ? 0
+        : (value / totalRevenue * 100).round();
+    String amount(num value) => 'Rs ${NumberFormat('#,##0.##').format(value)}';
 
     return AppCard(
       borderRadius: AppRadius.lg,
@@ -28,31 +50,26 @@ class SalesChannelCard extends StatelessWidget {
           _ChannelRow(
             label: 'Dine-in',
             amount: amount(dineInRevenue),
-            percent: 55,
+            percent: percent(dineInRevenue, 55),
             color: AppColors.primary,
           ),
           const SizedBox(height: AppSpacing.spaceMd),
           _ChannelRow(
             label: 'Takeaway',
             amount: amount(takeawayRevenue),
-            percent: 25,
+            percent: percent(takeawayRevenue, 25),
             color: AppColors.info,
           ),
           const SizedBox(height: AppSpacing.spaceMd),
           _ChannelRow(
             label: 'Delivery',
             amount: amount(deliveryRevenue),
-            percent: 20,
+            percent: percent(deliveryRevenue, 20),
             color: AppColors.warning,
           ),
         ],
       ),
     );
-  }
-
-  String _formatAmount(int value) {
-    final digits = value.toString();
-    return digits.replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
   }
 }
 

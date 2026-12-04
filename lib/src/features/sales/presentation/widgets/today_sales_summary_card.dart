@@ -16,10 +16,10 @@ class TodaySalesSummaryCard extends StatelessWidget {
     super.key,
   });
 
-  final int revenue;
+  final num revenue;
   final double change;
   final int orders;
-  final int averageOrder;
+  final num averageOrder;
 
   @override
   Widget build(BuildContext context) {

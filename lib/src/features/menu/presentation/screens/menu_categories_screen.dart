@@ -13,9 +13,14 @@ import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
 
 class MenuCategoriesScreen extends StatefulWidget {
-  const MenuCategoriesScreen({this.useBackend = false, super.key});
+  const MenuCategoriesScreen({
+    this.useBackend = false,
+    this.canManage = true,
+    super.key,
+  });
 
   final bool useBackend;
+  final bool canManage;
 
   @override
   State<MenuCategoriesScreen> createState() => _MenuCategoriesScreenState();
@@ -33,7 +38,10 @@ class _MenuCategoriesScreenState extends State<MenuCategoriesScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.useBackend) _loadCategories();
+    if (widget.useBackend) {
+      _categories.clear();
+      _loadCategories();
+    }
   }
 
   Future<void> _loadCategories() async {
@@ -70,12 +78,14 @@ class _MenuCategoriesScreenState extends State<MenuCategoriesScreen> {
         backgroundColor: AppColors.background,
         scrolledUnderElevation: 0,
       ),
-      floatingActionButton: FloatingActionButton(
-        key: const ValueKey('menu-category-add-button'),
-        tooltip: 'Add category',
-        onPressed: _editCategory,
-        child: AppIcon(AppIcons.add_rounded, width: 30, height: 30),
-      ),
+      floatingActionButton: widget.canManage
+          ? FloatingActionButton(
+              key: const ValueKey('menu-category-add-button'),
+              tooltip: 'Add category',
+              onPressed: _editCategory,
+              child: AppIcon(AppIcons.add_rounded, width: 30, height: 30),
+            )
+          : null,
       body: SafeArea(
         top: false,
         child: ListView(
@@ -124,10 +134,13 @@ class _MenuCategoriesScreenState extends State<MenuCategoriesScreen> {
                   for (var index = 0; index < _categories.length; index++) ...[
                     MenuCategoryTile(
                       name: _categories[index].name,
-                      onRename: () => _editCategory(index: index),
+                      onRename: widget.canManage
+                          ? () => _editCategory(index: index)
+                          : null,
                       onDelete:
-                          (widget.useBackend ||
-                              _categories[index].itemCount == 0)
+                          widget.canManage &&
+                              (widget.useBackend ||
+                                  _categories[index].itemCount == 0)
                           ? () => _confirmDelete(index)
                           : null,
                     ),
@@ -139,7 +152,9 @@ class _MenuCategoriesScreenState extends State<MenuCategoriesScreen> {
             ),
             const SizedBox(height: AppSpacing.spaceSm),
             Text(
-              'A category can be deleted after all of its menu items are moved or removed.',
+              widget.useBackend
+                  ? 'Deleting a category moves its items to Uncategorized.'
+                  : 'A category can be deleted after all of its menu items are moved or removed.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: AppColors.neutral600,
                 height: 1.4,
