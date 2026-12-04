@@ -16,6 +16,8 @@ import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
 import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_card.dart';
 import 'package:restropulse/src/features/menu/presentation/widgets/menu_performance_highlights.dart';
 import 'package:restropulse/src/features/menu/presentation/widgets/menu_states.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_cubit.dart';
 
 enum MenuViewState { loaded, empty, loading, error }
 
@@ -23,11 +25,13 @@ class MenuScreen extends StatefulWidget {
   const MenuScreen({
     this.viewState = MenuViewState.loaded,
     this.initialItems,
+    this.useBackend = false,
     super.key,
   });
 
   final MenuViewState viewState;
   final List<MenuItem>? initialItems;
+  final bool useBackend;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
@@ -40,25 +44,47 @@ class _MenuScreenState extends State<MenuScreen> {
   String _category = 'All';
   MenuAnalysisPeriod _period = MenuAnalysisPeriod.month;
 
-  List<MenuItem> get _analysisItems => MenuMockData.forPeriod(_items, _period);
-
-  List<String> get _categories {
-    final categories = _items.map((item) => item.category).toSet().toList()
-      ..sort();
-    return ['All', ...categories];
+  @override
+  Widget build(BuildContext context) {
+    if (widget.useBackend) {
+      return BlocBuilder<MenuCubit, MenuState>(
+        builder: (context, state) => _buildScaffold(
+          context,
+          items: state.items,
+          period: state.period,
+          status: state.status,
+          onPeriodChanged: (period) =>
+              context.read<MenuCubit>().setPeriod(period),
+          onRetry: () => context.read<MenuCubit>().load(),
+        ),
+      );
+    }
+    return _buildScaffold(
+      context,
+      items: _items,
+      period: _period,
+      status: MenuLoadStatus.loaded,
+      onPeriodChanged: (period) => setState(() => _period = period),
+      onRetry: () {},
+    );
   }
 
-  List<MenuItem> get _displayItems {
-    final items =
-        _analysisItems
+  Widget _buildScaffold(
+    BuildContext context, {
+    required List<MenuItem> items,
+    required MenuAnalysisPeriod period,
+    required MenuLoadStatus status,
+    required ValueChanged<MenuAnalysisPeriod> onPeriodChanged,
+    required VoidCallback onRetry,
+  }) {
+    final analysisItems = items;
+    final categories = items.map((item) => item.category).toSet().toList()
+      ..sort();
+    final displayItems =
+        analysisItems
             .where((item) => _category == 'All' || item.category == _category)
             .toList()
           ..sort((a, b) => b.revenue.compareTo(a.revenue));
-    return items;
-  }
-
-  @override
-  Widget build(BuildContext context) {
     return Scaffold(
       floatingActionButton: AppAddFloatingActionButton(
         onPressed: _openAddItem,
@@ -81,17 +107,17 @@ class _MenuScreenState extends State<MenuScreen> {
             ),
             const SizedBox(height: AppSpacing.spaceMd),
             AppPeriodSelector<MenuAnalysisPeriod>(
-              selected: _period,
+              selected: period,
               options: MenuAnalysisPeriod.values,
               labelOf: (period) => period.label,
               descriptionOf: (period) => period.dateLabel,
               title: 'Menu analysis period',
-              onChanged: (period) => setState(() => _period = period),
+              onChanged: onPeriodChanged,
             ),
             const SizedBox(height: AppSpacing.spaceLg),
-            if (_analysisItems.any((item) => item.unitsSold > 0)) ...[
+            if (analysisItems.any((item) => item.unitsSold > 0)) ...[
               IntrinsicHeight(
-                child: MenuPerformanceHighlights(items: _analysisItems),
+                child: MenuPerformanceHighlights(items: analysisItems),
               ),
               const SizedBox(height: AppSpacing.spaceXl),
             ],
@@ -107,38 +133,48 @@ class _MenuScreenState extends State<MenuScreen> {
                 ),
                 const SizedBox(width: AppSpacing.spaceSm),
                 _CategoryFilter(
-                  categories: _categories,
+                  categories: ['All', ...categories],
                   selected: _category,
                   onChanged: (category) => setState(() => _category = category),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.spaceMd),
-            _buildContent(),
+            _buildContent(
+              context,
+              items: displayItems,
+              period: period,
+              status: status,
+              onRetry: onRetry,
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildContent() {
-    if (widget.viewState == MenuViewState.loading) {
+  Widget _buildContent(
+    BuildContext context, {
+    required List<MenuItem> items,
+    required MenuAnalysisPeriod period,
+    required MenuLoadStatus status,
+    required VoidCallback onRetry,
+  }) {
+    if (status == MenuLoadStatus.loading || status == MenuLoadStatus.initial) {
       return const MenuLoadingSkeleton();
     }
-    if (widget.viewState == MenuViewState.error) {
-      return MenuErrorState(onRetry: () {});
+    if (status == MenuLoadStatus.failure) {
+      return MenuErrorState(onRetry: onRetry);
     }
-    if (widget.viewState == MenuViewState.empty || _items.isEmpty) {
+    if (items.isEmpty) {
       return MenuEmptyState(onAddItem: _openAddItem);
     }
-
-    final items = _displayItems;
     return Column(
       children: [
         for (final item in items) ...[
           MenuItemCard(
             item: item,
-            demandMultiplier: _period.mockMultiplier,
+            demandMultiplier: 1,
             onTap: () => _openDetails(item),
             onAction: (action) => _handleItemAction(item, action),
           ),
@@ -151,7 +187,12 @@ class _MenuScreenState extends State<MenuScreen> {
   Future<void> _openAddItem() async {
     final item = await context.pushNamed<MenuItem>(AppRoute.addMenuItem.name);
     if (!mounted || item == null) return;
-    setState(() => _items.insert(0, item));
+    if (widget.useBackend) {
+      await context.read<MenuCubit>().load();
+      if (!mounted) return;
+    } else {
+      setState(() => _items.insert(0, item));
+    }
     showToast(context, message: 'Menu item added', type: ToastType.success);
   }
 
@@ -161,19 +202,26 @@ class _MenuScreenState extends State<MenuScreen> {
       extra: MenuItemDetailsData(
         item: item,
         periodLabel: '${_period.label} · ${_period.dateLabel}',
-        demandMultiplier: _period.mockMultiplier,
+        demandMultiplier: 1,
       ),
     );
     if (!mounted || deleted != true) return;
-    setState(() {
-      _items.removeWhere((entry) => entry.id == item.id);
-      _normalizeCategorySelection();
-    });
+    if (widget.useBackend) {
+      await context.read<MenuCubit>().deleteItem(item.id);
+      if (!mounted) return;
+    } else {
+      setState(() {
+        _items.removeWhere((entry) => entry.id == item.id);
+        _normalizeCategorySelection();
+      });
+    }
     showToast(context, message: 'Menu item deleted', type: ToastType.success);
   }
 
   Future<void> _handleItemAction(MenuItem item, String action) async {
-    final sourceItem = _items.firstWhere((entry) => entry.id == item.id);
+    final sourceItem = widget.useBackend
+        ? item
+        : _items.firstWhere((entry) => entry.id == item.id);
     if (action == 'details') {
       await _openDetails(item);
       return;
@@ -184,11 +232,16 @@ class _MenuScreenState extends State<MenuScreen> {
         extra: sourceItem,
       );
       if (!mounted || updated == null) return;
-      setState(() {
-        final index = _items.indexWhere((entry) => entry.id == item.id);
-        if (index >= 0) _items[index] = updated;
-        _normalizeCategorySelection();
-      });
+      if (widget.useBackend) {
+        await context.read<MenuCubit>().load();
+        if (!mounted) return;
+      } else {
+        setState(() {
+          final index = _items.indexWhere((entry) => entry.id == item.id);
+          if (index >= 0) _items[index] = updated;
+          _normalizeCategorySelection();
+        });
+      }
       return;
     }
 
@@ -206,10 +259,15 @@ class _MenuScreenState extends State<MenuScreen> {
       ),
     );
     if (!mounted || confirmed != true) return;
-    setState(() {
-      _items.removeWhere((entry) => entry.id == item.id);
-      _normalizeCategorySelection();
-    });
+    if (widget.useBackend) {
+      await context.read<MenuCubit>().deleteItem(item.id);
+      if (!mounted) return;
+    } else {
+      setState(() {
+        _items.removeWhere((entry) => entry.id == item.id);
+        _normalizeCategorySelection();
+      });
+    }
     showToast(context, message: 'Menu item deleted', type: ToastType.success);
   }
 

@@ -9,9 +9,13 @@ import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart
 import 'package:restropulse/src/core/shared/widgets/app_divider.dart';
 import 'package:restropulse/src/features/menu/presentation/widgets/menu_category_widgets.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/app/di/dependency_injection.dart';
+import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
 
 class MenuCategoriesScreen extends StatefulWidget {
-  const MenuCategoriesScreen({super.key});
+  const MenuCategoriesScreen({this.useBackend = false, super.key});
+
+  final bool useBackend;
 
   @override
   State<MenuCategoriesScreen> createState() => _MenuCategoriesScreenState();
@@ -25,6 +29,28 @@ class _MenuCategoriesScreenState extends State<MenuCategoriesScreen> {
     const _MenuCategory('Drinks', 9),
     const _MenuCategory('Snacks', 4),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.useBackend) _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    final result = await sl<MenuRepository>().getCategories();
+    if (!mounted) return;
+    result.fold((_) {}, (categories) {
+      setState(() {
+        _categories
+          ..clear()
+          ..addAll(
+            categories.map(
+              (category) => _MenuCategory(category.name, 0, id: category.id),
+            ),
+          );
+      });
+    });
+  }
 
   int get _totalItems =>
       _categories.fold(0, (total, category) => total + category.itemCount);
@@ -99,7 +125,9 @@ class _MenuCategoriesScreenState extends State<MenuCategoriesScreen> {
                     MenuCategoryTile(
                       name: _categories[index].name,
                       onRename: () => _editCategory(index: index),
-                      onDelete: _categories[index].itemCount == 0
+                      onDelete:
+                          (widget.useBackend ||
+                              _categories[index].itemCount == 0)
                           ? () => _confirmDelete(index)
                           : null,
                     ),
@@ -139,6 +167,22 @@ class _MenuCategoriesScreenState extends State<MenuCategoriesScreen> {
     );
     if (!mounted || name == null) return;
 
+    if (widget.useBackend) {
+      final result = await sl<MenuRepository>().saveCategory(
+        id: index == null ? null : _categories[index].id,
+        name: name,
+      );
+      if (!mounted) return;
+      await result.fold(
+        (failure) async => showDialog<void>(
+          context: context,
+          builder: (_) => AlertDialog(content: Text(failure.message)),
+        ),
+        (_) async => _loadCategories(),
+      );
+      return;
+    }
+
     setState(() {
       if (index == null) {
         _categories.add(_MenuCategory(name, 0));
@@ -162,16 +206,29 @@ class _MenuCategoriesScreenState extends State<MenuCategoriesScreen> {
       ),
     );
     if (confirmed != true) return;
+    if (widget.useBackend) {
+      final result = await sl<MenuRepository>().deleteCategory(category.id!);
+      if (!mounted) return;
+      await result.fold(
+        (failure) async => showDialog<void>(
+          context: context,
+          builder: (_) => AlertDialog(content: Text(failure.message)),
+        ),
+        (_) async => _loadCategories(),
+      );
+      return;
+    }
     setState(() => _categories.removeAt(index));
   }
 }
 
 class _MenuCategory {
-  const _MenuCategory(this.name, this.itemCount);
+  const _MenuCategory(this.name, this.itemCount, {this.id});
 
   final String name;
   final int itemCount;
+  final String? id;
 
   _MenuCategory copyWith({String? name}) =>
-      _MenuCategory(name ?? this.name, itemCount);
+      _MenuCategory(name ?? this.name, itemCount, id: id);
 }

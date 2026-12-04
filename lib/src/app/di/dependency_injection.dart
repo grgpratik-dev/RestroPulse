@@ -41,6 +41,10 @@ import 'package:restropulse/src/core/services/media/image_picker_service.dart';
 import 'package:restropulse/src/core/services/storage/secure_storage_service.dart';
 import 'package:restropulse/src/core/services/storage/shared_preferences_service.dart';
 import 'package:restropulse/src/features/onboarding/presentation/bloc/onboarding_bloc.dart';
+import 'package:restropulse/src/features/menu/data/datasources/menu_remote_datasource.dart';
+import 'package:restropulse/src/features/menu/data/repositories/menu_repository_impl.dart';
+import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_cubit.dart';
 
 // create global get_it(service locator) instance
 final sl = GetIt.instance;
@@ -103,6 +107,9 @@ void datasourceDependencies() {
   sl.registerLazySingleton<RestaurantAccessRemoteDatasource>(
     () => RestaurantAccessRemoteDatasourceImpl(sl()),
   );
+  sl.registerLazySingleton<MenuRemoteDatasource>(
+    () => MenuRemoteDatasourceImpl(sl()),
+  );
 }
 
 void repositoryDependencies() {
@@ -121,6 +128,9 @@ void repositoryDependencies() {
   );
   sl.registerLazySingleton<RestaurantAccessRepository>(
     () => RestaurantAccessRepositoryImpl(sl(), sl()),
+  );
+  sl.registerLazySingleton<MenuRepository>(
+    () => MenuRepositoryImpl(sl(), sl()),
   );
 }
 
@@ -155,4 +165,5 @@ void blocDependencies() {
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl(), sl(), sl()));
   sl.registerFactory<SignOutCubit>(() => SignOutCubit(sl()));
   sl.registerFactory<RestaurantAccessCubit>(() => RestaurantAccessCubit(sl()));
+  sl.registerFactory<MenuCubit>(() => MenuCubit(sl()));
 }

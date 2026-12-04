@@ -11,7 +11,30 @@ short: what is true now, not a diary. History belongs in `git log`.
 
 ## Current task
 
-None in progress.
+**Connect the Menu module to the backend.** In progress (2026-12-04):
+repository/RPC and RLS contracts mapped; implementation is next. Plan:
+
+- Reference implementation: `lib/src/features/restaurant_access` (raw-data
+  datasource → repository with `runTask(connection:)` → Freezed response
+  models → entities → use cases → Cubit with Freezed state). Rules in
+  `AGENTS.md`.
+- Today Menu is mock: `lib/src/features/menu/domain/models/menu_item.dart`
+  holds the fake items; `data/` is empty; the bloc is a generated stub.
+- Backend to use (see `supabase/RestroPulse_RPC_Reference.md`):
+  `get_menu_performance_summary`, `get_menu_items_performance`,
+  `get_menu_item_performance_detail` for the Menu Performance screen;
+  `menu_items` / `menu_categories` tables (RLS: owner writes, viewer reads)
+  for add/edit/delete and categories. Menu items are soft-deleted
+  (`is_active = false`); names are unique per restaurant.
+- Product rules: spec §20–25. Decision §50 #1: deleting a category leaves
+  its items uncategorized, so the Menu screen needs an "Uncategorized"
+  group.
+- Do Menu first because Sales' New Order needs the real menu items.
+- Check in the simulator against local Supabase (see Gotchas); sign in with
+  a local test account, codes appear in Mailpit.
+
+Milestone: the backend contract is confirmed from the migrations and RPC
+reference. No schema change is needed for Menu.
 
 ## Ready for the owner to commit
 

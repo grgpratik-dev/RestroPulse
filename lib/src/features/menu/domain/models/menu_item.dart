@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:restropulse/gen/assets.gen.dart';
 
 enum MenuPerformanceStatus {
@@ -9,16 +10,23 @@ enum MenuPerformanceStatus {
 }
 
 enum MenuAnalysisPeriod {
-  month('1M', 'August 2026', 1),
-  quarter('3M', 'June–August 2026', 2.95),
-  sixMonths('6M', 'March–August 2026', 5.7),
-  year('1Y', 'September 2025–August 2026', 10.5);
+  month('1M', 1),
+  quarter('3M', 3),
+  sixMonths('6M', 6),
+  year('1Y', 12);
 
-  const MenuAnalysisPeriod(this.label, this.dateLabel, this.mockMultiplier);
+  const MenuAnalysisPeriod(this.label, this.months);
 
   final String label;
-  final String dateLabel;
-  final double mockMultiplier;
+  final int months;
+
+  String get dateLabel {
+    final now = DateTime.now();
+    final start = DateTime(now.year, now.month - months + 1);
+    return months == 1
+        ? DateFormat('MMMM yyyy').format(start)
+        : '${DateFormat('MMM yyyy').format(start)}–${DateFormat('MMM yyyy').format(now)}';
+  }
 }
 
 class MenuItemDetailsData {
@@ -80,6 +88,7 @@ class MenuItem {
     required this.id,
     required this.name,
     required this.category,
+    this.categoryId,
     required this.sellingPrice,
     required this.estimatedCost,
     required this.unitsSold,
@@ -93,6 +102,7 @@ class MenuItem {
   final String id;
   final String name;
   final String category;
+  final String? categoryId;
   final double sellingPrice;
   final double estimatedCost;
 
@@ -115,6 +125,7 @@ class MenuItem {
   MenuItem copyWith({
     String? name,
     String? category,
+    String? categoryId,
     double? sellingPrice,
     double? estimatedCost,
     String? notes,
@@ -128,6 +139,7 @@ class MenuItem {
       id: id,
       name: name ?? this.name,
       category: category ?? this.category,
+      categoryId: categoryId ?? this.categoryId,
       sellingPrice: sellingPrice ?? this.sellingPrice,
       estimatedCost: estimatedCost ?? this.estimatedCost,
       unitsSold: unitsSold ?? this.unitsSold,
@@ -241,7 +253,7 @@ abstract final class MenuMockData {
     MenuAnalysisPeriod period,
   ) {
     if (period == MenuAnalysisPeriod.month) return [...source];
-    final multiplier = period.mockMultiplier;
+    final multiplier = period.months.toDouble();
     return source
         .map(
           (item) => item.copyWith(

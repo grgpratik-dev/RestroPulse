@@ -10,27 +10,30 @@ import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
 import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
 import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
+import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
 import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_form_widgets.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class MenuItemFormScreen extends StatelessWidget {
-  const MenuItemFormScreen({this.item, super.key});
+  const MenuItemFormScreen({this.item, this.useBackend = false, super.key});
 
   final MenuItem? item;
+  final bool useBackend;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<ImagePickerBloc>(),
-      child: _MenuItemForm(item: item),
+      child: _MenuItemForm(item: item, useBackend: useBackend),
     );
   }
 }
 
 class _MenuItemForm extends StatefulWidget {
-  const _MenuItemForm({this.item});
+  const _MenuItemForm({this.item, this.useBackend = false});
 
   final MenuItem? item;
+  final bool useBackend;
 
   @override
   State<_MenuItemForm> createState() => _MenuItemFormState();
@@ -42,7 +45,8 @@ class _MenuItemFormState extends State<_MenuItemForm> {
   late final TextEditingController _priceController;
   late final TextEditingController _costController;
   late final TextEditingController _notesController;
-  final _categories = <String>['Momo', 'Burgers', 'Pizza', 'Drinks', 'Snacks'];
+  final _categories = <String>[];
+  final _categoryIds = <String, String>{};
   String? _category;
   bool _isSaving = false;
 
@@ -63,9 +67,34 @@ class _MenuItemFormState extends State<_MenuItemForm> {
     );
     _notesController = TextEditingController(text: item?.notes);
     _category = item?.category;
-    if (_category != null && !_categories.contains(_category)) {
-      _categories.add(_category!);
+    if (!widget.useBackend) {
+      _categories.addAll(['Momo', 'Burgers', 'Pizza', 'Drinks', 'Snacks']);
+      if (_category != null && !_categories.contains(_category)) {
+        _categories.add(_category!);
+      }
+    } else {
+      _loadCategories();
     }
+  }
+
+  Future<void> _loadCategories() async {
+    final result = await sl<MenuRepository>().getCategories();
+    if (!mounted) return;
+    result.fold((_) {}, (categories) {
+      setState(() {
+        _categories
+          ..clear()
+          ..addAll(categories.map((category) => category.name));
+        _categoryIds
+          ..clear()
+          ..addEntries(
+            categories.map((category) => MapEntry(category.name, category.id)),
+          );
+        if (_category != null && !_categories.contains(_category)) {
+          _categories.add(_category!);
+        }
+      });
+    });
   }
 
   @override
@@ -295,11 +324,14 @@ class _MenuItemFormState extends State<_MenuItemForm> {
   Future<void> _save() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    final duplicate = MenuMockData.items.any(
-      (item) =>
-          item.id != widget.item?.id &&
-          item.name.toLowerCase() == _nameController.text.trim().toLowerCase(),
-    );
+    final duplicate =
+        !widget.useBackend &&
+        MenuMockData.items.any(
+          (item) =>
+              item.id != widget.item?.id &&
+              item.name.toLowerCase() ==
+                  _nameController.text.trim().toLowerCase(),
+        );
     if (duplicate) {
       final proceed = await showDialog<bool>(
         context: context,
@@ -316,6 +348,27 @@ class _MenuItemFormState extends State<_MenuItemForm> {
     }
 
     setState(() => _isSaving = true);
+    if (widget.useBackend) {
+      final result = await sl<MenuRepository>().saveItem(
+        MenuItemDraft(
+          id: widget.item?.id,
+          name: _nameController.text.trim(),
+          categoryId: _categoryIds[_category],
+          sellingPrice: _price,
+          costPrice: _cost,
+          description: _notesController.text.trim().isEmpty
+              ? null
+              : _notesController.text.trim(),
+          imagePath: context.read<ImagePickerBloc>().state.image?.path,
+        ),
+      );
+      if (!mounted) return;
+      result.fold((failure) {
+        setState(() => _isSaving = false);
+        showToast(context, message: failure.message, type: ToastType.error);
+      }, (_) => Navigator.pop(context, widget.item));
+      return;
+    }
     await Future<void>.delayed(const Duration(milliseconds: 650));
     if (!mounted) return;
     final imagePath = context.read<ImagePickerBloc>().state.image?.path;

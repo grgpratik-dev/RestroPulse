@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/country.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/app/routing/app_redirect.dart';
@@ -25,6 +24,8 @@ import 'package:restropulse/src/features/menu/presentation/screens/menu_categori
 import 'package:restropulse/src/features/menu/presentation/screens/menu_item_details_screen.dart';
 import 'package:restropulse/src/features/menu/presentation/screens/menu_item_form_screen.dart';
 import 'package:restropulse/src/features/menu/presentation/screens/menu_screen.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restropulse/src/features/onboarding/presentation/screens/onboarding_screen.dart';
 import 'package:restropulse/src/features/profile/presentation/screen/edit_restaurant/edit_restaurant_screen.dart';
 import 'package:restropulse/src/features/profile/presentation/screen/help_and_support/help_and_support_screen.dart';
@@ -99,7 +100,10 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
               GoRoute(
                 path: AppRoute.menu.path,
                 name: AppRoute.menu.name,
-                builder: (context, state) => MenuScreen(),
+                builder: (context, state) => BlocProvider(
+                  create: (_) => sl<MenuCubit>()..load(),
+                  child: const MenuScreen(useBackend: true),
+                ),
               ),
             ],
           ),
@@ -272,8 +276,10 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
       GoRoute(
         path: AppRoute.addMenuItem.path,
         name: AppRoute.addMenuItem.name,
-        builder: (context, state) =>
-            MenuItemFormScreen(item: state.extra as MenuItem?),
+        builder: (context, state) => MenuItemFormScreen(
+          item: state.extra as MenuItem?,
+          useBackend: true,
+        ),
       ),
       GoRoute(
         path: AppRoute.menuItemDetails.path,
@@ -295,7 +301,8 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
       GoRoute(
         path: AppRoute.menuCategories.path,
         name: AppRoute.menuCategories.name,
-        builder: (context, state) => const MenuCategoriesScreen(),
+        builder: (context, state) =>
+            const MenuCategoriesScreen(useBackend: true),
       ),
       GoRoute(
         path: AppRoute.addOrder.path,
