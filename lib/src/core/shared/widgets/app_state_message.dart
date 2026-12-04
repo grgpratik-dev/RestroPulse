@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 import 'package:restropulse/src/core/theme/app_spacing.dart';
 
@@ -17,7 +18,7 @@ class AppStateMessage extends StatelessWidget {
     super.key,
   });
 
-  final String icon;
+  final AppIconData icon;
   final String title;
   final String message;
   final List<Widget> actions;
@@ -40,7 +41,7 @@ class AppStateMessage extends StatelessWidget {
               CircleAvatar(
                 radius: 32,
                 backgroundColor: iconBackgroundColor ?? colors.primaryContainer,
-                child: SvgPicture.asset(
+                child: AppIcon(
                   icon,
                   width: 32,
                   height: 32,

@@ -5,21 +5,33 @@ every milestone** (not only at the end of a session). Agents never commit;
 the owner does. Keep it
 short: what is true now, not a diary. History belongs in `git log`.
 
-**Last updated:** 2026-12-04 by Claude Code
+**Last updated:** 2026-12-04 by Codex
 
 ---
 
 ## Current task
 
-**Connect the Menu module to the backend.** In progress (2026-12-04):
-repository/RPC and RLS contracts mapped; implementation is next. Plan:
+**Replace the app's SVG icon catalog with HugeIcons.** Implementation complete
+in the working tree (2026-12-04): the app now renders the shared icon registry
+through `hugeicons`/`AppIcon`; the old SVG catalog and direct render calls are
+removed.
+
+Milestone: `flutter analyze` is clean; focused HugeIcons, navigation, and Menu
+tests pass. The profile test still has the pre-existing provider/currency-sheet
+failures documented below; it is unrelated to the icon renderer.
+
+**Connect the Menu module to the backend.** Implementation complete in the
+working tree (2026-12-04). The Menu route now loads real data through the
+repository/Cubit path; no schema change was needed.
 
 - Reference implementation: `lib/src/features/restaurant_access` (raw-data
   datasource → repository with `runTask(connection:)` → Freezed response
   models → entities → use cases → Cubit with Freezed state). Rules in
   `AGENTS.md`.
-- Today Menu is mock: `lib/src/features/menu/domain/models/menu_item.dart`
-  holds the fake items; `data/` is empty; the bloc is a generated stub.
+- The backend path is implemented under `lib/src/features/menu/data/` and
+  `domain/`, with `MenuCubit` loading active items/categories and period
+  performance data. The old fixture path remains available to standalone
+  widget tests only.
 - Backend to use (see `supabase/RestroPulse_RPC_Reference.md`):
   `get_menu_performance_summary`, `get_menu_items_performance`,
   `get_menu_item_performance_detail` for the Menu Performance screen;
@@ -33,10 +45,23 @@ repository/RPC and RLS contracts mapped; implementation is next. Plan:
 - Check in the simulator against local Supabase (see Gotchas); sign in with
   a local test account, codes appear in Mailpit.
 
-Milestone: the backend contract is confirmed from the migrations and RPC
-reference. No schema change is needed for Menu.
+Milestone: repository, datasource, DI, Cubit, Menu item CRUD, category CRUD,
+soft-delete, and live period labels are wired. `flutter analyze` is clean;
+focused Menu screen/category tests pass.
 
 ## Ready for the owner to commit
+
+- **HugeIcons migration** (2026-12-04): added `hugeicons`, replaced the
+  central `AppIcons` registry with HugeIcons data, migrated all app icon
+  rendering to `AppIcon`, updated icon tests, removed `assets/svg/`, removed
+  the direct `flutter_svg` dependency, and regenerated the asset registry.
+  No commit was made by Codex.
+
+- **Menu backend wiring** (2026-12-04): current working tree includes live
+  period labels and preserves the fixture-only preview behavior used by the
+  existing widget tests. The repository/Cubit/CRUD implementation is present
+  in the current `feat: menu module work` tree. Analyzer and focused Menu
+  tests pass. No commit was made by Codex.
 
 - **Quick fixes from the walkthrough** (2026-12-04, checked in the
   simulator):
@@ -79,7 +104,7 @@ generate/copy/regenerate/disable, pending requests), Profile's member count
 and currency.
 
 **UI finished, data fake:** Dashboard, Sales (+ new order, batch entry,
-history), Expenses (+ add, categories, history), Menu Performance, Wastage,
+history), Expenses (+ add, categories, history), Wastage,
 Reports, Profile header, Edit Restaurant, Personal Information, Help &
 Support. Their `data/` folders are **empty** and their blocs are generated
 stubs; Wastage has no state layer at all. Backend functions for all of them
@@ -112,15 +137,15 @@ Test data left in the local DB: restaurant "Sim Caf" owned by
 
 ## Next step
 
-The owner has not picked the next task yet. Suggested order:
+Menu is now connected to the backend. Suggested next order:
 
 1. Apply the new migration (`supabase migration up` locally; `just push` to
    the linked remote).
-2. Wire the operational modules to the backend one at a time, following
-   `features/restaurant_access`: **Menu first** (Sales needs real menu items),
-   then Sales (fixes bug 1), Expenses, Wastage, Dashboard, Reports, Profile
-   header. Each one removes its share of bugs 2–4.
-3. A name step after sign-in (bug 7), and the 6 old failing tests.
+2. Check Menu in the iOS simulator against local Supabase, including owner
+   writes and viewer read-only behavior.
+3. Wire Sales next (it can now consume real menu items), then Expenses,
+   Wastage, Dashboard, Reports, and Profile header.
+4. Add a name step after sign-in (bug 7), and address the 6 old failing tests.
 
 ## Done recently (2026-12-04)
 

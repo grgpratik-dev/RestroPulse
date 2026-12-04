@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
-import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
 import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
@@ -103,11 +102,7 @@ class OrderMenuBrowser extends StatelessWidget {
           textInputAction: TextInputAction.search,
           autocorrect: false,
           hintText: 'Search menu items',
-          prefixIcon: SvgPicture.asset(
-            AppIcons.search_rounded,
-            width: 22,
-            height: 22,
-          ),
+          prefixIcon: AppIcon(AppIcons.search_rounded, width: 22, height: 22),
         ),
         const SizedBox(height: AppSpacing.spaceSm),
         SingleChildScrollView(
@@ -262,14 +257,14 @@ class OrderTotalsCard extends StatelessWidget {
               Expanded(
                 child: TextButton.icon(
                   onPressed: onAddDiscount,
-                  icon: AppSvgIcon(AppIcons.sell_outlined, size: 20),
+                  icon: AppIcon(AppIcons.sell_outlined, size: 20),
                   label: Text(discount > 0 ? 'Edit Discount' : 'Add Discount'),
                 ),
               ),
               Expanded(
                 child: TextButton.icon(
                   onPressed: onAddNote,
-                  icon: AppSvgIcon(AppIcons.note_add_outlined, size: 20),
+                  icon: AppIcon(AppIcons.note_add_outlined, size: 20),
                   label: const Text('Add Note'),
                 ),
               ),
@@ -321,7 +316,7 @@ class _MenuItemCard extends StatelessWidget {
                   color: AppColors.splashAccent.withValues(alpha: .38),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: SvgPicture.asset(
+                child: AppIcon(
                   AppIcons.restaurant_menu_rounded,
                   width: 24,
                   height: 24,
@@ -359,7 +354,7 @@ class _MenuItemCard extends StatelessWidget {
                   child: Text('$quantity'),
                 )
               else
-                SvgPicture.asset(
+                AppIcon(
                   AppIcons.add_circle_rounded,
                   width: 24,
                   height: 24,
@@ -423,11 +418,7 @@ class _SelectedItemRow extends StatelessWidget {
             tooltip: 'Decrease ${item.name}',
             onPressed: onDecrement,
             visualDensity: VisualDensity.compact,
-            icon: SvgPicture.asset(
-              AppIcons.remove_rounded,
-              width: 18,
-              height: 18,
-            ),
+            icon: AppIcon(AppIcons.remove_rounded, width: 18, height: 18),
           ),
           SizedBox(
             width: 34,
@@ -441,12 +432,12 @@ class _SelectedItemRow extends StatelessWidget {
             tooltip: 'Increase ${item.name}',
             onPressed: onIncrement,
             visualDensity: VisualDensity.compact,
-            icon: SvgPicture.asset(AppIcons.add_rounded, width: 18, height: 18),
+            icon: AppIcon(AppIcons.add_rounded, width: 18, height: 18),
           ),
           IconButton(
             tooltip: 'Remove ${item.name}',
             onPressed: onRemove,
-            icon: SvgPicture.asset(
+            icon: AppIcon(
               AppIcons.close_rounded,
               width: 18,
               height: 18,

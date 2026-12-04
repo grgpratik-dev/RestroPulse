@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
@@ -169,7 +169,7 @@ class WastageHistoryEmptyState extends StatelessWidget {
                 color: AppColors.warningMuted,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
               ),
-              child: SvgPicture.asset(
+              child: AppIcon(
                 AppIcons.delete_sweep_outlined,
                 width: 30,
                 height: 30,
@@ -231,7 +231,7 @@ class _WastageHistoryRow extends StatelessWidget {
                 color: AppColors.warningMuted,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: SvgPicture.asset(
+              child: AppIcon(
                 AppIcons.delete_sweep_outlined,
                 width: 21,
                 height: 21,
@@ -269,11 +269,7 @@ class _WastageHistoryRow extends StatelessWidget {
               'Rs ${currency.format(entry.estimatedLoss)}',
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
-            SvgPicture.asset(
-              AppIcons.chevron_right_rounded,
-              width: 20,
-              height: 20,
-            ),
+            AppIcon(AppIcons.chevron_right_rounded, width: 20, height: 20),
           ],
         ),
       ),

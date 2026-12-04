@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
@@ -32,7 +32,7 @@ class PasswordRecoveryHeader extends StatelessWidget {
             color: success ? AppColors.successSurface : AppColors.mintSurface,
             borderRadius: BorderRadius.circular(AppRadius.xl),
           ),
-          child: SvgPicture.asset(
+          child: AppIcon(
             success
                 ? AppIcons.mark_email_read_outlined
                 : AppIcons.lock_reset_rounded,

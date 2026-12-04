@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 import 'package:restropulse/src/core/shared/widgets/app_state_message.dart';
 import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
@@ -106,7 +106,7 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
                             scrollController.jumpTo(0);
                           }
                         },
-                        prefixIcon: SvgPicture.asset(
+                        prefixIcon: AppIcon(
                           AppIcons.search_rounded,
                           width: AppSpacing.spaceLg,
                           height: AppSpacing.spaceLg,
@@ -140,7 +140,7 @@ class _OptionPickerSheetState extends State<_OptionPickerSheet> {
                     ),
                     title: Text(option.replaceAll('_', ' ')),
                     trailing: isSelected
-                        ? SvgPicture.asset(
+                        ? AppIcon(
                             AppIcons.check_rounded,
                             width: 20,
                             height: 20,

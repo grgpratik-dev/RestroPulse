@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
@@ -188,7 +188,7 @@ class _OperationalHighlightRow extends StatelessWidget {
     this.detailIsGood,
   });
 
-  final String icon;
+  final AppIconData icon;
   final String label;
   final String value;
   final String detail;
@@ -218,7 +218,7 @@ class _OperationalHighlightRow extends StatelessWidget {
                 color: AppColors.mintSoft,
                 borderRadius: BorderRadius.circular(AppRadius.sm),
               ),
-              child: SvgPicture.asset(
+              child: AppIcon(
                 icon,
                 width: 20,
                 height: 20,
@@ -259,7 +259,7 @@ class _OperationalHighlightRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 3),
-            SvgPicture.asset(
+            AppIcon(
               AppIcons.chevron_right_rounded,
               width: 20,
               height: 20,
@@ -343,7 +343,7 @@ class BusinessInsightsSection extends StatelessWidget {
                     color: AppColors.mintSoft,
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
-                  child: SvgPicture.asset(
+                  child: AppIcon(
                     insight.$1,
                     width: 22,
                     height: 22,
@@ -480,7 +480,7 @@ class _ReportCard extends StatelessWidget {
   });
 
   final String title;
-  final String icon;
+  final AppIconData icon;
   final Widget child;
 
   @override
@@ -491,7 +491,7 @@ class _ReportCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              SvgPicture.asset(
+              AppIcon(
                 icon,
                 width: 20,
                 height: 20,
@@ -560,7 +560,7 @@ class _MissingData extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.spaceMd),
       child: Row(
         children: [
-          SvgPicture.asset(
+          AppIcon(
             AppIcons.info_outline_rounded,
             width: 20,
             height: 20,

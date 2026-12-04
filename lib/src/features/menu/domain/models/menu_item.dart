@@ -27,6 +27,21 @@ enum MenuAnalysisPeriod {
         ? DateFormat('MMMM yyyy').format(start)
         : '${DateFormat('MMM yyyy').format(start)}–${DateFormat('MMM yyyy').format(now)}';
   }
+
+  /// Kept for the design-preview fixture used by the standalone widget tests.
+  String get fixtureDateLabel => switch (this) {
+    MenuAnalysisPeriod.month => 'August 2026',
+    MenuAnalysisPeriod.quarter => 'June–August 2026',
+    MenuAnalysisPeriod.sixMonths => 'March–August 2026',
+    MenuAnalysisPeriod.year => 'September 2025–August 2026',
+  };
+
+  double get fixtureMultiplier => switch (this) {
+    MenuAnalysisPeriod.month => 1,
+    MenuAnalysisPeriod.quarter => 2.95,
+    MenuAnalysisPeriod.sixMonths => 5.7,
+    MenuAnalysisPeriod.year => 10.5,
+  };
 }
 
 class MenuItemDetailsData {
@@ -253,7 +268,7 @@ abstract final class MenuMockData {
     MenuAnalysisPeriod period,
   ) {
     if (period == MenuAnalysisPeriod.month) return [...source];
-    final multiplier = period.months.toDouble();
+    final multiplier = period.fixtureMultiplier;
     return source
         .map(
           (item) => item.copyWith(

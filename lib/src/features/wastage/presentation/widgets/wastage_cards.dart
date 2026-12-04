@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
@@ -155,7 +155,7 @@ class RecentWastageSection extends StatelessWidget {
                   children: [
                     CircleAvatar(
                       backgroundColor: AppColors.warningMuted,
-                      child: SvgPicture.asset(
+                      child: AppIcon(
                         AppIcons.delete_sweep_outlined,
                         width: 24,
                         height: 24,
@@ -192,7 +192,7 @@ class RecentWastageSection extends StatelessWidget {
                       'Rs ${currency.format(recentEntries[index].estimatedLoss)}',
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    SvgPicture.asset(
+                    AppIcon(
                       AppIcons.chevron_right_rounded,
                       width: 20,
                       height: 20,

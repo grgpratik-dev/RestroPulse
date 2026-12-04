@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -59,7 +59,7 @@ class DashboardErrorCard extends StatelessWidget {
               color: theme.colorScheme.errorContainer,
               shape: BoxShape.circle,
             ),
-            child: SvgPicture.asset(
+            child: AppIcon(
               AppIcons.cloud_off_outlined,
               width: 32,
               height: 32,

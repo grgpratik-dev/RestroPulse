@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
@@ -20,7 +20,7 @@ class AppFeatureHeader extends StatelessWidget {
   final String title;
   final String subtitle;
   final String? contextLabel;
-  final String contextIcon;
+  final AppIconData contextIcon;
   final Widget? trailing;
 
   @override
@@ -62,7 +62,7 @@ class AppFeatureHeader extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SvgPicture.asset(contextIcon, width: 18, height: 18),
+                      AppIcon(contextIcon, width: 18, height: 18),
                       const SizedBox(width: AppSpacing.spaceXs),
                       Text(
                         contextLabel!,

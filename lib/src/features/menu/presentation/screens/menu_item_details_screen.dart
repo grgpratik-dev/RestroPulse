@@ -1,4 +1,4 @@
-import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
@@ -67,7 +67,7 @@ class _MenuItemDetailsScreenState extends State<MenuItemDetailsScreen> {
                 foregroundColor: Theme.of(context).colorScheme.error,
                 side: BorderSide(color: Theme.of(context).colorScheme.error),
               ),
-              icon: const AppSvgIcon(AppIcons.delete_outline_rounded, size: 24),
+              icon: const AppIcon(AppIcons.delete_outline_rounded, size: 24),
               label: const Text('Delete Menu Item'),
             ),
           ],

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
@@ -104,11 +104,7 @@ class MenuCategoryTile extends StatelessWidget {
                     ),
                   ),
               ],
-              icon: SvgPicture.asset(
-                AppIcons.more_vert_rounded,
-                width: 24,
-                height: 24,
-              ),
+              icon: AppIcon(AppIcons.more_vert_rounded, width: 24, height: 24),
             ),
           ],
         ),
@@ -190,7 +186,7 @@ class _MenuCategoryEditorSheetState extends State<MenuCategoryEditorSheet> {
                 autofocus: true,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.done,
-                prefixIcon: SvgPicture.asset(
+                prefixIcon: AppIcon(
                   AppIcons.category_outlined,
                   width: 22,
                   height: 22,

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
@@ -121,7 +121,7 @@ class _CategoryProgressRow extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: AppSpacing.space2xs),
-                  SvgPicture.asset(
+                  AppIcon(
                     AppIcons.chevron_right_rounded,
                     width: 18,
                     height: 18,

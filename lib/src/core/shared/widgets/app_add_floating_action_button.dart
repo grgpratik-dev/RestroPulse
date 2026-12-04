@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
@@ -34,7 +34,7 @@ class AppAddFloatingActionButton extends StatelessWidget {
         heroTag: heroTag,
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
-        child: SvgPicture.asset(
+        child: AppIcon(
           AppIcons.add_rounded,
           width: 30,
           height: 30,

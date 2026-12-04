@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -19,7 +20,7 @@ class DashboardMetricCard extends StatelessWidget {
     super.key,
   });
 
-  final String icon;
+  final AppIconData icon;
   final String title;
   final String value;
   final String? comparison;
@@ -53,7 +54,7 @@ class DashboardMetricCard extends StatelessWidget {
                       : AppColors.splashAccent.withValues(alpha: 0.36),
                   borderRadius: BorderRadius.circular(AppRadius.xxs),
                 ),
-                child: SvgPicture.asset(
+                child: AppIcon(
                   icon,
                   width: 18,
                   height: 18,

@@ -2,7 +2,7 @@ import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
 import 'package:restropulse/src/core/shared/widgets/app_image_picker_bottom_sheet.dart';
@@ -145,7 +145,7 @@ class _PersonalInformationFormState extends State<_PersonalInformationForm> {
                     labelText: 'Current role',
                     initialValue: 'Owner · Boys to Serve',
                     readOnly: true,
-                    suffixIcon: SvgPicture.asset(
+                    suffixIcon: AppIcon(
                       AppIcons.lock_outline_rounded,
                       width: 20,
                       height: 20,

@@ -1,6 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
@@ -200,7 +200,7 @@ class ExpenseCategoryDetailsScreen extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       const SizedBox(width: 4),
-                      SvgPicture.asset(
+                      AppIcon(
                         AppIcons.chevron_right_rounded,
                         width: 20,
                         height: 20,

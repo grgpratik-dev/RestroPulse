@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
@@ -122,7 +122,7 @@ class SalesOrderCard extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          SvgPicture.asset(
+                          AppIcon(
                             AppIcons.schedule_rounded,
                             width: 14,
                             height: 14,
@@ -144,7 +144,7 @@ class SalesOrderCard extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(width: AppSpacing.space2xs),
-                  SvgPicture.asset(
+                  AppIcon(
                     AppIcons.chevron_right_rounded,
                     width: 20,
                     height: 20,

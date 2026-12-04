@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -31,7 +31,7 @@ class RevenueSummaryCard extends StatelessWidget {
               color: AppColors.splashAccent.withValues(alpha: 0.4),
               borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
-            child: SvgPicture.asset(
+            child: AppIcon(
               AppIcons.payments_outlined,
               width: 18,
               height: 18,

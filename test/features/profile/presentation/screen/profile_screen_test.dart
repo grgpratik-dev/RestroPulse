@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/app/cubits/members_access/members_access_cubit.dart';
 import '../../../../support/fake_access_management_repository.dart';
 import 'package:restropulse/src/core/theme/app_theme.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/features/profile/presentation/screen/profile_screen.dart';
 
 void main() {
@@ -41,14 +41,10 @@ void main() {
     expect(find.text('Select currency'), findsOneWidget);
     expect(find.text('Nepalese Rupee'), findsOneWidget);
     expect(
-      find.byWidgetPredicate((widget) {
-        if (widget is! SvgPicture || widget.bytesLoader is! SvgAssetLoader) {
-          return false;
-        }
-
-        return (widget.bytesLoader as SvgAssetLoader).assetName ==
-            AppIcons.check_circle_rounded;
-      }),
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AppIcon && widget.icon == AppIcons.check_circle_rounded,
+      ),
       findsOneWidget,
     );
   });

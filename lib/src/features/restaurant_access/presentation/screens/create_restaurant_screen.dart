@@ -5,7 +5,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/app/routing/app_route.dart';
@@ -175,7 +175,7 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    SvgPicture.asset(
+                                    AppIcon(
                                       AppIcons.verified_user_outlined,
                                       colorFilter: const ColorFilter.mode(
                                         AppColors.primary,
@@ -242,7 +242,7 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
                               textCapitalization: TextCapitalization.words,
                               textInputAction: TextInputAction.next,
                               hintText: "Enter your restaurant name",
-                              prefixIcon: SvgPicture.asset(
+                              prefixIcon: AppIcon(
                                 AppIcons.storefront_outlined,
                                 width: 22,
                                 height: 22,
@@ -271,7 +271,7 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
                               textCapitalization: TextCapitalization.words,
                               textInputAction: TextInputAction.done,
                               hintText: "Enter the restaurant location",
-                              prefixIcon: SvgPicture.asset(
+                              prefixIcon: AppIcon(
                                 AppIcons.location_on_outlined,
                                 width: 22,
                                 height: 22,
@@ -319,7 +319,7 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
                               enabled:
                                   !state.loading && state.restaurantId == null,
                               onTap: () => _pickCurrency(state),
-                              prefixIcon: SvgPicture.asset(
+                              prefixIcon: AppIcon(
                                 AppIcons.currency,
                                 width: 22,
                                 height: 22,
@@ -345,7 +345,7 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
                               enabled:
                                   !state.loading && state.restaurantId == null,
                               onTap: () => _pickTimezone(state),
-                              prefixIcon: SvgPicture.asset(
+                              prefixIcon: AppIcon(
                                 AppIcons.schedule_rounded,
                                 width: 22,
                                 height: 22,

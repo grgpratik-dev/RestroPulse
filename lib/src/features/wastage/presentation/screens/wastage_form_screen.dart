@@ -2,7 +2,7 @@ import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 
@@ -233,7 +233,7 @@ class _WastageFormScreenState extends State<WastageFormScreen> {
                     labelText: 'Date',
                     suffixIcon: Padding(
                       padding: const EdgeInsets.all(AppSpacing.spaceSm),
-                      child: SvgPicture.asset(
+                      child: AppIcon(
                         AppIcons.calendar_today_outlined,
                         width: 22,
                         height: 22,

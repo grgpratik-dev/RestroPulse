@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -68,7 +68,7 @@ class SalesChannelEmptyCard extends StatelessWidget {
     return AppCard(
       child: Column(
         children: [
-          SvgPicture.asset(
+          AppIcon(
             AppIcons.pie_chart_outline_rounded,
             width: 34,
             height: 34,

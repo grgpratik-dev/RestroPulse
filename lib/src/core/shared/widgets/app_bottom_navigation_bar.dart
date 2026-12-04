@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
@@ -10,7 +10,7 @@ class AppBottomNavigationItem {
   const AppBottomNavigationItem({required this.label, required this.iconAsset});
 
   final String label;
-  final String iconAsset;
+  final AppIconData iconAsset;
 }
 
 List<AppBottomNavigationItem> items = [
@@ -67,7 +67,7 @@ class AppBottomNavigationBar extends StatelessWidget {
 class _NavigationSvg extends StatelessWidget {
   const _NavigationSvg({required this.asset});
 
-  final String asset;
+  final AppIconData asset;
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +75,7 @@ class _NavigationSvg extends StatelessWidget {
 
     return Transform.translate(
       offset: const Offset(0, 4),
-      child: SvgPicture.asset(
+      child: AppIcon(
         asset,
         width: 24,
         height: 24,

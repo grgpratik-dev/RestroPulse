@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/cubits/join_restaurant/join_restaurant_cubit.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -88,7 +88,7 @@ class _JoinRestaurantScreenState extends State<_JoinRestaurantForm> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    SvgPicture.asset(
+                                    AppIcon(
                                       AppIcons.visibility_outlined,
                                       colorFilter: const ColorFilter.mode(
                                         AppColors.info,
@@ -139,7 +139,7 @@ class _JoinRestaurantScreenState extends State<_JoinRestaurantForm> {
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  SvgPicture.asset(
+                                  AppIcon(
                                     AppIcons.lock_outline_rounded,
                                     colorFilter: const ColorFilter.mode(
                                       AppColors.info,
@@ -197,7 +197,7 @@ class _JoinRestaurantScreenState extends State<_JoinRestaurantForm> {
                                         .read<JoinRestaurantCubit>()
                                         .codeChanged,
                                     onFieldSubmitted: (_) => _findRestaurant(),
-                                    prefixIcon: SvgPicture.asset(
+                                    prefixIcon: AppIcon(
                                       AppIcons.vpn_key_outlined,
                                       width: 22,
                                       height: 22,
@@ -207,7 +207,7 @@ class _JoinRestaurantScreenState extends State<_JoinRestaurantForm> {
                                       onPressed: state.loading
                                           ? null
                                           : _pasteCode,
-                                      icon: SvgPicture.asset(
+                                      icon: AppIcon(
                                         AppIcons.content_paste_rounded,
                                         width: 22,
                                         height: 22,

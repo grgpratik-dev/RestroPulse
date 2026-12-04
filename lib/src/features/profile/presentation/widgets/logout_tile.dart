@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
@@ -28,7 +28,7 @@ class LogoutTile extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SvgPicture.asset(
+              AppIcon(
                 AppIcons.logout_rounded,
                 colorFilter: ColorFilter.mode(error, BlendMode.srcIn),
                 width: 20,

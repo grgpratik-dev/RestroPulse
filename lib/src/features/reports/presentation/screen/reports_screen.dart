@@ -1,7 +1,7 @@
 import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
@@ -60,7 +60,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
                   minimumSize: const Size(0, 42),
                   padding: const EdgeInsets.symmetric(horizontal: 13),
                 ),
-                icon: SvgPicture.asset(
+                icon: AppIcon(
                   AppIcons.ios_share_rounded,
                   width: 18,
                   height: 18,

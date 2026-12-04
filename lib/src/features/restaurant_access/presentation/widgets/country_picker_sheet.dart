@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
@@ -77,7 +77,7 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
                                       tooltip: 'Close country picker',
                                       onPressed: () =>
                                           Navigator.of(context).pop(),
-                                      icon: SvgPicture.asset(
+                                      icon: AppIcon(
                                         AppIcons.close_rounded,
                                         width: AppSpacing.spaceMd,
                                         height: AppSpacing.spaceMd,
@@ -137,7 +137,7 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
                                     textInputAction: TextInputAction.search,
                                     autocorrect: false,
                                     onChanged: search,
-                                    prefixIcon: SvgPicture.asset(
+                                    prefixIcon: AppIcon(
                                       AppIcons.search_rounded,
                                       width: AppSpacing.spaceLg,
                                       height: AppSpacing.spaceLg,
@@ -154,7 +154,7 @@ class _CountryPickerSheetState extends State<CountryPickerSheet> {
                                               _searchController.clear();
                                               search('');
                                             },
-                                            icon: SvgPicture.asset(
+                                            icon: AppIcon(
                                               AppIcons.close_rounded,
                                               width: 20,
                                               height: 20,

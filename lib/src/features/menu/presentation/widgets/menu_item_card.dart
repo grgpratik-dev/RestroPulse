@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
@@ -129,7 +129,7 @@ class MenuItemCard extends StatelessWidget {
                       ),
                     ),
                   ],
-                  icon: SvgPicture.asset(
+                  icon: AppIcon(
                     AppIcons.more_vert_rounded,
                     width: 24,
                     height: 24,
@@ -159,7 +159,7 @@ class _MenuImage extends StatelessWidget {
             ? ColoredBox(
                 color: AppColors.mintSoft,
                 child: Center(
-                  child: SvgPicture.asset(
+                  child: AppIcon(
                     AppIcons.restaurant_menu_rounded,
                     width: 30,
                     height: 30,

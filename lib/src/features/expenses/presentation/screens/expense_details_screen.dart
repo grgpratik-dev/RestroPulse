@@ -1,10 +1,9 @@
-import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
@@ -47,11 +46,7 @@ class _ExpenseDetailsScreenState extends State<ExpenseDetailsScreen> {
         leading: IconButton(
           onPressed: () =>
               Navigator.pop(context, ExpenseDetailsResult.updated(_expense)),
-          icon: SvgPicture.asset(
-            AppIcons.arrow_back_rounded,
-            width: 24,
-            height: 24,
-          ),
+          icon: AppIcon(AppIcons.arrow_back_rounded, width: 24, height: 24),
         ),
         title: const Text('Expense Details'),
         actions: [
@@ -134,7 +129,7 @@ class _ExpenseDetailsScreenState extends State<ExpenseDetailsScreen> {
                 foregroundColor: Theme.of(context).colorScheme.error,
                 side: BorderSide(color: Theme.of(context).colorScheme.error),
               ),
-              icon: const AppSvgIcon(AppIcons.delete_outline_rounded, size: 24),
+              icon: const AppIcon(AppIcons.delete_outline_rounded, size: 24),
               label: const Text('Delete Expense'),
             ),
           ],

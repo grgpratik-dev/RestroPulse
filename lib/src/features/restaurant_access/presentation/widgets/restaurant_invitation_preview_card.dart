@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -50,7 +50,7 @@ class RestaurantInvitationPreviewCard extends StatelessWidget {
                   color: AppColors.mintChip,
                   borderRadius: BorderRadius.circular(AppRadius.md),
                 ),
-                child: SvgPicture.asset(
+                child: AppIcon(
                   AppIcons.storefront_rounded,
                   colorFilter: const ColorFilter.mode(
                     AppColors.primary,
@@ -82,7 +82,7 @@ class RestaurantInvitationPreviewCard extends StatelessWidget {
                   ],
                 ),
               ),
-              SvgPicture.asset(
+              AppIcon(
                 AppIcons.verified_rounded,
                 colorFilter: const ColorFilter.mode(
                   AppColors.primary,
@@ -127,7 +127,7 @@ class RestaurantInvitationPreviewCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SvgPicture.asset(
+              AppIcon(
                 AppIcons.visibility_outlined,
                 colorFilter: const ColorFilter.mode(
                   AppColors.info,

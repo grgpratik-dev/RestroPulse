@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -18,7 +18,7 @@ class RestaurantAccessOptionCard extends StatelessWidget {
     super.key,
   });
 
-  final String icon;
+  final AppIconData icon;
   final String title;
   final String roleLabel;
   final String description;
@@ -64,7 +64,7 @@ class RestaurantAccessOptionCard extends StatelessWidget {
                         color: AppColors.surface,
                         borderRadius: BorderRadius.circular(AppRadius.md),
                       ),
-                      child: SvgPicture.asset(
+                      child: AppIcon(
                         icon,
                         colorFilter: ColorFilter.mode(accent, BlendMode.srcIn),
                         width: 26,
@@ -120,7 +120,7 @@ class RestaurantAccessOptionCard extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SvgPicture.asset(
+                    AppIcon(
                       isViewer
                           ? AppIcons.visibility_outlined
                           : AppIcons.verified_user_outlined,
@@ -152,7 +152,7 @@ class RestaurantAccessOptionCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(width: AppSpacing.space2xs),
-                    SvgPicture.asset(
+                    AppIcon(
                       AppIcons.arrow_forward_rounded,
                       colorFilter: ColorFilter.mode(accent, BlendMode.srcIn),
                       width: 20,

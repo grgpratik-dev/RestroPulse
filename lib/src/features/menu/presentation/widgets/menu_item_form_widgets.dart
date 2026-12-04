@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
@@ -30,7 +30,7 @@ class MenuPhotoPicker extends StatelessWidget {
                 child: path == null
                     ? ColoredBox(
                         color: AppColors.mintSoft,
-                        child: SvgPicture.asset(
+                        child: AppIcon(
                           AppIcons.restaurant_menu_rounded,
                           width: 34,
                           height: 34,
@@ -80,7 +80,7 @@ class MenuPhotoPicker extends StatelessWidget {
                             dimension: 16,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           )
-                        : SvgPicture.asset(
+                        : AppIcon(
                             AppIcons.add_photo_alternate_outlined,
                             width: 20,
                             height: 20,
@@ -123,7 +123,7 @@ class MenuCostPreview extends StatelessWidget {
         children: [
           Row(
             children: [
-              SvgPicture.asset(
+              AppIcon(
                 AppIcons.calculate_outlined,
                 width: 20,
                 height: 20,
@@ -197,7 +197,7 @@ class MenuCostWarning extends StatelessWidget {
       ),
       child: Row(
         children: [
-          SvgPicture.asset(
+          AppIcon(
             AppIcons.warning_amber_rounded,
             width: 20,
             height: 20,

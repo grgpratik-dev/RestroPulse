@@ -2,7 +2,7 @@ import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
@@ -92,7 +92,7 @@ class AppImagePickerBottomSheet extends StatelessWidget {
                 const SizedBox(height: AppSpacing.spaceSm),
                 ListTile(
                   enabled: !isPicking,
-                  leading: SvgPicture.asset(
+                  leading: AppIcon(
                     AppIcons.photo_library_outlined,
                     width: 24,
                     height: 24,
@@ -110,7 +110,7 @@ class AppImagePickerBottomSheet extends StatelessWidget {
                 ),
                 ListTile(
                   enabled: !isPicking,
-                  leading: SvgPicture.asset(
+                  leading: AppIcon(
                     AppIcons.camera_alt_outlined,
                     width: 24,
                     height: 24,

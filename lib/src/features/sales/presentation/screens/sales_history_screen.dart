@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
@@ -94,7 +94,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
             const SizedBox(height: AppSpacing.space2xs),
             Row(
               children: [
-                SvgPicture.asset(
+                AppIcon(
                   AppIcons.calendar_today_outlined,
                   width: 18,
                   height: 18,

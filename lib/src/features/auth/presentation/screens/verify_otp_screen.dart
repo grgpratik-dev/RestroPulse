@@ -3,7 +3,7 @@ import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
@@ -163,7 +163,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                                           const SizedBox(
                                             width: AppSpacing.spaceXs,
                                           ),
-                                          SvgPicture.asset(
+                                          AppIcon(
                                             AppIcons.arrow_forward_rounded,
                                             width: 18,
                                             height: 18,
@@ -368,7 +368,7 @@ class _VerificationIcon extends StatelessWidget {
             ),
           ],
         ),
-        child: SvgPicture.asset(
+        child: AppIcon(
           AppIcons.mark_email_read_outlined,
           colorFilter: const ColorFilter.mode(
             AppColors.primary,
@@ -400,7 +400,7 @@ class _EmailChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SvgPicture.asset(
+          AppIcon(
             AppIcons.email_outlined,
             width: 16,
             height: 16,
@@ -440,7 +440,7 @@ class _BackButton extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.surface,
         side: const BorderSide(color: AppColors.mintSoft),
       ),
-      icon: SvgPicture.asset(
+      icon: AppIcon(
         AppIcons.arrow_back_rounded,
         width: 32,
         height: 32,

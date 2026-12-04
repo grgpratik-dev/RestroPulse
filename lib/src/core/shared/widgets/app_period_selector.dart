@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
@@ -80,7 +80,7 @@ class AppPeriodSelector<T> extends StatelessWidget {
             const SizedBox(height: AppSpacing.spaceXs),
             Row(
               children: [
-                SvgPicture.asset(
+                AppIcon(
                   AppIcons.calendar_today_outlined,
                   width: 18,
                   height: 18,

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
 
-String expenseCategoryIconAsset(String category) => switch (category) {
+AppIconData expenseCategoryIconAsset(String category) => switch (category) {
   'Ingredients' => AppIcons.expenseIngredients,
   'Salaries' => AppIcons.expenseSalaries,
   'Rent' => AppIcons.expenseRent,
@@ -41,7 +41,7 @@ class ExpenseCategoryIcon extends StatelessWidget {
         borderRadius: BorderRadius.circular(size * 0.27),
       ),
       child: Center(
-        child: SvgPicture.asset(
+        child: AppIcon(
           expenseCategoryIconAsset(category),
           width: size * 0.45,
           height: size * 0.45,

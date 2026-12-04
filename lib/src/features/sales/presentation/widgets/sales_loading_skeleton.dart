@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -36,7 +35,7 @@ class SalesErrorCard extends StatelessWidget {
     return AppCard(
       child: Column(
         children: [
-          SvgPicture.asset(
+          AppIcon(
             AppIcons.cloud_off_outlined,
             width: 42,
             height: 42,
@@ -90,7 +89,7 @@ class SalesOrdersEmptyState extends StatelessWidget {
               color: AppColors.surface,
               shape: BoxShape.circle,
             ),
-            child: SvgPicture.asset(
+            child: AppIcon(
               AppIcons.receipt_long_outlined,
               width: 32,
               height: 32,
@@ -120,7 +119,7 @@ class SalesOrdersEmptyState extends StatelessWidget {
             width: double.infinity,
             child: FilledButton.icon(
               onPressed: onRecordSales,
-              icon: AppSvgIcon(AppIcons.add_rounded, size: 20),
+              icon: AppIcon(AppIcons.add_rounded, size: 20),
               label: const Text('Record Sales'),
             ),
           ),

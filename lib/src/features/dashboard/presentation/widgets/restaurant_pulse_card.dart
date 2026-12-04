@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -119,7 +119,7 @@ class RestaurantPulseCard extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset(
+                  AppIcon(
                     AppIcons.check_circle_rounded,
                     width: 18,
                     height: 18,
@@ -190,7 +190,7 @@ class RestaurantPulseCard extends StatelessWidget {
               color: AppColors.surface,
               shape: BoxShape.circle,
             ),
-            child: SvgPicture.asset(
+            child: AppIcon(
               AppIcons.monitor_heart_outlined,
               width: 28,
               height: 28,

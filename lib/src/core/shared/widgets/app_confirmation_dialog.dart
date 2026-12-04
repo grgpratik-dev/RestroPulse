@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
@@ -26,7 +26,7 @@ class AppConfirmationDialog extends StatelessWidget {
   final String confirmLabel;
   final String cancelLabel;
   final bool showCancelButton;
-  final String icon;
+  final AppIconData icon;
   final bool isDestructive;
   final Key? confirmButtonKey;
   final VoidCallback? onConfirm;
@@ -72,7 +72,7 @@ class AppConfirmationDialog extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: accent.withValues(alpha: 0.14)),
                 ),
-                child: SvgPicture.asset(
+                child: AppIcon(
                   icon,
                   width: 28,
                   height: 28,

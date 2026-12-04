@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -81,7 +81,7 @@ class _EntryOption extends StatelessWidget {
     this.emphasized = false,
   });
 
-  final String icon;
+  final AppIconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -115,7 +115,7 @@ class _EntryOption extends StatelessWidget {
                   color: emphasized ? AppColors.primary : AppColors.mintSoft,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: SvgPicture.asset(
+                child: AppIcon(
                   icon,
                   width: 26,
                   height: 26,
@@ -174,11 +174,7 @@ class _EntryOption extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.spaceXs),
-              SvgPicture.asset(
-                AppIcons.chevron_right_rounded,
-                width: 20,
-                height: 20,
-              ),
+              AppIcon(AppIcons.chevron_right_rounded, width: 20, height: 20),
             ],
           ),
         ),

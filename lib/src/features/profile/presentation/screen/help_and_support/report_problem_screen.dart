@@ -1,8 +1,7 @@
-import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -81,7 +80,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SvgPicture.asset(
+                AppIcon(
                   AppIcons.info_outline_rounded,
                   width: 20,
                   height: 20,
@@ -113,7 +112,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
             key: const ValueKey('issue-subject-field'),
             controller: _subjectController,
             textInputAction: TextInputAction.next,
-            prefixIcon: SvgPicture.asset(
+            prefixIcon: AppIcon(
               AppIcons.short_text_rounded,
               width: 22,
               height: 22,
@@ -145,7 +144,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
           const SizedBox(height: AppSpacing.spaceMd),
           OutlinedButton.icon(
             onPressed: _showAttachmentPlaceholder,
-            icon: AppSvgIcon(AppIcons.attach_file_rounded, size: 20),
+            icon: AppIcon(AppIcons.attach_file_rounded, size: 20),
             label: const Text('Attach Screenshot (Optional)'),
           ),
           const SizedBox(height: AppSpacing.spaceLg),
@@ -184,7 +183,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
                 color: AppColors.splashAccent.withValues(alpha: 0.48),
                 shape: BoxShape.circle,
               ),
-              child: SvgPicture.asset(
+              child: AppIcon(
                 AppIcons.check_rounded,
                 colorFilter: const ColorFilter.mode(
                   AppColors.primary,

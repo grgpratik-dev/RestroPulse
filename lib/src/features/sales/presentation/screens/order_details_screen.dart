@@ -1,8 +1,7 @@
-import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
@@ -35,11 +34,7 @@ class OrderDetailsScreen extends StatelessWidget {
           IconButton(
             tooltip: 'Edit order',
             onPressed: () => _editOrder(context),
-            icon: SvgPicture.asset(
-              AppIcons.edit_outlined,
-              width: 24,
-              height: 24,
-            ),
+            icon: AppIcon(AppIcons.edit_outlined, width: 24, height: 24),
           ),
         ],
       ),
@@ -133,7 +128,7 @@ class OrderDetailsScreen extends StatelessWidget {
                 foregroundColor: theme.colorScheme.error,
                 side: BorderSide(color: theme.colorScheme.error),
               ),
-              icon: AppSvgIcon(AppIcons.delete_outline_rounded, size: 20),
+              icon: AppIcon(AppIcons.delete_outline_rounded, size: 20),
               label: const Text('Delete Order'),
             ),
           ],

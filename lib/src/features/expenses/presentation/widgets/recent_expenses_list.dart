@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
@@ -42,7 +42,7 @@ class RecentExpensesList extends StatelessWidget {
                 children: [
                   Text('View History'),
                   SizedBox(width: 2),
-                  SvgPicture.asset(
+                  AppIcon(
                     AppIcons.arrow_forward_rounded,
                     width: 18,
                     height: 18,
@@ -140,11 +140,7 @@ class _ExpenseRow extends StatelessWidget {
               'Rs ${currency.format(expense.amount)}',
               style: const TextStyle(fontWeight: FontWeight.w700),
             ),
-            SvgPicture.asset(
-              AppIcons.chevron_right_rounded,
-              width: 20,
-              height: 20,
-            ),
+            AppIcon(AppIcons.chevron_right_rounded, width: 20, height: 20),
           ],
         ),
       ),

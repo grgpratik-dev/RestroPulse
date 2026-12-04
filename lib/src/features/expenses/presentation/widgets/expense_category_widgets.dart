@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
@@ -129,11 +129,7 @@ class ExpenseCategoryTile extends StatelessWidget {
                     ),
                   ),
               ],
-              icon: SvgPicture.asset(
-                AppIcons.more_vert_rounded,
-                width: 24,
-                height: 24,
-              ),
+              icon: AppIcon(AppIcons.more_vert_rounded, width: 24, height: 24),
             ),
           ],
         ),

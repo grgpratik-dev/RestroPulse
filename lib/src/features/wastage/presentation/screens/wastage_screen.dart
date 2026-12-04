@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:restropulse/src/app/routing/app_route.dart';
@@ -47,7 +47,7 @@ class _WastageScreenState extends State<WastageScreen> {
         heroTag: 'record-wastage',
         backgroundColor: AppColors.warning,
         foregroundColor: Colors.white,
-        child: SvgPicture.asset(
+        child: AppIcon(
           AppIcons.add_rounded,
           width: 30,
           height: 30,

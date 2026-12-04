@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -67,7 +67,7 @@ class _QuickAction extends StatelessWidget {
     this.tone = _QuickActionTone.positive,
   });
 
-  final String icon;
+  final AppIconData icon;
   final String label;
   final VoidCallback onTap;
   final _QuickActionTone tone;
@@ -108,7 +108,7 @@ class _QuickAction extends StatelessWidget {
           ),
           child: Column(
             children: [
-              SvgPicture.asset(
+              AppIcon(
                 icon,
                 width: 24,
                 height: 24,

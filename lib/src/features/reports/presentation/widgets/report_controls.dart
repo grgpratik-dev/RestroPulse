@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
@@ -38,7 +38,7 @@ class ReportExportOption extends StatelessWidget {
     super.key,
   });
 
-  final String icon;
+  final AppIconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
@@ -50,7 +50,7 @@ class ReportExportOption extends StatelessWidget {
       borderRadius: BorderRadius.circular(16),
       child: ListTile(
         onTap: onTap,
-        leading: SvgPicture.asset(
+        leading: AppIcon(
           icon,
           width: 24,
           height: 24,
@@ -61,7 +61,7 @@ class ReportExportOption extends StatelessWidget {
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
         subtitle: Text(subtitle),
-        trailing: SvgPicture.asset(
+        trailing: AppIcon(
           AppIcons.chevron_right_rounded,
           width: 20,
           height: 20,

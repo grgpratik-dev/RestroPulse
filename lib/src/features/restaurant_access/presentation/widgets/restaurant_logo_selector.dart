@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -52,7 +52,7 @@ class RestaurantLogoSelector extends StatelessWidget {
                         errorBuilder: (_, _, _) =>
                             const Icon(Icons.broken_image_outlined),
                       )
-                    : SvgPicture.asset(
+                    : AppIcon(
                         AppIcons.add_photo_alternate_outlined,
                         width: 28,
                         height: 28,

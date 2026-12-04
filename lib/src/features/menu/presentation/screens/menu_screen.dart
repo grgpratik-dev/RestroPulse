@@ -1,7 +1,7 @@
 import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
@@ -61,7 +61,7 @@ class _MenuScreenState extends State<MenuScreen> {
     }
     return _buildScaffold(
       context,
-      items: _items,
+      items: MenuMockData.forPeriod(_items, _period),
       period: _period,
       status: MenuLoadStatus.loaded,
       onPeriodChanged: (period) => setState(() => _period = period),
@@ -110,7 +110,9 @@ class _MenuScreenState extends State<MenuScreen> {
               selected: period,
               options: MenuAnalysisPeriod.values,
               labelOf: (period) => period.label,
-              descriptionOf: (period) => period.dateLabel,
+              descriptionOf: (period) => widget.useBackend
+                  ? period.dateLabel
+                  : period.fixtureDateLabel,
               title: 'Menu analysis period',
               onChanged: onPeriodChanged,
             ),
@@ -174,7 +176,7 @@ class _MenuScreenState extends State<MenuScreen> {
         for (final item in items) ...[
           MenuItemCard(
             item: item,
-            demandMultiplier: 1,
+            demandMultiplier: widget.useBackend ? 1 : period.fixtureMultiplier,
             onTap: () => _openDetails(item),
             onAction: (action) => _handleItemAction(item, action),
           ),
@@ -201,8 +203,9 @@ class _MenuScreenState extends State<MenuScreen> {
       AppRoute.menuItemDetails.name,
       extra: MenuItemDetailsData(
         item: item,
-        periodLabel: '${_period.label} · ${_period.dateLabel}',
-        demandMultiplier: 1,
+        periodLabel:
+            '${_period.label} · ${widget.useBackend ? _period.dateLabel : _period.fixtureDateLabel}',
+        demandMultiplier: widget.useBackend ? 1 : _period.fixtureMultiplier,
       ),
     );
     if (!mounted || deleted != true) return;
@@ -334,7 +337,7 @@ class _CategoryFilter extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 6),
-            SvgPicture.asset(
+            AppIcon(
               AppIcons.keyboard_arrow_down_rounded,
               width: 18,
               height: 18,

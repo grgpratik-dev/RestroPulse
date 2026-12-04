@@ -9,7 +9,7 @@ class SettingsTile extends StatelessWidget {
     super.key,
   });
 
-  final String icon;
+  final AppIconData icon;
   final String title;
   final String? subtitle;
   final VoidCallback onTap;
@@ -41,7 +41,7 @@ class SettingsTile extends StatelessWidget {
                     color: AppColors.splashAccent.withValues(alpha: 0.42),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
-                  child: SvgPicture.asset(
+                  child: AppIcon(
                     icon,
                     width: 20,
                     height: 20,
@@ -76,7 +76,7 @@ class SettingsTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: AppSpacing.spaceXs),
-                SvgPicture.asset(
+                AppIcon(
                   AppIcons.chevron_right_rounded,
                   width: 20,
                   height: 20,

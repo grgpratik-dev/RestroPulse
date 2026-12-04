@@ -2,9 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 
-import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
@@ -37,7 +36,7 @@ class ExpenseReceiptPicker extends StatelessWidget {
                       ? ColoredBox(
                           color: Colors.white,
                           child: Center(
-                            child: SvgPicture.asset(
+                            child: AppIcon(
                               AppIcons.receipt_long_outlined,
                               width: 30,
                               height: 30,
@@ -79,7 +78,7 @@ class ExpenseReceiptPicker extends StatelessWidget {
                           imageQuality: 85,
                         ),
                       ),
-                icon: AppSvgIcon(AppIcons.attach_file_rounded, size: 18),
+                icon: AppIcon(AppIcons.attach_file_rounded, size: 18),
                 label: Text(path == null ? 'Attach' : 'Change'),
               ),
             ],

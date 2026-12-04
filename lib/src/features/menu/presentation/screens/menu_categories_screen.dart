@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 
 import 'package:restropulse/src/core/shared/widgets/app_add_floating_action_button.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
@@ -74,7 +74,7 @@ class _MenuCategoriesScreenState extends State<MenuCategoriesScreen> {
         key: const ValueKey('menu-category-add-button'),
         tooltip: 'Add category',
         onPressed: _editCategory,
-        child: SvgPicture.asset(AppIcons.add_rounded, width: 30, height: 30),
+        child: AppIcon(AppIcons.add_rounded, width: 30, height: 30),
       ),
       body: SafeArea(
         top: false,

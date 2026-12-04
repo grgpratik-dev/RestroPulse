@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -63,7 +63,7 @@ class ProfileHeaderCard extends StatelessWidget {
                 const SizedBox(height: AppSpacing.space2xs),
                 Row(
                   children: [
-                    SvgPicture.asset(
+                    AppIcon(
                       AppIcons.location_on_outlined,
                       colorFilter: ColorFilter.mode(
                         colorScheme.onSurfaceVariant,
@@ -97,7 +97,7 @@ class ProfileHeaderCard extends StatelessWidget {
                       color: AppColors.primary.withValues(alpha: 0.28),
                     ),
                   ),
-                  icon: SvgPicture.asset(
+                  icon: AppIcon(
                     AppIcons.edit_outlined,
                     width: 18,
                     height: 18,
@@ -135,7 +135,7 @@ class _RestaurantAvatar extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppRadius.lg),
           border: Border.all(color: AppColors.primary.withValues(alpha: 0.12)),
         ),
-        child: SvgPicture.asset(
+        child: AppIcon(
           AppIcons.storefront_rounded,
           colorFilter: const ColorFilter.mode(
             AppColors.primary,

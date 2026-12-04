@@ -20,7 +20,7 @@ class WastageStateMessage extends StatelessWidget {
   final String message;
   final String actionLabel;
   final VoidCallback onAction;
-  final String icon;
+  final AppIconData icon;
 
   @override
   Widget build(BuildContext context) => AppStateMessage(

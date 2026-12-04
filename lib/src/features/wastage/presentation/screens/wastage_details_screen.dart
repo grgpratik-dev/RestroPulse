@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 import 'package:restropulse/src/app/routing/app_route.dart';
@@ -40,11 +39,7 @@ class _WastageDetailsScreenState extends State<WastageDetailsScreen> {
         leading: IconButton(
           onPressed: () =>
               Navigator.pop(context, WastageDetailsResult.updated(_entry)),
-          icon: SvgPicture.asset(
-            AppIcons.arrow_back_rounded,
-            width: 24,
-            height: 24,
-          ),
+          icon: AppIcon(AppIcons.arrow_back_rounded, width: 24, height: 24),
         ),
         title: const Text('Wastage Details'),
         actions: [
@@ -63,7 +58,7 @@ class _WastageDetailsScreenState extends State<WastageDetailsScreen> {
                   CircleAvatar(
                     radius: 36,
                     backgroundColor: AppColors.warningMuted,
-                    child: SvgPicture.asset(
+                    child: AppIcon(
                       AppIcons.delete_sweep_outlined,
                       width: 36,
                       height: 36,
@@ -125,7 +120,7 @@ class _WastageDetailsScreenState extends State<WastageDetailsScreen> {
                 foregroundColor: Theme.of(context).colorScheme.error,
                 side: BorderSide(color: Theme.of(context).colorScheme.error),
               ),
-              icon: const AppSvgIcon(AppIcons.delete_outline_rounded, size: 24),
+              icon: const AppIcon(AppIcons.delete_outline_rounded, size: 24),
               label: const Text('Delete Entry'),
             ),
           ],

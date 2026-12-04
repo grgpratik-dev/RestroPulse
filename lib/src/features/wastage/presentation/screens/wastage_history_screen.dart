@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
-import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/app/routing/app_route.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -134,7 +134,7 @@ class _WastageHistoryScreenState extends State<WastageHistoryScreen> {
                       ? AppColors.warningMuted
                       : null,
                 ),
-                icon: AppSvgIcon(
+                icon: AppIcon(
                   _filters.isActive
                       ? AppIcons.filter_alt_rounded
                       : AppIcons.filter_alt_outlined,

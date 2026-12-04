@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
@@ -64,7 +64,7 @@ class _ToastBody extends StatelessWidget {
 
     final icon = switch (type) {
       ToastType.success => AppIcons.check_circle_rounded,
-      // No dedicated error icon in assets/svg; the colour carries the meaning.
+      // The colour carries the meaning for both error and warning states.
       ToastType.error || ToastType.warning => AppIcons.warning_amber_rounded,
       ToastType.info => AppIcons.info_outline_rounded,
     };
@@ -89,7 +89,7 @@ class _ToastBody extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SvgPicture.asset(
+          AppIcon(
             icon,
             width: 20,
             height: 20,

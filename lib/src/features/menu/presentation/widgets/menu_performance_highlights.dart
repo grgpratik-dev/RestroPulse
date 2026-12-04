@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
@@ -64,7 +64,7 @@ class _HighlightCard extends StatelessWidget {
   });
 
   final String eyebrow;
-  final String icon;
+  final AppIconData icon;
   final String itemName;
   final String value;
   final String suffix;
@@ -95,7 +95,7 @@ class _HighlightCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              SvgPicture.asset(
+              AppIcon(
                 icon,
                 width: 16,
                 height: 16,

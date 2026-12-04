@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:intl/intl.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
@@ -26,7 +26,7 @@ class MenuItemHeader extends StatelessWidget {
             color: AppColors.mintSoft,
             borderRadius: BorderRadius.circular(18),
           ),
-          child: SvgPicture.asset(
+          child: AppIcon(
             AppIcons.restaurant_menu_rounded,
             width: 36,
             height: 36,
@@ -264,7 +264,7 @@ class MenuClassificationCard extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SvgPicture.asset(
+                AppIcon(
                   AppIcons.lightbulb_outline_rounded,
                   width: 20,
                   height: 20,

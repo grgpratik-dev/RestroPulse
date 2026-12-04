@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
@@ -81,7 +81,7 @@ class ProfileImageEditor extends StatelessWidget {
                       : null,
                   border: Border.all(color: AppColors.mintBright),
                 ),
-                child: SvgPicture.asset(
+                child: AppIcon(
                   isRestaurant
                       ? AppIcons.storefront_rounded
                       : AppIcons.person_rounded,
@@ -109,7 +109,7 @@ class ProfileImageEditor extends StatelessWidget {
                     customBorder: const CircleBorder(),
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpacing.spaceXs),
-                      child: SvgPicture.asset(
+                      child: AppIcon(
                         AppIcons.camera_alt_outlined,
                         colorFilter: const ColorFilter.mode(
                           AppColors.surface,

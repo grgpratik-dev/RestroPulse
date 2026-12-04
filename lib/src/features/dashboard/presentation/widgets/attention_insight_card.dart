@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -39,7 +39,7 @@ class AttentionInsightCard extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.8),
               shape: BoxShape.circle,
             ),
-            child: SvgPicture.asset(
+            child: AppIcon(
               isHealthy
                   ? AppIcons.check_circle_outline_rounded
                   : AppIcons.warning_amber_rounded,

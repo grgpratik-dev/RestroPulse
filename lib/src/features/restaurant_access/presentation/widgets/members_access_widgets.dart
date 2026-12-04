@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:restropulse/src/core/shared/widgets/app_svg_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
@@ -129,7 +128,7 @@ class RestaurantJoinCodeCard extends StatelessWidget {
                   color: AppColors.mintChip,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
-                child: SvgPicture.asset(
+                child: AppIcon(
                   AppIcons.vpn_key_outlined,
                   colorFilter: const ColorFilter.mode(
                     AppColors.primary,
@@ -203,13 +202,13 @@ class RestaurantJoinCodeCard extends StatelessWidget {
                 FilledButton.icon(
                   key: const ValueKey('copy-join-code-button'),
                   onPressed: onCopy,
-                  icon: AppSvgIcon(AppIcons.copy_rounded, size: 18),
+                  icon: AppIcon(AppIcons.copy_rounded, size: 18),
                   label: const Text('Copy code'),
                 ),
                 OutlinedButton.icon(
                   key: const ValueKey('regenerate-join-code-button'),
                   onPressed: onRegenerate,
-                  icon: AppSvgIcon(AppIcons.refresh_rounded, size: 18),
+                  icon: AppIcon(AppIcons.refresh_rounded, size: 18),
                   label: const Text('Regenerate'),
                 ),
                 TextButton(onPressed: onToggle, child: const Text('Disable')),
@@ -219,7 +218,7 @@ class RestaurantJoinCodeCard extends StatelessWidget {
             FilledButton.icon(
               key: const ValueKey('generate-join-code-button'),
               onPressed: onToggle,
-              icon: AppSvgIcon(AppIcons.add_rounded, size: 20),
+              icon: AppIcon(AppIcons.add_rounded, size: 20),
               label: const Text('Generate join code'),
             ),
         ],
@@ -261,7 +260,7 @@ class PendingAccessRequestCard extends StatelessWidget {
               CircleAvatar(
                 backgroundColor: AppColors.surface,
                 foregroundColor: AppColors.warning,
-                child: SvgPicture.asset(
+                child: AppIcon(
                   AppIcons.person_outline_rounded,
                   width: 24,
                   height: 24,
@@ -361,7 +360,7 @@ class RestaurantMemberTile extends StatelessWidget {
       leading: CircleAvatar(
         backgroundColor: isOwner ? AppColors.mintChip : AppColors.infoSurface,
         foregroundColor: isOwner ? AppColors.primary : AppColors.info,
-        child: SvgPicture.asset(
+        child: AppIcon(
           isOwner
               ? AppIcons.admin_panel_settings_outlined
               : AppIcons.person_outline,
