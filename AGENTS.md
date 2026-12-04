@@ -23,11 +23,11 @@ the only shared state.** So:
    `git log -5`. Continue from the "Next step" in HANDOFF.md unless the
    owner asks for something else.
 2. **At every milestone, not only at the end:** update `docs/HANDOFF.md`
-   (current task, done, next step, decisions, gotchas) and commit. A tool
+   (current task, done, next step, decisions, gotchas). A tool
    that hits its limit mid-task cannot write anything more, so the file must
    already be current.
-3. **Small commits** with messages that say why. `git log` is how the next
-   tool learns what changed.
+3. **Never commit or push.** The owner commits and pushes. Leave changes in
+   the working tree and say in HANDOFF.md what is ready to commit.
 4. **Knowledge goes in the repo.** Product rules and decisions go in
    `RESTROPULSE_PRODUCT_SPEC.md` (§50 is the decision log); engineering rules
    go here; UI rules in `DESIGN.md`. Never leave something important only in
@@ -43,7 +43,8 @@ the only shared state.** So:
 - Database changes go in **new** migration files under `supabase/migrations/`
   (a production project is configured in the `justfile`, so applied
   migrations must not be edited).
-- Commit or push only when the owner asks; work on a branch, not `main`.
+- Never commit, push, create branches or open PRs; the owner does all git
+  writes.
 
 ## Project
 

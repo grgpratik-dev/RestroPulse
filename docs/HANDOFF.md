@@ -1,7 +1,8 @@
 # Handoff — restropulse
 
 Shared notes between Claude Code and Codex. **Read this first; update it at
-every milestone** (not only at the end of a session), then commit. Keep it
+every milestone** (not only at the end of a session). Agents never commit;
+the owner does. Keep it
 short: what is true now, not a diary. History belongs in `git log`.
 
 **Last updated:** 2026-12-04 by Claude Code
