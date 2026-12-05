@@ -11,6 +11,16 @@
 
 import 'package:flutter/widgets.dart';
 
+class $AssetsDataGen {
+  const $AssetsDataGen();
+
+  /// File path: assets/data/countries.json
+  String get countries => 'assets/data/countries.json';
+
+  /// List of all assets
+  List<String> get values => [countries];
+}
+
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
@@ -102,10 +112,9 @@ class $AssetsOnboardingGen {
   List<AssetGenImage> get values => [onboarding1, onboarding2, onboarding3];
 }
 
-class Assets {
-  const Assets._();
-
+abstract final class Assets {
   static const String aEnv = '.env';
+  static const $AssetsDataGen data = $AssetsDataGen();
   static const $AssetsImagesGen images = $AssetsImagesGen();
   static const $AssetsLogoGen logo = $AssetsLogoGen();
   static const $AssetsLottieGen lottie = $AssetsLottieGen();

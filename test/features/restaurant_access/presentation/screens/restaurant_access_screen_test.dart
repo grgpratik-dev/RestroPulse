@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:restropulse/src/core/theme/app_theme.dart';
 import 'package:restropulse/src/core/shared/enums/enums.dart';
-import 'package:restropulse/src/core/shared/widgets/app_bottom_navigation_bar.dart';
+import 'package:restropulse/src/core/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/restaurant_access_screen.dart';
 
 void main() {
@@ -12,7 +12,7 @@ void main() {
     );
 
     expect(find.byType(AppBar), findsOneWidget);
-    expect(find.byType(AppBottomNavigationBar), findsNothing);
+    expect(find.byType(AppBottomNavBar), findsNothing);
     expect(find.text('Create your restaurant'), findsOneWidget);
     expect(find.text('Owner access'), findsOneWidget);
     expect(find.text('Join a restaurant'), findsOneWidget);

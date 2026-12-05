@@ -9,13 +9,13 @@ class AppDialogs {
     showGeneralDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: AppColors.kNeutral800.withValues(alpha: 0.2),
+      barrierColor: AppColors.ink.withValues(alpha: 0.2),
       // barrierLabel: data ?? "....",
       pageBuilder: (context, anim1, anim2) {
         return PopScope(
           canPop: false,
           child: Scaffold(
-            backgroundColor: AppColors.kNeutral100.withValues(alpha: 0.1),
+            backgroundColor: AppColors.surfaceMuted.withValues(alpha: 0.1),
             body: Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,

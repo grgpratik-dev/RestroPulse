@@ -12,24 +12,37 @@ abstract final class AppTheme {
 
   static ThemeData _create() {
     final generatedScheme = ColorScheme.fromSeed(
-      seedColor: AppColors.primary,
+      seedColor: AppColors.brand,
       brightness: Brightness.light,
     );
     final colorScheme = generatedScheme.copyWith(
+      primary: AppColors.brand,
+      onPrimary: AppColors.white,
+      primaryContainer: AppColors.brandSoft,
+      onPrimaryContainer: AppColors.brandDeep,
+      secondary: AppColors.saffron,
+      onSecondary: AppColors.onSaffron,
+      secondaryContainer: AppColors.saffronSoft,
+      onSecondaryContainer: AppColors.saffronInk,
+      tertiary: AppColors.chilli,
+      tertiaryContainer: AppColors.chilliSoft,
+      onTertiaryContainer: AppColors.chilliInk,
       surface: AppColors.surface,
-      primary: AppColors.primary,
-      secondary: AppColors.secondary,
-      tertiary: AppColors.accent,
+      onSurface: AppColors.ink,
+      onSurfaceVariant: AppColors.inkMuted,
+      surfaceContainerHighest: AppColors.surfaceMuted,
+      outline: AppColors.border,
+      outlineVariant: AppColors.border,
       error: AppColors.error,
     );
     const buttonRadius = BorderRadius.all(Radius.circular(AppRadius.md));
 
     return ThemeData(
-      fontFamily: FontFamily.inter,
+      fontFamily: FontFamily.plusJakartaSans,
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: AppColors.background,
+      scaffoldBackgroundColor: AppColors.page,
       textTheme: AppTypography.textTheme.apply(
         bodyColor: colorScheme.onSurface,
         displayColor: colorScheme.onSurface,
@@ -38,8 +51,8 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         elevation: 0,
         centerTitle: true,
-        backgroundColor: AppColors.background,
-        surfaceTintColor: AppColors.background,
+        backgroundColor: AppColors.page,
+        surfaceTintColor: AppColors.page,
 
         titleTextStyle: AppTypography.headlineSmall.copyWith(
           color: colorScheme.onSurface,
@@ -86,7 +99,7 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.brand,
           foregroundColor: Colors.white,
           minimumSize: const Size.fromHeight(48),
           textStyle: AppTypography.labelLarge,
@@ -140,14 +153,71 @@ abstract final class AppTheme {
         ),
       ),
       dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        barrierColor: AppColors.ink.withValues(alpha: 0.45),
         titleTextStyle: AppTypography.titleLarge.copyWith(
-          color: colorScheme.onSurface,
+          color: AppColors.ink,
+          fontWeight: FontWeight.w800,
         ),
         contentTextStyle: AppTypography.bodyMedium.copyWith(
-          color: colorScheme.onSurfaceVariant,
+          color: AppColors.inkMuted,
         ),
         shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.hero)),
+        ),
+      ),
+      // ⋯ menus: a white rounded card with a soft shadow (items come from
+      // appPopupMenuItem).
+      popupMenuTheme: PopupMenuThemeData(
+        color: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: AppColors.ink.withValues(alpha: 0.18),
+        position: PopupMenuPosition.under,
+        menuPadding: const EdgeInsets.symmetric(vertical: AppSpacing.space2xs),
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.lg)),
+        ),
+        labelTextStyle: WidgetStatePropertyAll(
+          AppTypography.labelLarge.copyWith(color: AppColors.ink),
+        ),
+      ),
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        modalBarrierColor: AppColors.ink.withValues(alpha: 0.45),
+        dragHandleColor: AppColors.border,
+        showDragHandle: true,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.hero),
+          ),
+        ),
+      ),
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: AppColors.surface,
+        surfaceTintColor: Colors.transparent,
+        headerBackgroundColor: AppColors.brandDeep,
+        headerForegroundColor: AppColors.white,
+        rangePickerBackgroundColor: AppColors.surface,
+        rangePickerHeaderBackgroundColor: AppColors.brandDeep,
+        rangePickerHeaderForegroundColor: AppColors.white,
+        rangeSelectionBackgroundColor: AppColors.brandSoft,
+        todayForegroundColor: const WidgetStatePropertyAll(AppColors.brand),
+        todayBorder: const BorderSide(color: AppColors.brand),
+        dayStyle: AppTypography.bodyMedium,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(AppRadius.hero)),
+        ),
+        cancelButtonStyle: TextButton.styleFrom(
+          foregroundColor: AppColors.inkSecondary,
+          shape: const StadiumBorder(),
+        ),
+        confirmButtonStyle: TextButton.styleFrom(
+          foregroundColor: AppColors.brand,
+          shape: const StadiumBorder(),
         ),
       ),
       dividerTheme: DividerThemeData(

@@ -32,9 +32,9 @@ void main() {
     await tester.tap(find.text('Open'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Record Sales'), findsOneWidget);
-    expect(find.text('Single Order'), findsOneWidget);
-    expect(find.text('Batch Entry'), findsOneWidget);
+    expect(find.text('Record sales'), findsOneWidget);
+    expect(find.text('Single order'), findsOneWidget);
+    expect(find.text('Batch entry'), findsOneWidget);
     expect(find.byType(SingleChildScrollView), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

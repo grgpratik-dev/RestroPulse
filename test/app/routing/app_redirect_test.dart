@@ -20,17 +20,29 @@ void main() {
     () {
       final expected = {
         AppStatus.initializing: AppRoute.splash,
-        AppStatus.checkingRestaurantAccess: AppRoute.splash,
         AppStatus.onboarding: AppRoute.onboarding,
         AppStatus.unauthenticated: AppRoute.auth,
-        AppStatus.restaurantAccessPending: AppRoute.restaurantAccess,
-        AppStatus.restaurantAccessFailure: AppRoute.restaurantAccess,
-        AppStatus.hasRestaurantAccess: AppRoute.dashboard,
+        AppStatus.hasRestaurantAccess: AppRoute.sales,
       };
       for (final entry in expected.entries) {
         expect(
           appRedirect(entry.key, AppRoute.chooseCountry.path),
           entry.value.path,
+        );
+      }
+      // Setup stays open to anyone signed in without a restaurant: while
+      // access is re-checked ("Check again" keeps the screen instead of
+      // flashing the splash), while a join request waits (they may create
+      // their own instead), or after the check failed.
+      for (final status in [
+        AppStatus.checkingRestaurantAccess,
+        AppStatus.restaurantAccessPending,
+        AppStatus.restaurantAccessFailure,
+      ]) {
+        expect(
+          appRedirect(status, AppRoute.chooseCountry.path),
+          isNull,
+          reason: '$status',
         );
       }
     },
@@ -40,9 +52,28 @@ void main() {
     'users without restaurant access cannot bypass setup to the dashboard',
     () {
       expect(
-        appRedirect(AppStatus.noRestaurantAccess, AppRoute.dashboard.path),
+        appRedirect(AppStatus.noRestaurantAccess, AppRoute.sales.path),
         AppRoute.restaurantAccess.path,
       );
     },
   );
+
+  test('Terms and Privacy open signed in or out, but not during startup', () {
+    for (final route in [AppRoute.terms, AppRoute.privacy]) {
+      for (final status in [
+        AppStatus.onboarding,
+        AppStatus.unauthenticated,
+        AppStatus.noRestaurantAccess,
+        AppStatus.restaurantAccessPending,
+        AppStatus.restaurantAccessFailure,
+        AppStatus.hasRestaurantAccess,
+      ]) {
+        expect(appRedirect(status, route.path), isNull, reason: '$status');
+      }
+      expect(
+        appRedirect(AppStatus.initializing, route.path),
+        AppRoute.splash.path,
+      );
+    }
+  });
 }

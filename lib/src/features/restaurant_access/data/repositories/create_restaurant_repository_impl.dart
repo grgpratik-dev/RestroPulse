@@ -1,10 +1,9 @@
-import 'dart:typed_data';
-
 import 'package:fpdart/fpdart.dart';
 import 'package:restropulse/src/core/error/failure.dart';
 import 'package:restropulse/src/core/error/task_runner.dart';
 import 'package:restropulse/src/core/services/network/internet_connection_service.dart';
 import 'package:restropulse/src/core/services/timezone/timezone_service.dart';
+import 'package:restropulse/src/core/shared/helpers/photo_pair.dart';
 import 'package:restropulse/src/features/restaurant_access/data/datasources/create_restaurant_remote_datasource.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/create_restaurant_repository.dart';
 
@@ -60,10 +59,10 @@ final class CreateRestaurantRepositoryImpl
   @override
   Future<Either<Failure, Unit>> uploadLogo(
     String restaurantId,
-    Uint8List bytes,
+    PhotoPair photo,
   ) {
     return runTask(() async {
-      await _remoteDatasource.uploadLogo(restaurantId, bytes);
+      await _remoteDatasource.uploadLogo(restaurantId, photo);
       return unit;
     }, connection: _connection);
   }

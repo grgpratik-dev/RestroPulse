@@ -1,26 +1,24 @@
-import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
-import 'package:restropulse/src/core/shared/enums/enums.dart';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
+import 'package:restropulse/src/core/shared/helpers/image_optimizer.dart';
+import 'package:restropulse/src/core/shared/helpers/photo_pair.dart';
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_image_picker_bottom_sheet.dart';
+import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
-import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
-import 'package:restropulse/src/core/shared/icons/app_icons.dart';
-import 'package:restropulse/src/core/shared/widgets/app_image_picker_bottom_sheet.dart';
-import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
-import 'package:restropulse/src/features/restaurant_access/presentation/widgets/option_picker_sheet.dart';
-import 'package:restropulse/src/features/restaurant_access/presentation/widgets/restaurant_logo_selector.dart';
-
 import 'package:restropulse/src/features/restaurant_access/domain/entities/country.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/cubits/create_restaurant/create_restaurant_cubit.dart';
+import 'package:restropulse/src/features/restaurant_access/presentation/widgets/option_picker_sheet.dart';
+import 'package:restropulse/src/features/restaurant_access/presentation/widgets/restaurant_logo_selector.dart';
 
 class CreateRestaurantScreen extends StatelessWidget {
   const CreateRestaurantScreen({
@@ -67,7 +65,7 @@ class _CreateRestaurantForm extends StatefulWidget {
 }
 
 class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
-  Uint8List? _logo;
+  PhotoPair? _logo;
   bool _readingLogo = false;
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
@@ -93,40 +91,23 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
           return;
         }
         setState(() => _readingLogo = true);
-        try {
-          final source = await state.image!.readAsBytes();
-          final codec = await ui.instantiateImageCodec(source);
-          final frame = await codec.getNextFrame();
-          codec.dispose();
-          final recorder = ui.PictureRecorder();
-          final canvas = Canvas(recorder);
-          paintImage(
-            canvas: canvas,
-            rect: const Rect.fromLTWH(0, 0, 256, 256),
-            image: frame.image,
-            fit: BoxFit.contain,
+        // Shrink and compress on the phone: a full logo and a thumbnail.
+        final logo = await optimizePickedPhotoPair(
+          state.image!,
+          full: PhotoSizes.logo,
+          thumb: PhotoSizes.logoThumb,
+        );
+        if (!mounted) return;
+        setState(() {
+          _readingLogo = false;
+          if (logo != null) _logo = logo;
+        });
+        if (logo == null && context.mounted) {
+          showToast(
+            context,
+            message: 'Could not read the selected image. Please try another.',
+            type: ToastType.error,
           );
-          final picture = recorder.endRecording();
-          final thumbnail = await picture.toImage(256, 256);
-          final data = await thumbnail.toByteData(
-            format: ui.ImageByteFormat.png,
-          );
-          frame.image.dispose();
-          picture.dispose();
-          thumbnail.dispose();
-          if (data == null) throw const FormatException('Invalid image');
-          final bytes = data.buffer.asUint8List();
-          if (mounted) setState(() => _logo = bytes);
-        } catch (_) {
-          if (context.mounted) {
-            showToast(
-              context,
-              message: 'Could not read the selected image. Please try another.',
-              type: ToastType.error,
-            );
-          }
-        } finally {
-          if (mounted) setState(() => _readingLogo = false);
         }
       },
       child: BlocConsumer<CreateRestaurantCubit, CreateRestaurantState>(
@@ -135,7 +116,7 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
             if (widget.onCreated != null) {
               widget.onCreated!();
             } else {
-              context.goNamed(AppRoute.dashboard.name);
+              context.goNamed(AppRoute.sales.name);
             }
           }
         },
@@ -178,7 +159,7 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
                                     AppIcon(
                                       AppIcons.verified_user_outlined,
                                       colorFilter: const ColorFilter.mode(
-                                        AppColors.primary,
+                                        AppColors.brand,
                                         BlendMode.srcIn,
                                       ),
                                       width: 18,
@@ -188,7 +169,7 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
                                     const Text(
                                       'Owner setup',
                                       style: TextStyle(
-                                        color: AppColors.primary,
+                                        color: AppColors.brand,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
@@ -214,7 +195,7 @@ class _CreateRestaurantFormState extends State<_CreateRestaurantForm> {
                             ),
                             const SizedBox(height: AppSpacing.spaceLg),
                             RestaurantLogoSelector(
-                              imageBytes: _logo,
+                              imageBytes: _logo?.full,
                               onTap: state.loading || _readingLogo
                                   ? null
                                   : () => showAppImagePickerBottomSheet(

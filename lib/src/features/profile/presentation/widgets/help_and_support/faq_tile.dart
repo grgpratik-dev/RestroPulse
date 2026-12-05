@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
-import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
 
+/// A question that opens to show its answer.
 class FaqTile extends StatelessWidget {
   const FaqTile({
     required this.question,
@@ -21,18 +23,12 @@ class FaqTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 220);
     return Material(
       color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        side: BorderSide(
-          color: isExpanded
-              ? AppColors.primary.withValues(alpha: 0.28)
-              : theme.colorScheme.outlineVariant.withValues(alpha: 0.65),
-        ),
-      ),
+      borderRadius: BorderRadius.circular(AppRadius.lg),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -46,7 +42,8 @@ class FaqTile extends StatelessWidget {
                   Expanded(
                     child: Text(
                       question,
-                      style: theme.textTheme.bodyMedium?.copyWith(
+                      style: AppTypography.titleSmall.copyWith(
+                        color: AppColors.ink,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -54,29 +51,25 @@ class FaqTile extends StatelessWidget {
                   const SizedBox(width: AppSpacing.spaceSm),
                   AnimatedRotation(
                     turns: isExpanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 200),
-                    child: AppIcon(
+                    duration: duration,
+                    child: const AppIcon(
                       AppIcons.keyboard_arrow_down_rounded,
-                      width: 20,
-                      height: 20,
-                      colorFilter: const ColorFilter.mode(
-                        AppColors.primary,
-                        BlendMode.srcIn,
-                      ),
+                      size: 20,
+                      color: AppColors.brand,
                     ),
                   ),
                 ],
               ),
               AnimatedSize(
-                duration: const Duration(milliseconds: 220),
+                duration: duration,
                 curve: Curves.easeOutCubic,
                 child: isExpanded
                     ? Padding(
                         padding: const EdgeInsets.only(top: AppSpacing.spaceSm),
                         child: Text(
                           answer,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.inkSecondary,
                             height: 1.45,
                           ),
                         ),

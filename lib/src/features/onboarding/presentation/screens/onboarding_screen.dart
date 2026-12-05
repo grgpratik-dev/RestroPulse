@@ -64,7 +64,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 count: onboardingData.length,
 
                 effect: ExpandingDotsEffect(
-                  dotColor: AppColors.primary.withAlpha(60),
+                  dotColor: AppColors.brand.withAlpha(60),
                   dotHeight: 8,
                   expansionFactor: 2,
                   dotWidth: 74,

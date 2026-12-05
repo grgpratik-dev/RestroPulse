@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:restropulse/src/core/shared/widgets/app_surface_card.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
-import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
-import 'package:restropulse/src/core/shared/widgets/app_divider.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
 
+/// A heading and a white card of settings rows with hairlines between.
 class SettingsSection extends StatelessWidget {
   const SettingsSection({
     required this.title,
@@ -16,47 +17,40 @@ class SettingsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.only(
             left: AppSpacing.space2xs,
-            bottom: AppSpacing.spaceSm,
+            bottom: AppSpacing.spaceXs,
           ),
-          child: Text(title, style: Theme.of(context).textTheme.titleMedium),
-        ),
-        Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: AppColors.surface,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.58),
+          child: Text(
+            title,
+            style: AppTypography.titleMedium.copyWith(
+              color: AppColors.ink,
+              fontWeight: FontWeight.w800,
             ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.035),
-                blurRadius: 16,
-                offset: const Offset(0, 5),
-              ),
-            ],
           ),
-          child: Column(
-            children: [
-              for (var index = 0; index < children.length; index++) ...[
-                children[index],
-                if (index != children.length - 1)
-                  AppDivider(
-                    height: 1,
-                    indent: 64,
-                    endIndent: AppSpacing.spaceMd,
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.52),
-                  ),
+        ),
+        AppSurfaceCard(
+          padding: EdgeInsets.zero,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Column(
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0)
+                    const Divider(
+                      height: 1,
+                      indent: 68,
+                      endIndent: AppSpacing.spaceMd,
+                      color: AppColors.border,
+                    ),
+                  children[i],
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ],

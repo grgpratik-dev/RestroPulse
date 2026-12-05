@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
-
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
 
+/// Asks the owner to confirm something (DESIGN.md): a soft icon tile, the
+/// question, one line of what happens, then full-width pill buttons with
+/// the action on top and Cancel under it. [isDestructive] turns the action
+/// and icon chilli. Pops `true` on confirm and `false` on cancel unless
+/// [onConfirm] / [onCancel] are given.
 class AppConfirmationDialog extends StatelessWidget {
   const AppConfirmationDialog({
     required this.title,
@@ -34,96 +39,89 @@ class AppConfirmationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final accent = isDestructive ? theme.colorScheme.error : AppColors.primary;
+    final (tile, accent, action) = isDestructive
+        ? (AppColors.chilliSoft, AppColors.chilliInk, AppColors.chilliInk)
+        : (AppColors.brandSoft, AppColors.brand, AppColors.brand);
 
     return Dialog(
-      elevation: 0,
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(AppSpacing.spaceLg),
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.spaceLg,
+        vertical: AppSpacing.spaceLg,
+      ),
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: Container(
-          padding: const EdgeInsets.all(AppSpacing.spaceLg),
-          decoration: BoxDecoration(
-            color: theme.colorScheme.surface,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            border: Border.all(
-              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.65),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: AppColors.ink.withValues(alpha: 0.12),
-                blurRadius: 32,
-                offset: const Offset(0, 16),
-              ),
-            ],
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.spaceLg,
+            AppSpacing.spaceLg,
+            AppSpacing.spaceLg,
+            AppSpacing.spaceMd,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                alignment: Alignment.center,
-                padding: EdgeInsets.all(AppSpacing.spaceXs),
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: accent.withValues(alpha: 0.14)),
-                ),
-                child: AppIcon(
-                  icon,
-                  width: 28,
-                  height: 28,
-                  colorFilter: ColorFilter.mode(accent, BlendMode.srcIn),
+              Align(
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: tile,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                  ),
+                  child: AppIcon(icon, size: 26, color: accent),
                 ),
               ),
-              const SizedBox(height: AppSpacing.spaceLg),
+              const SizedBox(height: AppSpacing.spaceMd),
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  color: theme.colorScheme.onSurface,
+                style: AppTypography.titleLarge.copyWith(
+                  color: AppColors.ink,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-              const SizedBox(height: AppSpacing.spaceXs),
+              const SizedBox(height: AppSpacing.space2xs + 2),
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.inkMuted,
+                  height: 1.45,
                 ),
               ),
               const SizedBox(height: AppSpacing.spaceLg),
-              Row(
-                children: [
-                  if (showCancelButton) ...[
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed:
-                            onCancel ?? () => Navigator.of(context).pop(false),
-                        child: Text(cancelLabel),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.spaceSm),
-                  ],
-                  Expanded(
-                    child: FilledButton(
-                      key: confirmButtonKey,
-                      onPressed:
-                          onConfirm ?? () => Navigator.of(context).pop(true),
-                      style: isDestructive
-                          ? FilledButton.styleFrom(
-                              backgroundColor: theme.colorScheme.error,
-                              foregroundColor: theme.colorScheme.onError,
-                            )
-                          : null,
-                      child: Text(confirmLabel),
-                    ),
+              SizedBox(
+                height: 52,
+                child: FilledButton(
+                  key: confirmButtonKey,
+                  onPressed: onConfirm ?? () => Navigator.of(context).pop(true),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: action,
+                    foregroundColor: AppColors.white,
+                    shape: const StadiumBorder(),
+                    textStyle: AppTypography.labelLarge,
                   ),
-                ],
+                  child: Text(confirmLabel),
+                ),
               ),
+              if (showCancelButton) ...[
+                const SizedBox(height: AppSpacing.space2xs),
+                SizedBox(
+                  height: 48,
+                  child: TextButton(
+                    onPressed:
+                        onCancel ?? () => Navigator.of(context).pop(false),
+                    style: TextButton.styleFrom(
+                      foregroundColor: AppColors.inkSecondary,
+                      shape: const StadiumBorder(),
+                      textStyle: AppTypography.labelLarge,
+                    ),
+                    child: Text(cancelLabel),
+                  ),
+                ),
+              ],
             ],
           ),
         ),

@@ -3,9 +3,11 @@ import 'package:restropulse/src/core/error/failure.dart';
 import 'package:restropulse/src/core/error/task_runner.dart';
 import 'package:restropulse/src/core/services/network/internet_connection_service.dart';
 import 'package:restropulse/src/features/restaurant_access/data/datasources/restaurant_access_remote_datasource.dart';
+import 'package:restropulse/src/features/restaurant_access/data/models/restaurant_context_response_model.dart';
 import 'package:restropulse/src/features/restaurant_access/data/models/restaurant_join_request_response_model.dart';
 import 'package:restropulse/src/features/restaurant_access/data/models/restaurant_membership_response_model.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/restaurant_access.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/entities/restaurant_context.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/restaurant_access_repository.dart';
 
 final class RestaurantAccessRepositoryImpl
@@ -37,6 +39,14 @@ final class RestaurantAccessRepositoryImpl
         );
       }
       return const RestaurantAccess.noRestaurant();
+    }, connection: _connection);
+  }
+
+  @override
+  Future<Either<Failure, RestaurantContext>> getRestaurantContext() {
+    return runTask(() async {
+      final row = await _remoteDatasource.getRestaurantContext();
+      return RestaurantContextResponseModel.fromJson(row).toEntity();
     }, connection: _connection);
   }
 }

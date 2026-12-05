@@ -1,249 +1,209 @@
 import 'package:flutter/material.dart';
-import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
-
-import 'package:restropulse/src/core/shared/widgets/app_add_floating_action_button.dart';
-import 'package:restropulse/src/core/theme/app_colors.dart';
-import 'package:restropulse/src/core/theme/app_radius.dart';
-import 'package:restropulse/src/core/theme/app_spacing.dart';
-import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
-import 'package:restropulse/src/core/shared/widgets/app_divider.dart';
-import 'package:restropulse/src/features/menu/presentation/widgets/menu_category_widgets.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
-import 'package:restropulse/src/app/di/dependency_injection.dart';
-import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
+import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
+import 'package:restropulse/src/core/shared/widgets/app_page_header.dart';
+import 'package:restropulse/src/core/shared/widgets/app_pill_button.dart';
+import 'package:restropulse/src/core/shared/widgets/app_state_message.dart';
+import 'package:restropulse/src/core/shared/widgets/app_surface_card.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
+import 'package:restropulse/src/features/menu/domain/entities/menu_category.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_categories_cubit.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_category_editor_sheet.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_category_tile.dart';
 
-class MenuCategoriesScreen extends StatefulWidget {
-  const MenuCategoriesScreen({
-    this.useBackend = false,
-    this.canManage = true,
-    super.key,
-  });
+/// Menu categories. Expects a [MenuCategoriesCubit] above it.
+class MenuCategoriesScreen extends StatelessWidget {
+  const MenuCategoriesScreen({this.canManage = true, super.key});
 
-  final bool useBackend;
   final bool canManage;
 
   @override
-  State<MenuCategoriesScreen> createState() => _MenuCategoriesScreenState();
-}
-
-class _MenuCategoriesScreenState extends State<MenuCategoriesScreen> {
-  final _categories = <_MenuCategory>[
-    const _MenuCategory('Momo', 12),
-    const _MenuCategory('Burgers', 7),
-    const _MenuCategory('Pizza', 6),
-    const _MenuCategory('Drinks', 9),
-    const _MenuCategory('Snacks', 4),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.useBackend) {
-      _categories.clear();
-      _loadCategories();
-    }
-  }
-
-  Future<void> _loadCategories() async {
-    final result = await sl<MenuRepository>().getCategories();
-    if (!mounted) return;
-    result.fold((_) {}, (categories) {
-      setState(() {
-        _categories
-          ..clear()
-          ..addAll(
-            categories.map(
-              (category) => _MenuCategory(category.name, 0, id: category.id),
-            ),
-          );
-      });
-    });
-  }
-
-  int get _totalItems =>
-      _categories.fold(0, (total, category) => total + category.itemCount);
-
-  @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(
-          'Menu Categories',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        backgroundColor: AppColors.background,
-        scrolledUnderElevation: 0,
-      ),
-      floatingActionButton: widget.canManage
-          ? FloatingActionButton(
-              key: const ValueKey('menu-category-add-button'),
-              tooltip: 'Add category',
-              onPressed: _editCategory,
-              child: AppIcon(AppIcons.add_rounded, width: 30, height: 30),
-            )
-          : null,
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.spaceMd,
-            AppSpacing.spaceSm,
-            AppSpacing.spaceMd,
-            AppAddFloatingActionButton.scrollClearance,
-          ),
-          children: [
-            MenuCategorySummaryCard(
-              categoryCount: _categories.length,
-              itemCount: _totalItems,
-            ),
-            const SizedBox(height: AppSpacing.spaceLg),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Categories',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      color: AppColors.ink,
-                      fontWeight: FontWeight.w700,
+    return BlocConsumer<MenuCategoriesCubit, MenuCategoriesState>(
+      listenWhen: (previous, current) => previous.action != current.action,
+      listener: (context, state) {
+        switch (state.action) {
+          case MenuCategoryAction.saved:
+            showToast(
+              context,
+              message: 'Category saved',
+              type: ToastType.success,
+            );
+          case MenuCategoryAction.deleted:
+            showToast(
+              context,
+              message: 'Category deleted',
+              type: ToastType.success,
+            );
+          case MenuCategoryAction.failure:
+            showToast(
+              context,
+              message: state.message ?? 'Could not save the category.',
+              type: ToastType.error,
+            );
+          case MenuCategoryAction.idle:
+          case MenuCategoryAction.saving:
+            break;
+        }
+      },
+      builder: (context, state) {
+        final categories = state.categories;
+        final dishes = state.totalItems;
+        return Scaffold(
+          backgroundColor: AppColors.page,
+          body: Column(
+            children: [
+              AppPageHeader(
+                title: 'Categories',
+                subtitle: state.status == MenuCategoriesStatus.loaded
+                    ? '${categories.length} '
+                          '${categories.length == 1 ? 'category' : 'categories'}'
+                          ' · $dishes ${dishes == 1 ? 'dish' : 'dishes'}'
+                    : null,
+                trailing: canManage
+                    ? AppPillButton(
+                        key: const ValueKey('menu-category-add-button'),
+                        label: 'Add',
+                        icon: AppIcons.navAdd,
+                        onPressed: () => _editCategory(context, state),
+                      )
+                    : null,
+              ),
+              Expanded(
+                child: switch (state.status) {
+                  MenuCategoriesStatus.loading => const Center(
+                    child: CircularProgressIndicator(color: AppColors.brand),
+                  ),
+                  MenuCategoriesStatus.failure => Center(
+                    child: AppStateMessage(
+                      icon: AppIcons.cloud_off_rounded,
+                      title: 'Could not load categories',
+                      message:
+                          state.message ??
+                          'Check your connection and try again.',
+                      actions: [
+                        FilledButton(
+                          onPressed: context.read<MenuCategoriesCubit>().load,
+                          child: const Text('Try again'),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                Text(
-                  '${_categories.length}',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: AppColors.neutral600,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.spaceSm),
-            Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-                border: Border.all(color: AppColors.neutral300),
+                  MenuCategoriesStatus.loaded => _list(context, state),
+                },
               ),
-              child: Column(
-                children: [
-                  for (var index = 0; index < _categories.length; index++) ...[
-                    MenuCategoryTile(
-                      name: _categories[index].name,
-                      onRename: widget.canManage
-                          ? () => _editCategory(index: index)
-                          : null,
-                      onDelete:
-                          widget.canManage &&
-                              (widget.useBackend ||
-                                  _categories[index].itemCount == 0)
-                          ? () => _confirmDelete(index)
-                          : null,
-                    ),
-                    if (index != _categories.length - 1)
-                      const AppDivider(height: 1, indent: AppSpacing.spaceMd),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: AppSpacing.spaceSm),
-            Text(
-              widget.useBackend
-                  ? 'Deleting a category moves its items to Uncategorized.'
-                  : 'A category can be deleted after all of its menu items are moved or removed.',
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AppColors.neutral600,
-                height: 1.4,
-              ),
-            ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  Future<void> _editCategory({int? index}) async {
-    final existingNames = _categories
-        .map((category) => category.name.toLowerCase())
-        .toSet();
+  Widget _list(BuildContext context, MenuCategoriesState state) {
+    final categories = state.categories;
+    return ListView(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.spaceMd,
+        AppSpacing.spaceXs,
+        AppSpacing.spaceMd,
+        MediaQuery.paddingOf(context).bottom + AppSpacing.spaceLg,
+      ),
+      children: [
+        if (categories.isEmpty)
+          const AppStateMessage(
+            icon: AppIcons.category_outlined,
+            title: 'No categories yet',
+            message: 'Group dishes like Momo or Drinks to filter your menu.',
+          )
+        else
+          AppSurfaceCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var index = 0; index < categories.length; index++) ...[
+                  MenuCategoryTile(
+                    name: categories[index].name,
+                    itemCount: categories[index].itemCount,
+                    onRename: canManage
+                        ? () => _editCategory(
+                            context,
+                            state,
+                            category: categories[index],
+                          )
+                        : null,
+                    onDelete: canManage
+                        ? () => _confirmDelete(context, categories[index])
+                        : null,
+                  ),
+                  if (index != categories.length - 1)
+                    const Divider(
+                      height: 1,
+                      indent: AppSpacing.spaceMd,
+                      endIndent: AppSpacing.spaceMd,
+                      color: AppColors.border,
+                    ),
+                ],
+              ],
+            ),
+          ),
+        const SizedBox(height: AppSpacing.spaceSm),
+        Text(
+          'Deleting a category moves its dishes to Uncategorized.',
+          textAlign: TextAlign.center,
+          style: AppTypography.bodySmall.copyWith(color: AppColors.inkMuted),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _editCategory(
+    BuildContext context,
+    MenuCategoriesState state, {
+    MenuCategory? category,
+  }) async {
+    final cubit = context.read<MenuCategoriesCubit>();
     final name = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       backgroundColor: AppColors.surface,
       builder: (context) => MenuCategoryEditorSheet(
-        initialName: index == null ? null : _categories[index].name,
-        existingNames: existingNames,
+        initialName: category?.name,
+        existingNames: {
+          for (final entry in state.categories)
+            if (entry.id != category?.id) entry.name.toLowerCase(),
+        },
       ),
     );
-    if (!mounted || name == null) return;
-
-    if (widget.useBackend) {
-      final result = await sl<MenuRepository>().saveCategory(
-        id: index == null ? null : _categories[index].id,
-        name: name,
-      );
-      if (!mounted) return;
-      await result.fold(
-        (failure) async => showDialog<void>(
-          context: context,
-          builder: (_) => AlertDialog(content: Text(failure.message)),
-        ),
-        (_) async => _loadCategories(),
-      );
-      return;
-    }
-
-    setState(() {
-      if (index == null) {
-        _categories.add(_MenuCategory(name, 0));
-      } else {
-        _categories[index] = _categories[index].copyWith(name: name);
-      }
-    });
+    if (name == null) return;
+    await cubit.save(id: category?.id, name: name);
   }
 
-  Future<void> _confirmDelete(int index) async {
-    final category = _categories[index];
+  Future<void> _confirmDelete(
+    BuildContext context,
+    MenuCategory category,
+  ) async {
+    final cubit = context.read<MenuCategoriesCubit>();
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AppConfirmationDialog(
         title: 'Delete ${category.name}?',
-        message: 'This category will be removed from your menu organization.',
+        message: category.itemCount == 0
+            ? 'It is removed from your menu. No dishes use it.'
+            : 'Its ${category.itemCount} '
+                  '${category.itemCount == 1 ? 'dish moves' : 'dishes move'} '
+                  'to Uncategorized and stay on your menu.',
         confirmLabel: 'Delete',
         icon: AppIcons.delete_outline_rounded,
         isDestructive: true,
         confirmButtonKey: const ValueKey('confirm-delete-category-button'),
       ),
     );
-    if (confirmed != true) return;
-    if (widget.useBackend) {
-      final result = await sl<MenuRepository>().deleteCategory(category.id!);
-      if (!mounted) return;
-      await result.fold(
-        (failure) async => showDialog<void>(
-          context: context,
-          builder: (_) => AlertDialog(content: Text(failure.message)),
-        ),
-        (_) async => _loadCategories(),
-      );
-      return;
-    }
-    setState(() => _categories.removeAt(index));
+    if (confirmed == true) await cubit.delete(category.id);
   }
-}
-
-class _MenuCategory {
-  const _MenuCategory(this.name, this.itemCount, {this.id});
-
-  final String name;
-  final int itemCount;
-  final String? id;
-
-  _MenuCategory copyWith({String? name}) =>
-      _MenuCategory(name ?? this.name, itemCount, id: id);
 }

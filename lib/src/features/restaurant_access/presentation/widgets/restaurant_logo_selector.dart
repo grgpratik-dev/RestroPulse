@@ -38,9 +38,10 @@ class RestaurantLogoSelector extends StatelessWidget {
                 width: 52,
                 height: 52,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
+                // Logos are circles everywhere in the app.
+                decoration: const BoxDecoration(
                   color: AppColors.mintChip,
-                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  shape: BoxShape.circle,
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: imageBytes != null
@@ -57,7 +58,7 @@ class RestaurantLogoSelector extends StatelessWidget {
                         width: 28,
                         height: 28,
                         colorFilter: const ColorFilter.mode(
-                          AppColors.primary,
+                          AppColors.brand,
                           BlendMode.srcIn,
                         ),
                       ),

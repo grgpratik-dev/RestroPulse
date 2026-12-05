@@ -1,3 +1,4 @@
+import 'package:restropulse/src/core/services/supabase/supabase_rpc_extension.dart';
 import 'package:restropulse/src/core/services/supabase/supabase_service.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -10,6 +11,9 @@ typedef RestaurantAccessRows = ({
 
 abstract class RestaurantAccessRemoteDatasource {
   Future<RestaurantAccessRows> getCurrentRestaurantAccess();
+
+  /// The single row from `get_restaurant_context()`.
+  Future<Map<String, dynamic>> getRestaurantContext();
 }
 
 final class RestaurantAccessRemoteDatasourceImpl
@@ -50,5 +54,11 @@ final class RestaurantAccessRemoteDatasourceImpl
         .limit(1)
         .maybeSingle();
     return (membership: null, pendingRequest: pendingRequest);
+  }
+
+  @override
+  Future<Map<String, dynamic>> getRestaurantContext() async {
+    final rows = await _client.rpcRows('get_restaurant_context');
+    return rows.single;
   }
 }

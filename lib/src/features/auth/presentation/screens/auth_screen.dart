@@ -207,7 +207,14 @@ class _AuthScreenState extends State<AuthScreen> {
                               ],
                             ),
                             const SizedBox(height: AppSpacing.space3xl),
-                            Center(child: AppFooter()),
+                            Center(
+                              child: AppFooter(
+                                onTerms: () =>
+                                    context.pushNamed(AppRoute.terms.name),
+                                onPrivacy: () =>
+                                    context.pushNamed(AppRoute.privacy.name),
+                              ),
+                            ),
                           ],
                         ),
                       ),

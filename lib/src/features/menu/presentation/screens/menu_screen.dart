@@ -1,371 +1,499 @@
-import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
-import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
-import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:restropulse/src/core/shared/icons/app_icons.dart';
-
+import 'package:intl/intl.dart';
+import 'package:restropulse/src/app/cubits/restaurant_context/restaurant_context_cubit.dart';
 import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/shared/enums/app_period.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_bottom_nav_bar.dart';
+import 'package:restropulse/src/core/shared/widgets/app_choice_pill_row.dart';
+import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
+import 'package:restropulse/src/core/shared/widgets/app_entrance.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_period_control.dart';
+import 'package:restropulse/src/core/shared/widgets/app_pill_button.dart';
+import 'package:restropulse/src/core/shared/widgets/app_screen_header.dart';
+import 'package:restropulse/src/core/shared/widgets/app_search_field.dart';
+import 'package:restropulse/src/core/shared/widgets/app_section_header.dart';
+import 'package:restropulse/src/core/shared/widgets/app_skeleton.dart';
+import 'package:restropulse/src/core/shared/widgets/app_state_message.dart';
+import 'package:restropulse/src/core/shared/widgets/app_surface_card.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/theme/app_typography.dart';
-import 'package:restropulse/src/core/shared/widgets/app_add_floating_action_button.dart';
-import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
-import 'package:restropulse/src/core/shared/widgets/app_feature_header.dart';
-import 'package:restropulse/src/core/shared/widgets/app_period_selector.dart';
 import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
-import 'package:restropulse/src/features/menu/domain/entities/menu_performance.dart';
-import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_card.dart';
-import 'package:restropulse/src/features/menu/presentation/widgets/menu_performance_highlights.dart';
-import 'package:restropulse/src/features/menu/presentation/widgets/menu_states.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:restropulse/src/features/menu/presentation/cubit/menu_cubit.dart';
+import 'package:restropulse/src/features/menu/presentation/menu_item_details_args.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_highlight_card.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_tile.dart';
 
-enum MenuViewState { loaded, empty, loading, error }
-
+/// The Menu tab (spec §51, DESIGN.md): the period's highlights, then every
+/// dish with its numbers, searchable and filterable by category. Expects a
+/// [MenuCubit] above it.
 class MenuScreen extends StatefulWidget {
-  const MenuScreen({
-    this.viewState = MenuViewState.loaded,
-    this.initialItems,
-    this.useBackend = false,
-    this.canManage = true,
-    super.key,
-  });
+  const MenuScreen({this.canManage = true, super.key});
 
-  final MenuViewState viewState;
-  final List<MenuItem>? initialItems;
-  final bool useBackend;
+  /// Owners add, edit and delete dishes; Viewers only read.
   final bool canManage;
 
   @override
   State<MenuScreen> createState() => _MenuScreenState();
 }
 
+const _all = 'All';
+
 class _MenuScreenState extends State<MenuScreen> {
-  late final List<MenuItem> _items = [
-    ...(widget.initialItems ?? MenuMockData.items),
-  ];
-  String _category = 'All';
-  MenuAnalysisPeriod _period = MenuAnalysisPeriod.month;
+  String _category = _all;
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
-    if (widget.useBackend) {
-      return BlocBuilder<MenuCubit, MenuState>(
-        builder: (context, state) => _buildScaffold(
-          context,
-          items: state.items,
-          period: state.period,
-          status: state.status,
-          summary: state.summary,
-          onPeriodChanged: (period) =>
-              context.read<MenuCubit>().setPeriod(period),
-          onRetry: () => context.read<MenuCubit>().load(),
-        ),
-      );
-    }
-    return _buildScaffold(
-      context,
-      items: MenuMockData.forPeriod(_items, _period),
-      period: _period,
-      status: MenuLoadStatus.loaded,
-      onPeriodChanged: (period) => setState(() => _period = period),
-      onRetry: () {},
+    return BlocBuilder<MenuCubit, MenuState>(
+      builder: (context, state) => Column(
+        children: [
+          AppScreenHeader(
+            title: 'Menu',
+            actionLabel: widget.canManage ? 'Dish' : null,
+            onAction: widget.canManage ? _openAddItem : null,
+          ),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: _refresh,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                keyboardDismissBehavior:
+                    ScrollViewKeyboardDismissBehavior.onDrag,
+                padding: const EdgeInsets.only(
+                  top: AppSpacing.spaceXs,
+                  bottom: AppBottomNavBar.totalHeight + AppSpacing.spaceMd,
+                ),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.spaceMd,
+                    ),
+                    child: AppPeriodControl(
+                      selected: state.period,
+                      onSelected: context.read<MenuCubit>().setPeriod,
+                      onCustom: () => _pickRange(state),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.spaceMd),
+                  ..._content(state),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildScaffold(
-    BuildContext context, {
-    required List<MenuItem> items,
-    required MenuAnalysisPeriod period,
-    required MenuLoadStatus status,
-    MenuPerformanceSummary? summary,
-    required ValueChanged<MenuAnalysisPeriod> onPeriodChanged,
-    required VoidCallback onRetry,
-  }) {
-    final analysisItems = items;
-    final categories = items.map((item) => item.category).toSet().toList()
+  List<Widget> _content(MenuState state) {
+    if (state.status == MenuLoadStatus.failure && state.items.isEmpty) {
+      return [
+        AppStateMessage(
+          icon: AppIcons.cloud_off_rounded,
+          title: 'Could not load the menu',
+          message: state.message ?? 'Check your connection and try again.',
+          actions: [
+            FilledButton(onPressed: _refresh, child: const Text('Try again')),
+          ],
+        ),
+      ];
+    }
+    if (state.items.isEmpty &&
+        (state.status == MenuLoadStatus.initial ||
+            state.status == MenuLoadStatus.loading)) {
+      return const [_MenuSkeleton()];
+    }
+    if (state.items.isEmpty) {
+      return [
+        AppEntrance(
+          child: _EmptyMenu(onAdd: widget.canManage ? _openAddItem : null),
+        ),
+      ];
+    }
+
+    final categories = {for (final item in state.items) item.category}.toList()
       ..sort();
-    final displayItems =
-        analysisItems
-            .where((item) => _category == 'All' || item.category == _category)
-            .toList()
-          ..sort((a, b) => b.revenue.compareTo(a.revenue));
-    return Scaffold(
-      floatingActionButton: widget.canManage
-          ? AppAddFloatingActionButton(
-              onPressed: _openAddItem,
-              tooltip: 'Add menu item',
-              heroTag: 'menu-add-item-fab',
-            )
-          : null,
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.spaceMd,
-            AppSpacing.spaceXs,
-            AppSpacing.spaceMd,
-            AppAddFloatingActionButton.scrollClearance,
-          ),
+    final category = categories.contains(_category) ? _category : _all;
+    final query = _query.trim().toLowerCase();
+    final shown = [
+      for (final item in state.items)
+        if ((category == _all || item.category == category) &&
+            item.name.toLowerCase().contains(query))
+          item,
+    ];
+
+    return [
+      AppEntrance(
+        child: _Highlights(state: state, onOpen: _openDetails),
+      ),
+      const SizedBox(height: AppSpacing.spaceLg),
+      AppEntrance(
+        order: 1,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const AppFeatureHeader(
-              title: 'Menu Performance',
-              subtitle: 'Track menu profitability and popularity.',
+            AppSectionHeader(
+              title: 'Dishes',
+              actionLabel: 'Categories',
+              onAction: () => context.pushNamed(AppRoute.menuCategories.name),
             ),
-            const SizedBox(height: AppSpacing.spaceMd),
-            AppPeriodSelector<MenuAnalysisPeriod>(
-              selected: period,
-              options: MenuAnalysisPeriod.values,
-              labelOf: (period) => period.label,
-              descriptionOf: (period) => widget.useBackend
-                  ? period.dateLabel
-                  : period.fixtureDateLabel,
-              title: 'Menu analysis period',
-              onChanged: onPeriodChanged,
-            ),
-            const SizedBox(height: AppSpacing.spaceLg),
-            if (status == MenuLoadStatus.loaded &&
-                (widget.useBackend
-                    ? summary != null && analysisItems.isNotEmpty
-                    : analysisItems.any((item) => item.unitsSold > 0))) ...[
-              IntrinsicHeight(
-                child: MenuPerformanceHighlights(
-                  items: analysisItems,
-                  summary: summary,
+            const SizedBox(height: AppSpacing.space2xs),
+            // Searching only helps once there are a few dishes.
+            if (state.items.length >= 3)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.spaceMd,
+                ),
+                child: AppSearchField(
+                  key: const ValueKey('menu-search'),
+                  hintText: 'Search ${state.items.length} dishes',
+                  onChanged: (value) => setState(() => _query = value),
                 ),
               ),
-              const SizedBox(height: AppSpacing.spaceXl),
+            if (categories.length > 1) ...[
+              const SizedBox(height: AppSpacing.spaceSm),
+              AppChoicePillRow<String>(
+                options: [_all, ...categories],
+                selected: category,
+                labelOf: (value) => value,
+                onSelected: (value) => setState(() => _category = value),
+                keyPrefix: 'menu-category',
+              ),
             ],
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'ITEM BREAKDOWN',
-                    style: AppTypography.eyebrow.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+            const SizedBox(height: AppSpacing.spaceSm),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.spaceMd,
+              ),
+              child: AppSurfaceCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.spaceMd - 2,
+                  vertical: AppSpacing.space2xs,
                 ),
-                const SizedBox(width: AppSpacing.spaceSm),
-                _CategoryFilter(
-                  categories: ['All', ...categories],
-                  selected: _category,
-                  onChanged: (category) => setState(() => _category = category),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpacing.spaceMd),
-            _buildContent(
-              context,
-              items: displayItems,
-              period: period,
-              status: status,
-              onRetry: onRetry,
+                child: shown.isEmpty
+                    ? Padding(
+                        padding: const EdgeInsets.all(AppSpacing.spaceMd),
+                        child: Text(
+                          'No dishes match.',
+                          textAlign: TextAlign.center,
+                          style: AppTypography.bodyMedium.copyWith(
+                            color: AppColors.inkMuted,
+                          ),
+                        ),
+                      )
+                    : Column(
+                        children: [
+                          for (var i = 0; i < shown.length; i++) ...[
+                            if (i > 0)
+                              const Divider(height: 1, color: AppColors.border),
+                            MenuItemTile(
+                              item: shown[i],
+                              onTap: () => _openDetails(shown[i]),
+                              onEdit: widget.canManage
+                                  ? () => _openEdit(shown[i])
+                                  : null,
+                              onDelete: widget.canManage
+                                  ? () => _confirmDelete(shown[i])
+                                  : null,
+                            ),
+                          ],
+                        ],
+                      ),
+              ),
             ),
           ],
         ),
       ),
-    );
+    ];
   }
 
-  Widget _buildContent(
-    BuildContext context, {
-    required List<MenuItem> items,
-    required MenuAnalysisPeriod period,
-    required MenuLoadStatus status,
-    required VoidCallback onRetry,
-  }) {
-    if (status == MenuLoadStatus.loading || status == MenuLoadStatus.initial) {
-      return const MenuLoadingSkeleton();
-    }
-    if (status == MenuLoadStatus.failure) {
-      return MenuErrorState(onRetry: onRetry);
-    }
-    if (items.isEmpty) {
-      return MenuEmptyState(onAddItem: widget.canManage ? _openAddItem : null);
-    }
-    return Column(
-      children: [
-        for (final item in items) ...[
-          MenuItemCard(
-            item: item,
-            demandMultiplier: widget.useBackend ? 1 : period.fixtureMultiplier,
-            onTap: () => _openDetails(item, period),
-            onAction: widget.canManage
-                ? (action) => _handleItemAction(item, period, action)
-                : null,
-          ),
-          const SizedBox(height: AppSpacing.spaceSm),
-        ],
-      ],
+  /// Reloads the restaurant's date first so periods follow its calendar.
+  Future<void> _refresh() async {
+    final restaurant = context.read<RestaurantContextCubit>();
+    final menu = context.read<MenuCubit>();
+    await restaurant.load();
+    await menu.load(today: restaurant.state.context?.localDate);
+  }
+
+  Future<void> _pickRange(MenuState state) async {
+    final cubit = context.read<MenuCubit>();
+    final picked = await showDateRangePicker(
+      context: context,
+      initialDateRange: state.range,
+      firstDate: DateTime(2025),
+      lastDate: state.today,
     );
+    if (picked != null) await cubit.selectCustomRange(picked);
   }
 
   Future<void> _openAddItem() async {
-    if (widget.useBackend) {
-      final saved = await context.pushNamed<bool>(AppRoute.addMenuItem.name);
-      if (!mounted || saved != true) return;
-      await context.read<MenuCubit>().load();
-      if (!mounted) return;
-    } else {
-      final item = await context.pushNamed<MenuItem>(AppRoute.addMenuItem.name);
-      if (!mounted || item == null) return;
-      setState(() => _items.insert(0, item));
-    }
-    showToast(context, message: 'Menu item added', type: ToastType.success);
+    final saved = await context.pushNamed<Object>(AppRoute.addMenuItem.name);
+    if (!mounted || saved == null) return;
+    await context.read<MenuCubit>().load();
   }
 
-  Future<void> _openDetails(MenuItem item, MenuAnalysisPeriod period) async {
+  Future<void> _openEdit(MenuItem item) async {
+    final saved = await context.pushNamed<Object>(
+      AppRoute.addMenuItem.name,
+      extra: item,
+    );
+    if (!mounted || saved == null) return;
+    await context.read<MenuCubit>().load();
+  }
+
+  Future<void> _openDetails(MenuItem item) async {
+    final state = context.read<MenuCubit>().state;
     final deleted = await context.pushNamed<bool>(
       AppRoute.menuItemDetails.name,
-      extra: MenuItemDetailsData(
+      extra: MenuItemDetailsArgs(
         item: item,
-        period: period,
-        periodLabel:
-            '${period.label} · ${widget.useBackend ? period.dateLabel : period.fixtureDateLabel}',
-        demandMultiplier: widget.useBackend ? 1 : period.fixtureMultiplier,
+        start: state.range.start,
+        end: state.range.end,
+        periodLabel: menuPeriodLabel(state),
       ),
     );
-    if (!mounted || deleted != true) return;
-    if (widget.useBackend) {
-      final saved = await context.read<MenuCubit>().deleteItem(item.id);
-      if (!mounted || !saved) return;
+    if (!mounted) return;
+    if (deleted == true) {
+      await _delete(item);
     } else {
-      setState(() {
-        _items.removeWhere((entry) => entry.id == item.id);
-        _normalizeCategorySelection();
-      });
+      // Details may have edited the dish.
+      await context.read<MenuCubit>().load();
     }
-    showToast(context, message: 'Menu item deleted', type: ToastType.success);
   }
 
-  Future<void> _handleItemAction(
-    MenuItem item,
-    MenuAnalysisPeriod period,
-    String action,
-  ) async {
-    final sourceItem = widget.useBackend
-        ? item
-        : _items.firstWhere((entry) => entry.id == item.id);
-    if (action == 'details') {
-      await _openDetails(item, period);
-      return;
-    }
-    if (action == 'edit') {
-      final updated = await context.pushNamed<MenuItem>(
-        AppRoute.addMenuItem.name,
-        extra: sourceItem,
-      );
-      if (!mounted || updated == null) return;
-      if (widget.useBackend) {
-        await context.read<MenuCubit>().load();
-        if (!mounted) return;
-      } else {
-        setState(() {
-          final index = _items.indexWhere((entry) => entry.id == item.id);
-          if (index >= 0) _items[index] = updated;
-          _normalizeCategorySelection();
-        });
-      }
-      return;
-    }
-
-    if (action != 'delete') return;
-
+  Future<void> _confirmDelete(MenuItem item) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => const AppConfirmationDialog(
-        title: 'Delete this menu item?',
+      builder: (context) => AppConfirmationDialog(
+        title: 'Delete ${item.name}?',
         message:
-            'This removes the item from your current menu. Its historical sales will remain available in reports.',
-        confirmLabel: 'Delete Item',
+            'It leaves your menu. Its past sales stay in your numbers and '
+            'reports.',
+        confirmLabel: 'Delete dish',
         icon: AppIcons.delete_outline_rounded,
         isDestructive: true,
       ),
     );
     if (!mounted || confirmed != true) return;
-    if (widget.useBackend) {
-      final saved = await context.read<MenuCubit>().deleteItem(item.id);
-      if (!mounted || !saved) return;
-    } else {
-      setState(() {
-        _items.removeWhere((entry) => entry.id == item.id);
-        _normalizeCategorySelection();
-      });
-    }
-    showToast(context, message: 'Menu item deleted', type: ToastType.success);
+    await _delete(item);
   }
 
-  void _normalizeCategorySelection() {
-    if (_category != 'All' &&
-        !_items.any((item) => item.category == _category)) {
-      _category = 'All';
+  Future<void> _delete(MenuItem item) async {
+    final ok = await context.read<MenuCubit>().deleteItem(item.id);
+    if (!mounted) return;
+    if (ok) {
+      showToast(context, message: 'Dish deleted', type: ToastType.success);
+    } else {
+      showToast(
+        context,
+        message:
+            context.read<MenuCubit>().state.message ??
+            'Could not delete the dish.',
+        type: ToastType.error,
+      );
     }
   }
 }
 
-class _CategoryFilter extends StatelessWidget {
-  const _CategoryFilter({
-    required this.categories,
-    required this.selected,
-    required this.onChanged,
-  });
+/// "1M · 1 – 5 Dec", "Today · Sat 5 Dec": the period as the details screen
+/// and the highlights show it.
+String menuPeriodLabel(MenuState state) {
+  final range = state.range;
+  final days = range.end.difference(range.start).inDays + 1;
+  final dates = days == 1
+      ? DateFormat('EEE d MMM').format(range.start)
+      : '${DateFormat('d MMM').format(range.start)} – '
+            '${DateFormat('d MMM').format(range.end)}';
+  return state.period == AppPeriod.custom
+      ? dates
+      : '${state.period.label} · $dates';
+}
 
-  final List<String> categories;
-  final String selected;
-  final ValueChanged<String> onChanged;
+/// Best seller and most profitable for the period, as photo cards; a short
+/// note when nothing sold.
+class _Highlights extends StatelessWidget {
+  const _Highlights({required this.state, required this.onOpen});
+
+  final MenuState state;
+  final ValueChanged<MenuItem> onOpen;
 
   @override
   Widget build(BuildContext context) {
-    final label = selected == 'All' ? 'All Categories' : selected;
+    final best = state.summary?.bestSeller;
+    final profitable = state.summary?.mostProfitable;
+    MenuItem? find(String? name) =>
+        state.items.where((item) => item.name == name).firstOrNull;
 
-    return PopupMenuButton<String>(
-      key: const ValueKey('menu-category-filter'),
-      tooltip: 'Filter menu by category',
-      initialValue: selected,
-      position: PopupMenuPosition.under,
-      onSelected: onChanged,
-      itemBuilder: (_) => categories
-          .map(
-            (category) => PopupMenuItem(
-              key: ValueKey('menu-category-$category'),
-              value: category,
-              child: Text(category == 'All' ? 'All Categories' : category),
-            ),
-          )
-          .toList(),
-      child: Container(
-        height: 36,
-        constraints: const BoxConstraints(maxWidth: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: Theme.of(context).colorScheme.outlineVariant,
+    if (best == null && profitable == null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spaceMd),
+        child: AppSurfaceCard(
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppColors.saffronSoft,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                alignment: Alignment.center,
+                child: const AppIcon(
+                  AppIcons.navInsights,
+                  size: 20,
+                  color: AppColors.saffronInk,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.spaceSm),
+              Expanded(
+                child: Text(
+                  'No dish sold in ${menuPeriodLabel(state)}. Highlights '
+                  'appear once sales are recorded.',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.inkSecondary,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Flexible(
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  context,
-                ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+      );
+    }
+
+    final bestItem = find(best?.name);
+    final profitableItem = find(profitable?.name);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spaceMd),
+      child: Row(
+        children: [
+          if (best != null)
+            Expanded(
+              child: MenuHighlightCard(
+                eyebrow: 'Best seller',
+                eyebrowColor: AppColors.saffron,
+                name: best.name,
+                value: '${best.units} sold',
+                imageUrl: bestItem?.imageUrl,
+                onTap: bestItem == null ? null : () => onOpen(bestItem),
               ),
             ),
-            const SizedBox(width: 6),
-            AppIcon(
-              AppIcons.keyboard_arrow_down_rounded,
-              width: 18,
-              height: 18,
+          if (best != null && profitable != null)
+            const SizedBox(width: AppSpacing.spaceSm - 2),
+          if (profitable != null)
+            Expanded(
+              child: MenuHighlightCard(
+                eyebrow: 'Most profitable',
+                eyebrowColor: AppColors.brandLight,
+                name: profitable.name,
+                value: '${profitable.marginPercent.round()}% margin on sales',
+                imageUrl: profitableItem?.imageUrl,
+                onTap: profitableItem == null
+                    ? null
+                    : () => onOpen(profitableItem),
+              ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyMenu extends StatelessWidget {
+  const _EmptyMenu({required this.onAdd});
+
+  final VoidCallback? onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spaceMd),
+      child: AppSurfaceCard(
+        padding: const EdgeInsets.all(AppSpacing.spaceLg),
+        child: Column(
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppColors.brandSoft,
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+              ),
+              alignment: Alignment.center,
+              child: const AppIcon(
+                AppIcons.navMenu,
+                size: 30,
+                color: AppColors.brand,
+              ),
+            ),
+            const SizedBox(height: AppSpacing.spaceMd),
+            Text(
+              'Your menu is empty',
+              textAlign: TextAlign.center,
+              style: AppTypography.titleLarge.copyWith(color: AppColors.ink),
+            ),
+            const SizedBox(height: AppSpacing.space2xs + 2),
+            Text(
+              onAdd == null
+                  ? 'Dishes appear here once the owner adds them.'
+                  : 'Add your dishes with their price and cost, and '
+                        'RestroPulse tracks how each one sells and earns.',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.inkMuted,
+              ),
+            ),
+            if (onAdd != null) ...[
+              const SizedBox(height: AppSpacing.spaceMd),
+              AppPillButton(
+                label: 'Add your first dish',
+                icon: AppIcons.navAdd,
+                onPressed: onAdd!,
+              ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _MenuSkeleton extends StatelessWidget {
+  const _MenuSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.symmetric(horizontal: AppSpacing.spaceMd),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: AppSkeleton(
+                  height: MenuHighlightCard.height,
+                  borderRadius: AppRadius.xl,
+                ),
+              ),
+              SizedBox(width: AppSpacing.spaceSm - 2),
+              Expanded(
+                child: AppSkeleton(
+                  height: MenuHighlightCard.height,
+                  borderRadius: AppRadius.xl,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.spaceLg),
+          AppSkeleton(height: 260, borderRadius: AppRadius.xl),
+        ],
       ),
     );
   }

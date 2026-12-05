@@ -10,8 +10,17 @@ final class MenuPerformanceSummary {
 
 enum MenuPerformanceSignal { reviewCost, highDemand, healthyMargin, lowDemand }
 
+/// One item's numbers for a period (`get_menu_item_performance_detail`),
+/// including its current name, category and pricing.
 final class MenuItemPerformance {
   const MenuItemPerformance({
+    required this.itemId,
+    required this.itemName,
+    required this.categoryId,
+    required this.categoryName,
+    required this.imagePath,
+    this.imageUrl,
+    this.thumbUrl,
     required this.sellingPrice,
     required this.estimatedCost,
     required this.foodCostPercent,
@@ -26,6 +35,13 @@ final class MenuItemPerformance {
     required this.signal,
   });
 
+  final String itemId;
+  final String itemName;
+  final String? categoryId;
+  final String? categoryName;
+  final String? imagePath;
+  final String? imageUrl;
+  final String? thumbUrl;
   final double sellingPrice;
   final double? estimatedCost;
   final double? foodCostPercent;

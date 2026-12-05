@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
-import 'package:restropulse/src/core/theme/app_colors.dart';
-import 'package:restropulse/src/core/theme/app_radius.dart';
-import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_surface_card.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
 
+/// "Still need help?" with Report a problem and Email support.
 class SupportActionCard extends StatelessWidget {
   const SupportActionCard({
     required this.onEmailSupport,
@@ -17,52 +19,55 @@ class SupportActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.spaceMd),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.65),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.045),
-            blurRadius: 18,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+    return AppSurfaceCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
             'Still need help?',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
+            style: AppTypography.titleMedium.copyWith(
+              color: AppColors.ink,
+              fontWeight: FontWeight.w800,
             ),
           ),
-          const SizedBox(height: AppSpacing.space2xs),
           Text(
-            "Contact us and we'll help you resolve the issue.",
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+            'Tell us what went wrong and we will look into it.',
+            style: AppTypography.bodySmall.copyWith(color: AppColors.inkMuted),
           ),
           const SizedBox(height: AppSpacing.spaceMd),
-          OutlinedButton.icon(
-            onPressed: onEmailSupport,
-            icon: AppIcon(AppIcons.email_outlined, size: 20),
-            label: const Text('Email Support'),
+          SizedBox(
+            height: 48,
+            child: FilledButton.icon(
+              key: const ValueKey('report-problem-button'),
+              onPressed: onReportProblem,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.brand,
+                shape: const StadiumBorder(),
+              ),
+              icon: const AppIcon(
+                AppIcons.bug_report_outlined,
+                size: 20,
+                color: AppColors.white,
+              ),
+              label: const Text('Report a problem'),
+            ),
           ),
-          const SizedBox(height: AppSpacing.spaceSm),
-          FilledButton.icon(
-            key: const ValueKey('report-problem-button'),
-            onPressed: onReportProblem,
-            icon: AppIcon(AppIcons.bug_report_outlined, size: 20),
-            label: const Text('Report a Problem'),
+          const SizedBox(height: AppSpacing.spaceXs),
+          SizedBox(
+            height: 48,
+            child: TextButton.icon(
+              onPressed: onEmailSupport,
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.brand,
+                shape: const StadiumBorder(),
+              ),
+              icon: const AppIcon(
+                AppIcons.email_outlined,
+                size: 20,
+                color: AppColors.brand,
+              ),
+              label: const Text('Email support'),
+            ),
           ),
         ],
       ),

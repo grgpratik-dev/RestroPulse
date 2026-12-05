@@ -24,14 +24,10 @@ class OrderChannelIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final resolvedColor = color ?? IconTheme.of(context).color;
     return AppIcon(
       orderChannelIconAsset(channel),
-      width: size,
-      height: size,
-      colorFilter: resolvedColor == null
-          ? null
-          : ColorFilter.mode(resolvedColor, BlendMode.srcIn),
+      size: size,
+      color: color ?? IconTheme.of(context).color,
     );
   }
 }

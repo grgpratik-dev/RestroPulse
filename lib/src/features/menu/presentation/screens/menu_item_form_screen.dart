@@ -1,54 +1,55 @@
-import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
-import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_dish_photo_field.dart';
+import 'package:restropulse/src/core/shared/helpers/photo_pair.dart';
+import 'package:restropulse/src/core/shared/widgets/app_image_picker_bottom_sheet.dart';
+import 'package:restropulse/src/core/shared/helpers/image_optimizer.dart';
+import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
+import 'package:restropulse/src/core/shared/widgets/app_surface_card.dart';
+import 'package:restropulse/src/core/shared/widgets/app_option_sheet.dart';
+import 'package:restropulse/src/core/shared/widgets/app_page_header.dart';
+import 'package:restropulse/src/core/shared/widgets/app_select_field.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
 import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
-
-import 'package:restropulse/src/app/di/dependency_injection.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
-import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
-import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
 import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
 import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
-import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_form_widgets.dart';
-import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_item_form_cubit.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_category_editor_sheet.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_cost_preview.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_cost_warning.dart';
 
-class MenuItemFormScreen extends StatelessWidget {
-  const MenuItemFormScreen({this.item, this.useBackend = false, super.key});
-
-  final MenuItem? item;
-  final bool useBackend;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => sl<ImagePickerBloc>(),
-      child: _MenuItemForm(item: item, useBackend: useBackend),
-    );
-  }
-}
-
-class _MenuItemForm extends StatefulWidget {
-  const _MenuItemForm({this.item, this.useBackend = false});
+/// Adds or edits a menu item. Expects a [MenuItemFormCubit] above it. Pops
+/// the saved [MenuItemDraft] on success.
+class MenuItemFormScreen extends StatefulWidget {
+  const MenuItemFormScreen({this.item, super.key});
 
   final MenuItem? item;
-  final bool useBackend;
 
   @override
-  State<_MenuItemForm> createState() => _MenuItemFormState();
+  State<MenuItemFormScreen> createState() => _MenuItemFormScreenState();
 }
 
-class _MenuItemFormState extends State<_MenuItemForm> {
+const _uncategorized = '';
+
+class _MenuItemFormScreenState extends State<MenuItemFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _nameController;
   late final TextEditingController _priceController;
   late final TextEditingController _costController;
   late final TextEditingController _notesController;
-  final _categories = <String>[];
-  final _categoryIds = <String, String>{};
-  String? _category;
-  bool _isSaving = false;
+  late String _categoryId;
+
+  /// A newly picked photo, optimized (full + thumbnail); uploaded on save.
+  PhotoPair? _newPhoto;
+
+  /// The owner removed the dish's current photo.
+  bool _removePhoto = false;
+  bool _preparingPhoto = false;
 
   bool get _isEditing => widget.item != null;
   double get _price => double.tryParse(_priceController.text) ?? 0;
@@ -63,49 +64,12 @@ class _MenuItemFormState extends State<_MenuItemForm> {
       text: item == null ? '' : item.sellingPrice.toStringAsFixed(2),
     );
     _costController = TextEditingController(
-      text: item == null ? '' : item.estimatedCost.toStringAsFixed(2),
+      text: item == null || !item.hasEstimatedCost
+          ? ''
+          : item.estimatedCost.toStringAsFixed(2),
     );
     _notesController = TextEditingController(text: item?.notes);
-    _category = item?.category;
-    if (!widget.useBackend) {
-      _categories.addAll(['Momo', 'Burgers', 'Pizza', 'Drinks', 'Snacks']);
-      if (_category != null && !_categories.contains(_category)) {
-        _categories.add(_category!);
-      }
-    } else {
-      if (_category != null) _categories.add(_category!);
-      _loadCategories();
-    }
-  }
-
-  Future<void> _loadCategories({String? select}) async {
-    final result = await sl<MenuRepository>().getCategories();
-    if (!mounted) return;
-    result.fold(
-      (failure) {
-        showToast(context, message: failure.message, type: ToastType.error);
-      },
-      (categories) {
-        setState(() {
-          _categories
-            ..clear()
-            ..addAll(categories.map((category) => category.name));
-          _categoryIds
-            ..clear()
-            ..addEntries(
-              categories.map(
-                (category) => MapEntry(category.name, category.id),
-              ),
-            );
-          if (_category != null && !_categories.contains(_category)) {
-            _categories.add(_category!);
-          }
-          if (select != null && _categoryIds.containsKey(select)) {
-            _category = select;
-          }
-        });
-      },
-    );
+    _categoryId = item?.categoryId ?? _uncategorized;
   }
 
   @override
@@ -120,333 +84,352 @@ class _MenuItemFormState extends State<_MenuItemForm> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<ImagePickerBloc, ImagePickerState>(
-      listenWhen: (previous, current) =>
-          previous.status != current.status &&
-          current.status == ImagePickerStatus.failure,
-      listener: (context, state) => showToast(
-        context,
-        message: state.errorMessage ?? 'Could not add photo.',
-        type: ToastType.error,
-      ),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(_isEditing ? 'Edit Menu Item' : 'Add Menu Item'),
-        ),
-        bottomNavigationBar: SafeArea(
-          minimum: const EdgeInsets.all(AppSpacing.spaceMd),
-          child: FilledButton(
-            onPressed: _isSaving ? null : _save,
-            child: _isSaving
-                ? const SizedBox.square(
-                    dimension: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : Text(_isEditing ? 'Save Changes' : 'Save Item'),
-          ),
-        ),
-        body: SafeArea(
-          top: false,
-          child: Form(
-            key: _formKey,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.spaceMd,
-                AppSpacing.spaceSm,
-                AppSpacing.spaceMd,
-                AppSpacing.spaceLg,
-              ),
-              children: [
-                Text(
-                  _isEditing
-                      ? 'Update current pricing for future orders.'
-                      : 'Add the basics now. You can refine them anytime.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.spaceLg),
-                if (!widget.useBackend) ...[
-                  MenuPhotoPicker(initialPath: widget.item?.imagePath),
-                  const SizedBox(height: AppSpacing.spaceLg),
-                ],
-                AppTextFormField(
-                  labelText: 'Item name',
-                  hintText: 'e.g. Chicken Momo',
-                  controller: _nameController,
-                  textCapitalization: TextCapitalization.words,
-
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? 'Enter an item name'
-                      : null,
-                ),
-                const SizedBox(height: AppSpacing.spaceMd),
-                DropdownButtonFormField<String>(
-                  key: ValueKey(_category),
-                  initialValue: _category,
-                  decoration: const InputDecoration(labelText: 'Category'),
-                  items: [
-                    if (widget.useBackend &&
-                        !_categories.contains('Uncategorized'))
-                      const DropdownMenuItem(
-                        value: 'Uncategorized',
-                        child: Text('Uncategorized'),
-                      ),
-                    ..._categories.map(
-                      (category) => DropdownMenuItem(
-                        value: category,
-                        child: Text(category),
-                      ),
-                    ),
-                    const DropdownMenuItem(
-                      value: '__add__',
-                      child: Text('+ Add New Category'),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value == '__add__') {
-                      _addCategory();
-                    } else {
-                      setState(() => _category = value);
-                    }
-                  },
-                  validator: (value) => !widget.useBackend && _category == null
-                      ? 'Select a category'
-                      : null,
-                ),
-                const SizedBox(height: AppSpacing.spaceMd),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: AppTextFormField(
-                        labelText: 'Selling price',
-                        controller: _priceController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'^\d*\.?\d{0,2}'),
-                          ),
-                        ],
-
-                        onChanged: (_) => setState(() {}),
-                        validator: (value) =>
-                            (double.tryParse(value ?? '') ?? 0) <= 0
-                            ? 'Enter a price above 0'
-                            : null,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.spaceSm),
-                    Expanded(
-                      child: AppTextFormField(
-                        labelText: 'Estimated cost',
-                        controller: _costController,
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'^\d*\.?\d{0,2}'),
-                          ),
-                        ],
-
-                        onChanged: (_) => setState(() {}),
-                        validator: (value) {
-                          final cost = double.tryParse(value ?? '');
-                          if (cost == null) return 'Enter a cost';
-                          return cost < 0 ? 'Cannot be negative' : null;
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.spaceMd),
-                if (_cost > _price && _price > 0) ...[
-                  const MenuCostWarning(),
-                  const SizedBox(height: AppSpacing.spaceMd),
-                ],
-                MenuCostPreview(sellingPrice: _price, estimatedCost: _cost),
-                const SizedBox(height: AppSpacing.spaceMd),
-                AppTextFormField(
-                  labelText: 'Notes (optional)',
-                  hintText: 'Add a short note about this item',
-                  controller: _notesController,
-                  minLines: 3,
-                  maxLines: 5,
-                ),
-                if (_isEditing) ...[
-                  const SizedBox(height: AppSpacing.spaceMd),
-                  Text(
-                    'Historical orders keep the price and cost stored when each sale was recorded.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ),
+      listener: _onPicked,
+      child: _form(context),
     );
   }
 
-  Future<void> _addCategory() async {
-    final controller = TextEditingController();
-    final value = await showModalBottomSheet<String>(
+  Widget _form(BuildContext context) {
+    return BlocConsumer<MenuItemFormCubit, MenuItemFormState>(
+      listenWhen: (previous, current) =>
+          previous.submit != current.submit ||
+          previous.createdCategoryId != current.createdCategoryId,
+      listener: (context, state) {
+        if (state.createdCategoryId != null &&
+            state.createdCategoryId != _categoryId &&
+            state.submit == MenuItemFormSubmit.idle) {
+          setState(() => _categoryId = state.createdCategoryId!);
+        }
+        switch (state.submit) {
+          case MenuItemFormSubmit.saved:
+            showToast(
+              context,
+              message: _isEditing ? 'Dish updated' : 'Dish added',
+              type: ToastType.success,
+            );
+            Navigator.pop(context, _draft());
+          case MenuItemFormSubmit.savedWithoutPhoto:
+            showToast(
+              context,
+              message:
+                  'Dish saved, but the photo did not upload. Try '
+                  'again from Edit.',
+              type: ToastType.warning,
+            );
+            Navigator.pop(context, _draft());
+          case MenuItemFormSubmit.failure:
+            showToast(
+              context,
+              message: state.message ?? 'Could not save the dish.',
+              type: ToastType.error,
+            );
+          case MenuItemFormSubmit.idle:
+          case MenuItemFormSubmit.saving:
+            break;
+        }
+      },
+      builder: (context, state) {
+        final saving = state.submit == MenuItemFormSubmit.saving;
+        final knownIds = {for (final c in state.categories) c.id};
+        // Until categories load, keep the item's own category selectable.
+        final keepCurrent =
+            _categoryId != _uncategorized && !knownIds.contains(_categoryId);
+        return Scaffold(
+          backgroundColor: AppColors.page,
+          body: Column(
+            children: [
+              AppPageHeader(
+                title: _isEditing ? 'Edit dish' : 'Add a dish',
+                subtitle: _isEditing
+                    ? 'Changes apply to future orders'
+                    : 'The basics now; refine them anytime',
+              ),
+              Expanded(
+                child: Form(
+                  key: _formKey,
+                  child: ListView(
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.spaceMd,
+                      AppSpacing.spaceXs,
+                      AppSpacing.spaceMd,
+                      AppSpacing.spaceLg,
+                    ),
+                    children: [
+                      MenuDishPhotoField(
+                        newBytes: _newPhoto?.thumb,
+                        currentUrl: _removePhoto ? null : widget.item?.thumbUrl,
+                        preparing: _preparingPhoto,
+                        enabled: !saving,
+                        onPick: () => showAppImagePickerBottomSheet(
+                          context,
+                          title: 'Dish photo',
+                        ),
+                        onRemove: () => setState(() {
+                          _newPhoto = null;
+                          _removePhoto = widget.item?.imagePath != null;
+                        }),
+                      ),
+                      const SizedBox(height: AppSpacing.spaceMd),
+                      _FormSection(
+                        title: 'The dish',
+                        children: [
+                          AppTextFormField(
+                            labelText: 'Dish name',
+                            hintText: 'e.g. Chicken Momo',
+                            controller: _nameController,
+                            textCapitalization: TextCapitalization.words,
+                            validator: (value) =>
+                                value == null || value.trim().isEmpty
+                                ? 'Enter the dish name'
+                                : null,
+                          ),
+                          AppSelectField<String>(
+                            key: const ValueKey('menu-item-category-field'),
+                            label: 'Category',
+                            sheetTitle: 'Choose a category',
+                            value: _categoryId,
+                            enabled: !saving,
+                            options: [
+                              const AppSelectOption(
+                                value: _uncategorized,
+                                label: 'Uncategorized',
+                              ),
+                              if (keepCurrent)
+                                AppSelectOption(
+                                  value: _categoryId,
+                                  label: widget.item?.category ?? 'Category',
+                                ),
+                              for (final category in state.categories)
+                                AppSelectOption(
+                                  value: category.id,
+                                  label: category.name,
+                                ),
+                            ],
+                            actionLabel: 'New category',
+                            onAction: _promptNewCategory,
+                            onChanged: (value) =>
+                                setState(() => _categoryId = value),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.spaceMd),
+                      _FormSection(
+                        title: 'Price and cost',
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: AppTextFormField(
+                                  labelText: 'Selling price',
+                                  controller: _priceController,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d*\.?\d{0,2}'),
+                                    ),
+                                  ],
+                                  onChanged: (_) => setState(() {}),
+                                  validator: (value) =>
+                                      (double.tryParse(value ?? '') ?? 0) <= 0
+                                      ? 'Enter a price above 0'
+                                      : null,
+                                ),
+                              ),
+                              const SizedBox(width: AppSpacing.spaceSm),
+                              Expanded(
+                                child: AppTextFormField(
+                                  labelText: 'Cost to make',
+                                  controller: _costController,
+                                  keyboardType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                      ),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.allow(
+                                      RegExp(r'^\d*\.?\d{0,2}'),
+                                    ),
+                                  ],
+                                  onChanged: (_) => setState(() {}),
+                                  validator: (value) {
+                                    final cost = double.tryParse(value ?? '');
+                                    if (cost == null) return 'Enter a cost';
+                                    return cost < 0
+                                        ? 'Cannot be negative'
+                                        : null;
+                                  },
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (_cost > _price && _price > 0)
+                            const MenuCostWarning(),
+                          MenuCostPreview(
+                            sellingPrice: _price,
+                            estimatedCost: _cost,
+                          ),
+                          if (_isEditing)
+                            Text(
+                              'Past orders keep the price and cost stored '
+                              'when each sale was recorded.',
+                              style: AppTypography.bodySmall.copyWith(
+                                color: AppColors.inkMuted,
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.spaceMd),
+                      _FormSection(
+                        title: 'Notes',
+                        children: [
+                          AppTextFormField(
+                            labelText: 'Notes (optional)',
+                            hintText: 'A short note about this dish',
+                            controller: _notesController,
+                            minLines: 3,
+                            maxLines: 5,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+          bottomNavigationBar: SafeArea(
+            minimum: const EdgeInsets.fromLTRB(
+              AppSpacing.spaceMd,
+              AppSpacing.spaceXs,
+              AppSpacing.spaceMd,
+              AppSpacing.spaceMd,
+            ),
+            child: SizedBox(
+              height: 52,
+              child: FilledButton(
+                key: const ValueKey('save-dish-button'),
+                onPressed: saving ? null : _save,
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.brand,
+                  shape: const StadiumBorder(),
+                ),
+                child: saving
+                    ? const SizedBox.square(
+                        dimension: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.white,
+                        ),
+                      )
+                    : Text(_isEditing ? 'Save changes' : 'Add dish'),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  MenuItemDraft _draft() {
+    final notes = _notesController.text.trim();
+    return MenuItemDraft(
+      id: widget.item?.id,
+      name: _nameController.text.trim(),
+      categoryId: _categoryId == _uncategorized ? null : _categoryId,
+      sellingPrice: _price,
+      costPrice: _cost,
+      description: notes.isEmpty ? null : notes,
+    );
+  }
+
+  void _save() {
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+    context.read<MenuItemFormCubit>().save(
+      _draft(),
+      photo: _newPhoto,
+      // Only an existing photo can be removed.
+      removePhoto: _removePhoto && widget.item?.imagePath != null,
+    );
+  }
+
+  /// Shrinks the picked photo to a full size and a thumbnail on the phone,
+  /// so the upload is small and lists load the small one.
+  Future<void> _onPicked(BuildContext context, ImagePickerState state) async {
+    final file = state.image;
+    if (state.status != ImagePickerStatus.success || file == null) return;
+    setState(() => _preparingPhoto = true);
+    final photo = await optimizePickedPhotoPair(
+      file,
+      full: PhotoSizes.dishFull,
+      thumb: PhotoSizes.dishThumb,
+    );
+    if (!context.mounted) return;
+    setState(() {
+      _preparingPhoto = false;
+      if (photo != null) {
+        _newPhoto = photo;
+        _removePhoto = false;
+      }
+    });
+    if (photo == null) {
+      showToast(
+        context,
+        message: 'That file is not a photo we can use. Try another.',
+        type: ToastType.error,
+      );
+    }
+  }
+
+  Future<void> _promptNewCategory() async {
+    final cubit = context.read<MenuItemFormCubit>();
+    final name = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.spaceLg,
-          AppSpacing.spaceLg,
-          AppSpacing.spaceLg,
-          MediaQuery.viewInsetsOf(context).bottom + AppSpacing.spaceLg,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Add category',
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: AppSpacing.spaceMd),
-            TextField(
-              controller: controller,
-              autofocus: true,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(hintText: 'Category name'),
-            ),
-            const SizedBox(height: AppSpacing.spaceMd),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, controller.text.trim()),
-              child: const Text('Add Category'),
-            ),
-          ],
-        ),
+      showDragHandle: true,
+      backgroundColor: AppColors.surface,
+      builder: (_) => MenuCategoryEditorSheet(
+        existingNames: {
+          for (final category in cubit.state.categories)
+            category.name.toLowerCase(),
+        },
       ),
     );
-    controller.dispose();
-    if (!mounted || value == null || value.isEmpty) return;
-    if (widget.useBackend) {
-      setState(() => _isSaving = true);
-      final result = await sl<MenuRepository>().saveCategory(name: value);
-      if (!mounted) return;
-      final failure = result.getLeft().toNullable();
-      if (failure == null) {
-        await _loadCategories(select: value);
-      } else {
-        showToast(context, message: failure.message, type: ToastType.error);
-      }
-      if (mounted) setState(() => _isSaving = false);
-      return;
-    }
-    setState(() {
-      if (!_categories.contains(value)) _categories.add(value);
-      _category = value;
-    });
+    if (name == null || name.isEmpty) return;
+    await cubit.addCategory(name);
   }
+}
 
-  Future<void> _save() async {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+/// A titled white card holding a group of fields, spaced evenly.
+class _FormSection extends StatelessWidget {
+  const _FormSection({required this.title, required this.children});
 
-    final duplicate =
-        !widget.useBackend &&
-        MenuMockData.items.any(
-          (item) =>
-              item.id != widget.item?.id &&
-              item.name.toLowerCase() ==
-                  _nameController.text.trim().toLowerCase(),
-        );
-    if (duplicate) {
-      final proceed = await showDialog<bool>(
-        context: context,
-        builder: (context) => const AppConfirmationDialog(
-          title: 'Similar item already exists',
-          message:
-              'An item with this name is already on your menu. Save it anyway?',
-          confirmLabel: 'Save Anyway',
-          cancelLabel: 'Review',
-          icon: AppIcons.content_copy_outlined,
-        ),
-      );
-      if (proceed != true || !mounted) return;
-    }
+  final String title;
+  final List<Widget> children;
 
-    setState(() => _isSaving = true);
-    if (widget.useBackend) {
-      final result = await sl<MenuRepository>().saveItem(
-        MenuItemDraft(
-          id: widget.item?.id,
-          name: _nameController.text.trim(),
-          categoryId: _categoryIds[_category],
-          sellingPrice: _price,
-          costPrice: _cost,
-          description: _notesController.text.trim().isEmpty
-              ? null
-              : _notesController.text.trim(),
-          imagePath: widget.item?.imagePath,
-        ),
-      );
-      if (!mounted) return;
-      result.fold(
-        (failure) {
-          setState(() => _isSaving = false);
-          showToast(context, message: failure.message, type: ToastType.error);
-        },
-        (_) {
-          final item = widget.item;
-          if (item == null) {
-            Navigator.pop(context, true);
-          } else {
-            Navigator.pop(
-              context,
-              item.copyWith(
-                name: _nameController.text.trim(),
-                category: _category ?? 'Uncategorized',
-                categoryId: _categoryIds[_category],
-                sellingPrice: _price,
-                estimatedCost: _cost,
-                notes: _notesController.text.trim(),
-              ),
-            );
-          }
-        },
-      );
-      return;
-    }
-    await Future<void>.delayed(const Duration(milliseconds: 650));
-    if (!mounted) return;
-    final imagePath = context.read<ImagePickerBloc>().state.image?.path;
-    final savedItem =
-        widget.item?.copyWith(
-          name: _nameController.text.trim(),
-          category: _category,
-          sellingPrice: _price,
-          estimatedCost: _cost,
-          notes: _notesController.text.trim(),
-          imagePath: imagePath,
-        ) ??
-        MenuItem(
-          id: 'menu-${DateTime.now().microsecondsSinceEpoch}',
-          name: _nameController.text.trim(),
-          category: _category!,
-          sellingPrice: _price,
-          estimatedCost: _cost,
-          unitsSold: 0,
-          revenue: 0,
-          historicalCost: 0,
-          ordersContainingItem: 0,
-          notes: _notesController.text.trim(),
-          imagePath: imagePath,
-        );
-    Navigator.pop(context, savedItem);
+  @override
+  Widget build(BuildContext context) {
+    return AppSurfaceCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            title,
+            style: AppTypography.titleMedium.copyWith(
+              color: AppColors.ink,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          for (final child in children) ...[
+            const SizedBox(height: AppSpacing.spaceSm),
+            child,
+          ],
+        ],
+      ),
+    );
   }
 }

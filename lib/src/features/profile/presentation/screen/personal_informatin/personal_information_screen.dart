@@ -1,36 +1,48 @@
-import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
-import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
+import 'package:go_router/go_router.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
+import 'package:restropulse/src/core/shared/helpers/image_optimizer.dart';
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/shared/widgets/app_image_picker_bottom_sheet.dart';
+import 'package:restropulse/src/core/shared/widgets/app_page_header.dart';
+import 'package:restropulse/src/core/shared/widgets/app_state_message.dart';
 import 'package:restropulse/src/core/shared/widgets/app_text_form_field.dart';
-
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
-import 'package:restropulse/src/features/profile/presentation/widgets/profile_form_widgets.dart';
-import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/features/profile/presentation/cubits/edit_restaurant_cubit.dart';
+import 'package:restropulse/src/features/profile/presentation/cubits/personal_info_cubit.dart';
+import 'package:restropulse/src/features/profile/presentation/widgets/profile_form_section.dart';
+import 'package:restropulse/src/features/profile/presentation/widgets/profile_photo_editor.dart';
+import 'package:restropulse/src/features/profile/presentation/widgets/delete_account_sheet.dart';
+import 'package:restropulse/src/features/profile/presentation/widgets/profile_save_bar.dart';
 
+/// The signed-in person's name, phone and photo. The email comes from
+/// their sign-in and cannot be changed here. Expects a [PersonalInfoCubit]
+/// above it; pops once saved.
 class PersonalInformationScreen extends StatelessWidget {
-  const PersonalInformationScreen({this.onSaved, super.key});
+  const PersonalInformationScreen({this.isOwner = false, super.key});
 
-  final VoidCallback? onSaved;
+  /// Owners are told that deleting their account deletes the restaurant.
+  final bool isOwner;
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => sl<ImagePickerBloc>(),
-      child: _PersonalInformationForm(onSaved: onSaved),
+      child: _PersonalInformationForm(isOwner: isOwner),
     );
   }
 }
 
 class _PersonalInformationForm extends StatefulWidget {
-  const _PersonalInformationForm({this.onSaved});
+  const _PersonalInformationForm({required this.isOwner});
 
-  final VoidCallback? onSaved;
+  final bool isOwner;
 
   @override
   State<_PersonalInformationForm> createState() =>
@@ -38,158 +50,238 @@ class _PersonalInformationForm extends StatefulWidget {
 }
 
 class _PersonalInformationFormState extends State<_PersonalInformationForm> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _nameController;
-  late final TextEditingController _emailController;
-  late final TextEditingController _phoneController;
+  /// The avatar bucket's limit.
 
-  @override
-  void initState() {
-    super.initState();
-    _nameController = TextEditingController(text: 'Pratik Gurung');
-    _emailController = TextEditingController(text: 'pratik@example.com');
-    _phoneController = TextEditingController(text: '+977 9800000000');
-  }
+  final _formKey = GlobalKey<FormState>();
+  final _name = TextEditingController();
+  final _phone = TextEditingController();
+  bool _filled = false;
 
   @override
   void dispose() {
-    _nameController.dispose();
-    _emailController.dispose();
-    _phoneController.dispose();
+    _name.dispose();
+    _phone.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(
-          'Personal Information',
-          style: theme.textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        backgroundColor: AppColors.background,
-        scrolledUnderElevation: 0,
-      ),
-      body: SafeArea(
-        top: false,
-        child: Form(
-          key: _formKey,
-          child: ListView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.spaceMd,
-              AppSpacing.spaceSm,
-              AppSpacing.spaceMd,
-              AppSpacing.space2xl,
-            ),
-            children: [
-              ProfileImageEditor(
-                label: 'Change profile photo',
-                onTap: () => showAppImagePickerBottomSheet(
-                  context,
-                  title: 'Change profile photo',
-                  maxWidth: 1200,
-                  imageQuality: 85,
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<ImagePickerBloc, ImagePickerState>(listener: _onPicked),
+        BlocListener<PersonalInfoCubit, PersonalInfoState>(listener: _onState),
+      ],
+      child: BlocBuilder<PersonalInfoCubit, PersonalInfoState>(
+        builder: (context, state) {
+          final account = state.account;
+          final saving = state.action == ProfileFormAction.saving;
+          final uploading = state.action == ProfileFormAction.uploading;
+          return Scaffold(
+            backgroundColor: AppColors.page,
+            body: Column(
+              children: [
+                const AppPageHeader(
+                  title: 'Personal information',
+                  subtitle: 'How members see you',
                 ),
-              ),
-              const SizedBox(height: AppSpacing.spaceXl),
-              ProfileFormSection(
-                title: 'Account holder',
-                description:
-                    'Your personal details are separate from the restaurant profile.',
-                children: [
-                  AppTextFormField(
-                    labelText: 'Full name',
-                    key: const ValueKey('personal-name-field'),
-                    controller: _nameController,
-                    textCapitalization: TextCapitalization.words,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.name],
-                    validator: _required('Enter your full name'),
-                  ),
-                  const SizedBox(height: AppSpacing.spaceMd),
-                  AppTextFormField(
-                    labelText: 'Email address',
-                    key: const ValueKey('personal-email-field'),
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.email],
-
-                    validator: _emailValidator,
-                  ),
-                  const SizedBox(height: AppSpacing.spaceMd),
-                  AppTextFormField(
-                    labelText: 'Phone number',
-                    controller: _phoneController,
-                    keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.done,
-                    autofillHints: const [AutofillHints.telephoneNumber],
-
-                    validator: _required('Enter your phone number'),
-                    onFieldSubmitted: (_) => _save(),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.spaceXl),
-              ProfileFormSection(
-                title: 'Restaurant access',
-                description:
-                    'Access is managed by the restaurant owner from Members & Access.',
-                children: [
-                  AppTextFormField(
-                    labelText: 'Current role',
-                    initialValue: 'Owner · Boys to Serve',
-                    readOnly: true,
-                    suffixIcon: AppIcon(
-                      AppIcons.lock_outline_rounded,
-                      width: 20,
-                      height: 20,
+                Expanded(
+                  child: switch (state.load) {
+                    ProfileFormLoad.loading => const Center(
+                      child: CircularProgressIndicator(color: AppColors.brand),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.spaceXl),
-              SizedBox(
-                height: 52,
-                child: FilledButton(
-                  key: const ValueKey('save-personal-information-button'),
-                  onPressed: _save,
-                  child: const Text('Save personal information'),
+                    ProfileFormLoad.failure => Center(
+                      child: AppStateMessage(
+                        icon: AppIcons.cloud_off_rounded,
+                        title: 'Could not load your details',
+                        message:
+                            state.message ??
+                            'Check your connection and try again.',
+                        actions: [
+                          FilledButton(
+                            onPressed: context.read<PersonalInfoCubit>().load,
+                            child: const Text('Try again'),
+                          ),
+                        ],
+                      ),
+                    ),
+                    ProfileFormLoad.loaded => Form(
+                      key: _formKey,
+                      child: ListView(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.spaceMd,
+                          AppSpacing.spaceXs,
+                          AppSpacing.spaceMd,
+                          AppSpacing.spaceLg,
+                        ),
+                        children: [
+                          ProfilePhotoEditor(
+                            initials: _initials(account?.fullName),
+                            imageUrl: account?.avatarUrl,
+                            label: account?.avatarUrl == null
+                                ? 'Add photo'
+                                : 'Change photo',
+                            uploading: uploading,
+                            onChange: () => showAppImagePickerBottomSheet(
+                              context,
+                              title: 'Profile photo',
+                              maxWidth: 512,
+                              maxHeight: 512,
+                              imageQuality: 85,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.spaceMd),
+                          ProfileFormSection(
+                            title: 'About you',
+                            children: [
+                              AppTextFormField(
+                                key: const ValueKey('personal-name-field'),
+                                labelText: 'Full name',
+                                controller: _name,
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                maxLength: 80,
+                                validator: (value) =>
+                                    value == null || value.trim().isEmpty
+                                    ? 'Enter your name'
+                                    : null,
+                              ),
+                              AppTextFormField(
+                                labelText: 'Phone (optional)',
+                                controller: _phone,
+                                keyboardType: TextInputType.phone,
+                                maxLength: 20,
+                              ),
+                              AppTextFormField(
+                                labelText: 'Email',
+                                initialValue: account?.email ?? '',
+                                readOnly: true,
+                                enabled: false,
+                                suffixIcon: const AppIcon(
+                                  AppIcons.lock_outline_rounded,
+                                  size: 20,
+                                  color: AppColors.inkMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.spaceLg),
+                          // Out of the way at the bottom, but where store
+                          // reviewers and people expect it.
+                          Center(
+                            child: TextButton.icon(
+                              key: const ValueKey('delete-account-button'),
+                              onPressed: saving || uploading
+                                  ? null
+                                  : () => _deleteAccount(context),
+                              style: TextButton.styleFrom(
+                                foregroundColor: AppColors.chilliInk,
+                              ),
+                              icon: const AppIcon(
+                                AppIcons.delete_outline_rounded,
+                                size: 18,
+                                color: AppColors.chilliInk,
+                              ),
+                              label: const Text('Delete account'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  },
                 ),
-              ),
-            ],
-          ),
-        ),
+              ],
+            ),
+            bottomNavigationBar: state.load == ProfileFormLoad.loaded
+                ? ProfileSaveBar(
+                    label: 'Save changes',
+                    saving: saving,
+                    onSave: uploading ? null : _save,
+                  )
+                : null,
+          );
+        },
       ),
     );
   }
 
-  FormFieldValidator<String> _required(String message) => (value) {
-    if (value == null || value.trim().isEmpty) return message;
-    return null;
-  };
-
-  String? _emailValidator(String? value) {
-    final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Enter your email address';
-    if (!email.contains('@') || !email.contains('.')) {
-      return 'Enter a valid email address';
+  void _onState(BuildContext context, PersonalInfoState state) {
+    final account = state.account;
+    if (!_filled && account != null) {
+      _filled = true;
+      _name.text = account.fullName ?? '';
+      _phone.text = account.phone ?? '';
     }
-    return null;
+    switch (state.action) {
+      case ProfileFormAction.saved:
+        showToast(context, message: 'Details saved', type: ToastType.success);
+        context.pop(true);
+      case ProfileFormAction.uploaded:
+        showToast(context, message: 'Photo updated', type: ToastType.success);
+      case ProfileFormAction.failure:
+        showToast(
+          context,
+          message: state.message ?? 'Could not save your details.',
+          type: ToastType.error,
+        );
+      case ProfileFormAction.idle:
+      case ProfileFormAction.saving:
+      case ProfileFormAction.uploading:
+        break;
+    }
+  }
+
+  Future<void> _onPicked(BuildContext context, ImagePickerState state) async {
+    final file = state.image;
+    if (state.status != ImagePickerStatus.success || file == null) return;
+    final cubit = context.read<PersonalInfoCubit>();
+    // Shrink and compress on the phone before uploading.
+    final photo = await optimizePickedPhotoPair(
+      file,
+      full: PhotoSizes.avatar,
+      thumb: PhotoSizes.avatarThumb,
+    );
+    if (!context.mounted) return;
+    if (photo == null) {
+      showToast(
+        context,
+        message: 'That file is not a photo we can use. Try another.',
+        type: ToastType.error,
+      );
+      return;
+    }
+    await cubit.uploadAvatar(photo);
+  }
+
+  Future<void> _deleteAccount(BuildContext context) async {
+    final deleted = await showDeleteAccountSheet(
+      context,
+      isOwner: widget.isOwner,
+    );
+    // The session is gone, so the router is already heading to sign-in;
+    // say why if this screen is still up.
+    if (deleted && context.mounted) {
+      showToast(
+        context,
+        message: 'Your account has been deleted.',
+        type: ToastType.success,
+      );
+    }
   }
 
   void _save() {
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
-    widget.onSaved?.call();
-    showToast(
-      context,
-      message: 'Personal information updated.',
-      type: ToastType.success,
+    context.read<PersonalInfoCubit>().save(
+      fullName: _name.text,
+      phone: _phone.text,
     );
+  }
+
+  static String _initials(String? name) {
+    final words = (name ?? '').trim().split(RegExp(r'\s+'))
+      ..removeWhere((word) => word.isEmpty);
+    return words.take(2).map((word) => word[0].toUpperCase()).join();
   }
 }

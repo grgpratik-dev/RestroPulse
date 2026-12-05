@@ -1,7 +1,6 @@
-import 'dart:typed_data';
-
 import 'package:fpdart/fpdart.dart';
 import 'package:restropulse/src/core/error/failure.dart';
+import 'package:restropulse/src/core/shared/helpers/photo_pair.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/country.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/country_repository.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/create_restaurant_repository.dart';
@@ -69,6 +68,6 @@ final class FakeCreateRestaurantRepository
   @override
   Future<Either<Failure, Unit>> uploadLogo(
     String restaurantId,
-    Uint8List bytes,
+    PhotoPair photo,
   ) async => const Right(unit);
 }

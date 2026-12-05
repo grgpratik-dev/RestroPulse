@@ -7,21 +7,39 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/app/routing/app_redirect.dart';
+import 'package:restropulse/src/app/wrappers/profile_completion_prompt.dart';
+import 'package:restropulse/src/app/wrappers/restaurant_context_gate.dart';
 import 'package:restropulse/src/app/routing/app_route.dart';
+import 'package:restropulse/src/core/shared/legal/legal_document_screen.dart';
+import 'package:restropulse/src/core/shared/legal/privacy_policy.dart';
+import 'package:restropulse/src/core/shared/legal/terms_of_service.dart';
 import 'package:restropulse/src/app/session/app_session_controller.dart';
+import 'package:restropulse/src/app/cubits/restaurant_context/restaurant_context_cubit.dart';
 import 'package:restropulse/src/app/cubits/sign_out/sign_out_cubit.dart';
 import 'package:restropulse/src/features/auth/presentation/screens/auth_screen.dart';
 import 'package:restropulse/src/features/auth/presentation/screens/verify_otp_screen.dart';
-import 'package:restropulse/src/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:restropulse/src/features/expenses/domain/models/expense.dart';
-import 'package:restropulse/src/features/expenses/presentation/screens/expense_categories_screen.dart';
-import 'package:restropulse/src/features/expenses/presentation/screens/expense_category_details_screen.dart';
-import 'package:restropulse/src/features/expenses/presentation/screens/expense_details_screen.dart';
-import 'package:restropulse/src/features/expenses/presentation/screens/expense_form_screen.dart';
-import 'package:restropulse/src/features/expenses/presentation/screens/expense_history_screen.dart';
-import 'package:restropulse/src/features/expenses/presentation/screens/expenses_screen.dart';
+import 'package:restropulse/src/features/costs/domain/entities/expense.dart';
+import 'package:restropulse/src/features/costs/domain/entities/wastage.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/expense_categories_cubit.dart';
+import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/expense_form_cubit.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/expense_receipt_cubit.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/expenses_cubit.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/wastage_cubit.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/wastage_form_cubit.dart';
+import 'package:restropulse/src/features/costs/presentation/screens/costs_screen.dart';
+import 'package:restropulse/src/features/costs/presentation/screens/expense_categories_screen.dart';
+import 'package:restropulse/src/features/costs/presentation/screens/expense_details_screen.dart';
+import 'package:restropulse/src/features/costs/presentation/screens/expense_form_screen.dart';
+import 'package:restropulse/src/features/costs/presentation/screens/wastage_details_screen.dart';
+import 'package:restropulse/src/features/costs/presentation/screens/wastage_form_screen.dart';
+import 'package:restropulse/src/features/costs/presentation/widgets/costs_segment_switch.dart';
 import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
-import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
+import 'package:restropulse/src/features/menu/domain/entities/menu_performance.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_categories_cubit.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_item_details_cubit.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_item_form_cubit.dart';
+import 'package:restropulse/src/features/menu/presentation/menu_item_details_args.dart';
 import 'package:restropulse/src/features/menu/presentation/screens/menu_categories_screen.dart';
 import 'package:restropulse/src/features/menu/presentation/screens/menu_item_details_screen.dart';
 import 'package:restropulse/src/features/menu/presentation/screens/menu_item_form_screen.dart';
@@ -33,23 +51,23 @@ import 'package:restropulse/src/features/profile/presentation/screen/edit_restau
 import 'package:restropulse/src/features/profile/presentation/screen/help_and_support/help_and_support_screen.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/members_access_screen.dart';
 import 'package:restropulse/src/features/profile/presentation/screen/personal_informatin/personal_information_screen.dart';
+import 'package:restropulse/src/features/profile/presentation/cubits/edit_restaurant_cubit.dart';
+import 'package:restropulse/src/features/profile/presentation/cubits/personal_info_cubit.dart';
+import 'package:restropulse/src/features/profile/presentation/cubits/profile_cubit.dart';
 import 'package:restropulse/src/features/profile/presentation/screen/profile_screen.dart';
-import 'package:restropulse/src/features/reports/presentation/screen/reports_screen.dart';
+import 'package:restropulse/src/features/insights/presentation/cubits/insights_cubit.dart';
+import 'package:restropulse/src/features/insights/presentation/screens/insights_screen.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/choose_country_screen.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/create_restaurant_screen.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/join_restaurant_screen.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/restaurant_access_screen.dart';
 import 'package:restropulse/src/features/sales/domain/models/sales_order.dart';
-import 'package:restropulse/src/features/sales/domain/repositories/sales_repository.dart';
+import 'package:restropulse/src/features/sales/presentation/cubits/order_details_cubit.dart';
+import 'package:restropulse/src/features/sales/presentation/cubits/order_entry_cubit.dart';
+import 'package:restropulse/src/features/sales/presentation/cubits/sales_cubit.dart';
 import 'package:restropulse/src/features/sales/presentation/screens/order_details_screen.dart';
 import 'package:restropulse/src/features/sales/presentation/screens/order_entry_screen.dart';
-import 'package:restropulse/src/features/sales/presentation/screens/sales_history_screen.dart';
 import 'package:restropulse/src/features/sales/presentation/screens/sales_screen.dart';
-import 'package:restropulse/src/features/wastage/domain/models/wastage.dart';
-import 'package:restropulse/src/features/wastage/presentation/screens/wastage_details_screen.dart';
-import 'package:restropulse/src/features/wastage/presentation/screens/wastage_form_screen.dart';
-import 'package:restropulse/src/features/wastage/presentation/screens/wastage_history_screen.dart';
-import 'package:restropulse/src/features/wastage/presentation/screens/wastage_screen.dart';
 
 import 'package:restropulse/src/features/main/presentation/screens/main_screen.dart';
 import 'package:restropulse/src/features/splash/presentation/screens/splash_screen.dart';
@@ -70,26 +88,21 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
     routes: [
       // Define your app routes here
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            MainScreen(navigationShell: navigationShell),
-        branches: [
-          StatefulShellBranch(
-            routes: [
-              GoRoute(
-                path: AppRoute.dashboard.path,
-                name: AppRoute.dashboard.name,
-                builder: (context, state) => DashboardScreen(),
-              ),
-            ],
+        builder: (context, state, navigationShell) => RestaurantContextGate(
+          child: ProfileCompletionPrompt(
+            child: MainScreen(navigationShell: navigationShell),
           ),
+        ),
+        branches: [
           StatefulShellBranch(
             routes: [
               GoRoute(
                 path: AppRoute.sales.path,
                 name: AppRoute.sales.name,
-                builder: (context, state) => SalesScreen(
-                  repository: sl<SalesRepository>(),
-                  canManage: isOwner(),
+                builder: (context, state) => BlocProvider(
+                  create: (_) =>
+                      sl<SalesCubit>(param1: _localDate(context))..load(),
+                  child: SalesScreen(canManage: isOwner()),
                 ),
               ),
             ],
@@ -97,9 +110,29 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoute.expenses.path,
-                name: AppRoute.expenses.name,
-                builder: (context, state) => ExpensesScreen(),
+                path: AppRoute.costs.path,
+                name: AppRoute.costs.name,
+                builder: (context, state) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider(
+                      create: (_) =>
+                          sl<ExpensesCubit>(param1: _localDate(context))
+                            ..load(),
+                    ),
+                    BlocProvider(
+                      create: (_) =>
+                          sl<WastageCubit>(param1: _localDate(context))..load(),
+                    ),
+                  ],
+                  child: CostsScreen(
+                    canManage: isOwner(),
+                    // `?segment=wastage` opens the Wastage side.
+                    initialSegment:
+                        state.uri.queryParameters['segment'] == 'wastage'
+                        ? CostsSegment.wastage
+                        : CostsSegment.expenses,
+                  ),
+                ),
               ),
             ],
           ),
@@ -109,8 +142,9 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
                 path: AppRoute.menu.path,
                 name: AppRoute.menu.name,
                 builder: (context, state) => BlocProvider(
-                  create: (_) => sl<MenuCubit>()..load(),
-                  child: MenuScreen(useBackend: true, canManage: isOwner()),
+                  create: (_) =>
+                      sl<MenuCubit>(param1: _localDate(context))..load(),
+                  child: MenuScreen(canManage: isOwner()),
                 ),
               ),
             ],
@@ -118,9 +152,28 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: AppRoute.reports.path,
-                name: AppRoute.reports.name,
-                builder: (context, state) => ReportsScreen(),
+                path: AppRoute.insights.path,
+                name: AppRoute.insights.name,
+                builder: (context, state) => BlocProvider(
+                  create: (_) =>
+                      sl<InsightsCubit>(param1: _localDate(context))..load(),
+                  child: const InsightsScreen(),
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoute.profile.path,
+                name: AppRoute.profile.name,
+                builder: (context, state) => MultiBlocProvider(
+                  providers: [
+                    BlocProvider(create: (_) => sl<SignOutCubit>()),
+                    BlocProvider(create: (_) => sl<ProfileCubit>()..load()),
+                  ],
+                  child: ProfileScreen(canManage: isOwner()),
+                ),
               ),
             ],
           ),
@@ -190,22 +243,21 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
       ),
 
       GoRoute(
-        path: AppRoute.profile.path,
-        name: AppRoute.profile.name,
-        builder: (context, state) => BlocProvider(
-          create: (_) => sl<SignOutCubit>(),
-          child: const ProfileScreen(),
-        ),
-      ),
-      GoRoute(
         path: AppRoute.editRestaurant.path,
         name: AppRoute.editRestaurant.name,
-        builder: (context, state) => const EditRestaurantScreen(),
+        redirect: (_, _) => isOwner() ? null : AppRoute.profile.path,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<EditRestaurantCubit>()..load(),
+          child: const EditRestaurantScreen(),
+        ),
       ),
       GoRoute(
         path: AppRoute.personalInformation.path,
         name: AppRoute.personalInformation.name,
-        builder: (context, state) => const PersonalInformationScreen(),
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<PersonalInfoCubit>()..load(),
+          child: PersonalInformationScreen(isOwner: isOwner()),
+        ),
       ),
       GoRoute(
         path: AppRoute.membersAccess.path,
@@ -218,141 +270,161 @@ GoRouter createAppRouter(AppSessionController appSessionController) {
         builder: (context, state) => const HelpAndSupportScreen(),
       ),
       GoRoute(
-        path: AppRoute.expenseHistory.path,
-        name: AppRoute.expenseHistory.name,
-        builder: (context, state) => ExpenseHistoryScreen(
-          initialExpenses: state.extra as List<Expense>?,
-          initialCategory: state.uri.queryParameters['category'],
-        ),
+        path: AppRoute.terms.path,
+        name: AppRoute.terms.name,
+        builder: (context, state) =>
+            const LegalDocumentScreen(document: termsOfService),
+      ),
+      GoRoute(
+        path: AppRoute.privacy.path,
+        name: AppRoute.privacy.name,
+        builder: (context, state) =>
+            const LegalDocumentScreen(document: privacyPolicy),
       ),
       GoRoute(
         path: AppRoute.addExpense.path,
         name: AppRoute.addExpense.name,
-        builder: (context, state) =>
-            ExpenseFormScreen(expense: state.extra as Expense?),
+        redirect: (_, _) => isOwner() ? null : AppRoute.costs.path,
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<ExpenseFormCubit>()..loadCategories(),
+            ),
+            BlocProvider(create: (_) => sl<ImagePickerBloc>()),
+          ],
+          child: ExpenseFormScreen(expense: state.extra as Expense?),
+        ),
       ),
       GoRoute(
         path: AppRoute.expenseDetails.path,
         name: AppRoute.expenseDetails.name,
-        builder: (context, state) => ExpenseDetailsScreen(
-          expense: state.extra as Expense? ?? ExpensesMockData.expenses.first,
-        ),
-      ),
-      GoRoute(
-        path: AppRoute.expenseCategoryDetails.path,
-        name: AppRoute.expenseCategoryDetails.name,
+        redirect: (_, state) =>
+            state.extra is Expense ? null : AppRoute.costs.path,
         builder: (context, state) {
-          final data = state.extra as ExpenseCategoryDetailsData?;
-          return ExpenseCategoryDetailsScreen(
-            category:
-                data?.category ??
-                ExpensesMockData.categorySummaries(ExpensePeriod.month).first,
-            period: data?.period ?? ExpensePeriod.month,
+          final expense = state.extra as Expense;
+          return BlocProvider(
+            create: (_) => sl<ExpenseReceiptCubit>()..load(expense.receiptPath),
+            child: ExpenseDetailsScreen(expense: expense, canManage: isOwner()),
           );
         },
       ),
       GoRoute(
         path: AppRoute.expenseCategories.path,
         name: AppRoute.expenseCategories.name,
-        builder: (context, state) => const ExpenseCategoriesScreen(),
-      ),
-      GoRoute(
-        path: AppRoute.wastage.path,
-        name: AppRoute.wastage.name,
-        builder: (context, state) => const WastageScreen(),
-      ),
-      GoRoute(
-        path: AppRoute.wastageHistory.path,
-        name: AppRoute.wastageHistory.name,
-        builder: (context, state) => WastageHistoryScreen(
-          initialEntries: state.extra as List<WastageEntry>?,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<ExpenseCategoriesCubit>()..load(),
+          child: ExpenseCategoriesScreen(canManage: isOwner()),
         ),
       ),
       GoRoute(
-        path: AppRoute.recordWastage.path,
-        name: AppRoute.recordWastage.name,
-        builder: (context, state) =>
-            WastageFormScreen(entry: state.extra as WastageEntry?),
+        path: AppRoute.addWastage.path,
+        name: AppRoute.addWastage.name,
+        redirect: (_, _) => isOwner() ? null : AppRoute.costs.path,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<WastageFormCubit>(),
+          child: WastageFormScreen(entry: state.extra as WastageEntry?),
+        ),
       ),
       GoRoute(
         path: AppRoute.wastageDetails.path,
         name: AppRoute.wastageDetails.name,
+        redirect: (_, state) =>
+            state.extra is WastageEntry ? null : AppRoute.costs.path,
         builder: (context, state) => WastageDetailsScreen(
-          entry: state.extra as WastageEntry? ?? WastageMockData.entries.first,
+          entry: state.extra as WastageEntry,
+          canManage: isOwner(),
         ),
       ),
       GoRoute(
         path: AppRoute.addMenuItem.path,
         name: AppRoute.addMenuItem.name,
         redirect: (_, _) => isOwner() ? null : AppRoute.menu.path,
-        builder: (context, state) => MenuItemFormScreen(
-          item: state.extra as MenuItem?,
-          useBackend: true,
+        builder: (context, state) => MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => sl<MenuItemFormCubit>()..loadCategories(),
+            ),
+            BlocProvider(create: (_) => sl<ImagePickerBloc>()),
+          ],
+          child: MenuItemFormScreen(item: state.extra as MenuItem?),
         ),
       ),
       GoRoute(
         path: AppRoute.menuItemDetails.path,
         name: AppRoute.menuItemDetails.name,
+        redirect: (_, state) =>
+            state.extra is MenuItemDetailsArgs ? null : AppRoute.menu.path,
         builder: (context, state) {
-          final extra = state.extra;
-          if (extra is MenuItemDetailsData) {
-            return MenuItemDetailsScreen(
-              item: extra.item,
-              period: extra.period,
-              repository: sl<MenuRepository>(),
-              periodLabel: extra.periodLabel,
-              demandMultiplier: extra.demandMultiplier,
+          final args = state.extra as MenuItemDetailsArgs;
+          return BlocProvider(
+            create: (_) => sl<MenuItemDetailsCubit>(param1: args)..load(),
+            child: MenuItemDetailsScreen(
+              periodLabel: args.periodLabel,
               canManage: isOwner(),
-            );
-          }
-          return MenuItemDetailsScreen(
-            item: extra as MenuItem? ?? MenuMockData.items.first,
-            canManage: isOwner(),
+            ),
           );
         },
       ),
       GoRoute(
         path: AppRoute.menuCategories.path,
         name: AppRoute.menuCategories.name,
-        builder: (context, state) =>
-            MenuCategoriesScreen(useBackend: true, canManage: isOwner()),
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<MenuCategoriesCubit>()..load(),
+          child: MenuCategoriesScreen(canManage: isOwner()),
+        ),
       ),
       GoRoute(
         path: AppRoute.addOrder.path,
         name: AppRoute.addOrder.name,
         redirect: (_, _) => isOwner() ? null : AppRoute.sales.path,
-        builder: (context, state) =>
-            OrderEntryScreen(repository: sl<SalesRepository>()),
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<OrderEntryCubit>()..loadItems(),
+          child: const OrderEntryScreen(),
+        ),
+      ),
+      GoRoute(
+        path: AppRoute.editOrder.path,
+        name: AppRoute.editOrder.name,
+        redirect: (_, state) =>
+            isOwner() && state.extra is SalesOrder ? null : AppRoute.sales.path,
+        builder: (context, state) {
+          final order = state.extra as SalesOrder;
+          return BlocProvider(
+            create: (_) => sl<OrderEntryCubit>()..loadItems(editing: order),
+            child: OrderEntryScreen(editing: order),
+          );
+        },
       ),
       GoRoute(
         path: AppRoute.batchEntry.path,
         name: AppRoute.batchEntry.name,
         redirect: (_, _) => isOwner() ? null : AppRoute.sales.path,
-        builder: (context, state) => OrderEntryScreen(
-          isBatchMode: true,
-          repository: sl<SalesRepository>(),
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<OrderEntryCubit>()..loadItems(),
+          child: const OrderEntryScreen(isBatchMode: true),
         ),
       ),
       GoRoute(
         path: AppRoute.orderDetails.path,
         name: AppRoute.orderDetails.name,
-        builder: (context, state) {
-          final order = state.extra as SalesOrder?;
-          return OrderDetailsScreen(
-            order: order ?? SalesMockData.todayOrders.first,
-            canManage: order == null || order.id.startsWith('order-'),
-          );
-        },
-      ),
-      GoRoute(
-        path: AppRoute.salesHistory.path,
-        name: AppRoute.salesHistory.name,
-        builder: (context, state) =>
-            SalesHistoryScreen(repository: sl<SalesRepository>()),
+        redirect: (_, state) =>
+            state.extra is SalesOrder ? null : AppRoute.sales.path,
+        builder: (context, state) => BlocProvider(
+          create: (_) => sl<OrderDetailsCubit>(),
+          child: OrderDetailsScreen(
+            order: state.extra as SalesOrder,
+            canManage: isOwner(),
+          ),
+        ),
       ),
     ],
   );
 }
+
+/// The restaurant's current date. Main-tab routes sit under
+/// `RestaurantContextGate`, which has loaded it before they build.
+DateTime _localDate(BuildContext context) =>
+    context.read<RestaurantContextCubit>().state.localDate;
 
 /// Converts typed route payloads to values the platform can serialize.
 final class _RouteExtraCodec extends Codec<Object?, Object?> {
@@ -370,13 +442,13 @@ final class _RouteExtraEncoder extends Converter<Object?, Object?> {
 
   @override
   Object? convert(Object? input) {
-    if (input is MenuItemDetailsData) {
+    if (input is MenuItemDetailsArgs) {
       return <String, Object?>{
         r'$type': 'menuItemDetails',
         'item': convert(input.item),
-        'period': input.period.name,
+        'start': input.start.toIso8601String(),
+        'end': input.end.toIso8601String(),
         'periodLabel': input.periodLabel,
-        'demandMultiplier': input.demandMultiplier,
       };
     }
     if (input is MenuItem) {
@@ -391,10 +463,60 @@ final class _RouteExtraEncoder extends Converter<Object?, Object?> {
         'hasEstimatedCost': input.hasEstimatedCost,
         'unitsSold': input.unitsSold,
         'revenue': input.revenue,
-        'historicalCost': input.historicalCost,
-        'ordersContainingItem': input.ordersContainingItem,
+        'signal': input.signal?.name,
         'notes': input.notes,
         'imagePath': input.imagePath,
+        'imageUrl': input.imageUrl,
+        'thumbUrl': input.thumbUrl,
+      };
+    }
+    if (input is Expense) {
+      return <String, Object?>{
+        r'$type': 'expense',
+        'id': input.id,
+        'amount': input.amount,
+        'description': input.description,
+        'categoryId': input.categoryId,
+        'categoryName': input.categoryName,
+        'type': input.type.name,
+        'expenseAt': input.expenseAt.toIso8601String(),
+        'notes': input.notes,
+        'receiptPath': input.receiptPath,
+      };
+    }
+    if (input is WastageEntry) {
+      return <String, Object?>{
+        r'$type': 'wastageEntry',
+        'id': input.id,
+        'itemName': input.itemName,
+        'loss': input.loss,
+        'reason': input.reason.name,
+        'date': input.date.toIso8601String(),
+        'quantity': input.quantity,
+        'unit': input.unit?.name,
+        'notes': input.notes,
+      };
+    }
+    if (input is SalesOrder) {
+      return <String, Object?>{
+        r'$type': 'salesOrder',
+        'id': input.id,
+        'orderNumber': input.orderNumber,
+        'orderedAt': input.orderedAt.toIso8601String(),
+        'channel': input.channel.name,
+        'discount': input.discount,
+        'notes': input.notes,
+        'items': [
+          for (final item in input.items)
+            <String, Object?>{
+              'id': item.id,
+              'menuItemId': item.menuItemId,
+              'name': item.name,
+              'quantity': item.quantity,
+              'unitPrice': item.unitPrice,
+              'unitCost': item.unitCost,
+            },
+        ],
       };
     }
     if (input is! Country) return input;
@@ -416,6 +538,30 @@ final class _RouteExtraDecoder extends Converter<Object?, Object?> {
   Object? convert(Object? input) {
     if (input is! Map) return input;
     return switch (input[r'$type']) {
+      'expense' => Expense(
+        id: input['id'] as String,
+        amount: input['amount'] as num,
+        description: input['description'] as String,
+        categoryId: input['categoryId'] as String,
+        categoryName: input['categoryName'] as String,
+        type: ExpenseType.values.byName(input['type'] as String),
+        expenseAt: DateTime.parse(input['expenseAt'] as String),
+        notes: input['notes'] as String?,
+        receiptPath: input['receiptPath'] as String?,
+      ),
+      'wastageEntry' => WastageEntry(
+        id: input['id'] as String,
+        itemName: input['itemName'] as String,
+        loss: input['loss'] as num,
+        reason: WastageReason.values.byName(input['reason'] as String),
+        date: DateTime.parse(input['date'] as String),
+        quantity: input['quantity'] as num?,
+        unit: switch (input['unit']) {
+          final String unit => WastageUnit.values.byName(unit),
+          _ => null,
+        },
+        notes: input['notes'] as String?,
+      ),
       'country' => Country(
         code: input['code'] as String,
         name: input['name'] as String,
@@ -433,18 +579,38 @@ final class _RouteExtraDecoder extends Converter<Object?, Object?> {
         hasEstimatedCost: input['hasEstimatedCost'] as bool? ?? true,
         unitsSold: input['unitsSold'] as int,
         revenue: (input['revenue'] as num).toDouble(),
-        historicalCost: (input['historicalCost'] as num).toDouble(),
-        ordersContainingItem: input['ordersContainingItem'] as int,
+        signal: input['signal'] == null
+            ? null
+            : MenuPerformanceSignal.values.byName(input['signal'] as String),
         notes: input['notes'] as String?,
         imagePath: input['imagePath'] as String?,
+        imageUrl: input['imageUrl'] as String?,
+        thumbUrl: input['thumbUrl'] as String?,
       ),
-      'menuItemDetails' => MenuItemDetailsData(
+      'menuItemDetails' => MenuItemDetailsArgs(
         item: convert(input['item']) as MenuItem,
-        period: input['period'] == null
-            ? MenuAnalysisPeriod.month
-            : MenuAnalysisPeriod.values.byName(input['period'] as String),
+        start: DateTime.parse(input['start'] as String),
+        end: DateTime.parse(input['end'] as String),
         periodLabel: input['periodLabel'] as String,
-        demandMultiplier: (input['demandMultiplier'] as num).toDouble(),
+      ),
+      'salesOrder' => SalesOrder(
+        id: input['id'] as String,
+        orderNumber: input['orderNumber'] as String,
+        orderedAt: DateTime.parse(input['orderedAt'] as String),
+        channel: OrderChannel.values.byName(input['channel'] as String),
+        discount: input['discount'] as num,
+        notes: input['notes'] as String?,
+        items: [
+          for (final item in (input['items'] as List).cast<Map>())
+            SalesOrderItem(
+              id: item['id'] as String,
+              menuItemId: item['menuItemId'] as String,
+              name: item['name'] as String,
+              quantity: item['quantity'] as int,
+              unitPrice: item['unitPrice'] as num,
+              unitCost: item['unitCost'] as num,
+            ),
+        ],
       ),
       _ => input,
     };

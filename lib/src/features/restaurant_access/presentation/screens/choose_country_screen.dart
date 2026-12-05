@@ -49,7 +49,7 @@ class _ChooseCountryView extends StatelessWidget {
         final country = selectedCountry;
         return Scaffold(
           resizeToAvoidBottomInset: false,
-          appBar: AppBar(backgroundColor: AppColors.background),
+          appBar: AppBar(backgroundColor: AppColors.page),
           body: SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {

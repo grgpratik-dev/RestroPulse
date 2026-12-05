@@ -1,15 +1,20 @@
-import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
-import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restropulse/src/app/di/dependency_injection.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
+import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
+import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_page_header.dart';
+import 'package:restropulse/src/core/shared/widgets/app_surface_card.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
 import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
+import 'package:restropulse/src/features/profile/presentation/cubits/report_problem_cubit.dart';
+import 'package:restropulse/src/features/profile/presentation/screen/help_and_support/report_problem_screen.dart';
 import 'package:restropulse/src/features/profile/presentation/widgets/help_and_support/faq_tile.dart';
 import 'package:restropulse/src/features/profile/presentation/widgets/help_and_support/support_action_card.dart';
-
-import 'package:restropulse/src/features/profile/presentation/screen/help_and_support/report_problem_screen.dart';
-import 'package:restropulse/src/core/shared/icons/app_icons.dart';
 
 class HelpAndSupportScreen extends StatefulWidget {
   const HelpAndSupportScreen({super.key});
@@ -98,71 +103,72 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
     _Faq(
       question: 'Do I need to enter every customer order individually?',
       answer:
-          'No.\n\nRestroPulse is designed to remain lightweight and practical for restaurant owners.\n\nFor the initial version, you can record daily totals such as:\n\n• total revenue\n• number of orders\n• dine-in sales\n• takeaway sales\n• delivery sales\n• menu item quantities sold\n\nYou do not need to recreate every individual customer transaction manually.',
+          'No.\n\nYou can record orders as they happen, or use Batch entry on the Sales tab to add a whole day’s bills in one go.\n\nExpenses and wastage are added as they occur on the Costs tab, and RestroPulse works out the totals, food cost and profit for you.',
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Help & Support'),
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-      ),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.spaceMd,
-            AppSpacing.spaceSm,
-            AppSpacing.spaceMd,
-            AppSpacing.space2xl,
+      backgroundColor: AppColors.page,
+      body: Column(
+        children: [
+          const AppPageHeader(title: 'Help & support'),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.spaceMd,
+                AppSpacing.spaceXs,
+                AppSpacing.spaceMd,
+                MediaQuery.paddingOf(context).bottom + AppSpacing.spaceLg,
+              ),
+              children: [
+                const _HelpHeader(),
+                const SizedBox(height: AppSpacing.spaceLg),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    left: AppSpacing.space2xs,
+                    bottom: AppSpacing.spaceXs,
+                  ),
+                  child: Text(
+                    'Common questions',
+                    style: AppTypography.titleMedium.copyWith(
+                      color: AppColors.ink,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                for (final faq in _faqs) ...[
+                  FaqTile(
+                    question: faq.question,
+                    answer: faq.answer,
+                    isExpanded: _expandedQuestion == faq.question,
+                    onTap: () => setState(() {
+                      _expandedQuestion = _expandedQuestion == faq.question
+                          ? null
+                          : faq.question;
+                    }),
+                  ),
+                  const SizedBox(height: AppSpacing.spaceXs),
+                ],
+                const SizedBox(height: AppSpacing.spaceMd),
+                SupportActionCard(
+                  onEmailSupport: _showEmailPlaceholder,
+                  onReportProblem: _openReportForm,
+                ),
+                const SizedBox(height: AppSpacing.spaceLg),
+                Text(
+                  'RestroPulse v1.0.0',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.inkMuted,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
           ),
-          children: [
-            const _HelpHeader(),
-            const SizedBox(height: AppSpacing.spaceXl),
-            const _SectionTitle(title: 'Frequently Asked Questions'),
-            const SizedBox(height: AppSpacing.spaceSm),
-            for (final faq in _faqs) ...[
-              FaqTile(
-                question: faq.question,
-                answer: faq.answer,
-                isExpanded: _expandedQuestion == faq.question,
-                onTap: () => setState(() {
-                  _expandedQuestion = _expandedQuestion == faq.question
-                      ? null
-                      : faq.question;
-                }),
-              ),
-              const SizedBox(height: AppSpacing.spaceSm),
-            ],
-            const SizedBox(height: AppSpacing.spaceLg),
-            SupportActionCard(
-              onEmailSupport: _showEmailPlaceholder,
-              onReportProblem: _openReportForm,
-            ),
-            const SizedBox(height: AppSpacing.spaceXl),
-            Text(
-              'RestroPulse v1.0.0',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.space2xs),
-            Text(
-              'Restaurant performance made clearer.',
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -170,14 +176,19 @@ class _HelpAndSupportScreenState extends State<HelpAndSupportScreen> {
   void _showEmailPlaceholder() {
     showToast(
       context,
-      message: 'Email support will be available soon.',
+      message: 'Email support is coming soon. Use Report a problem for now.',
       type: ToastType.info,
     );
   }
 
   Future<void> _openReportForm() {
     return Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(builder: (_) => const ReportProblemScreen()),
+      MaterialPageRoute<void>(
+        builder: (_) => BlocProvider(
+          create: (_) => sl<ReportProblemCubit>(),
+          child: const ReportProblemScreen(),
+        ),
+      ),
     );
   }
 }
@@ -187,81 +198,50 @@ class _HelpHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Semantics(
-      container: true,
-      excludeSemantics: true,
-      label:
-          'How can we help? Find answers, learn how RestroPulse works, or contact support.',
-      child: Container(
-        padding: const EdgeInsets.all(AppSpacing.spaceMd),
-        decoration: BoxDecoration(
-          color: AppColors.splashAccent.withValues(alpha: 0.38),
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.primary.withValues(alpha: 0.1)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              alignment: Alignment.center,
-              decoration: const BoxDecoration(
-                color: AppColors.surface,
-                shape: BoxShape.circle,
-              ),
-              child: AppIcon(
-                AppIcons.support_agent_rounded,
-                colorFilter: const ColorFilter.mode(
-                  AppColors.primary,
-                  BlendMode.srcIn,
+    return AppSurfaceCard(
+      color: AppColors.brandDeep,
+      radius: AppRadius.hero,
+      padding: const EdgeInsets.all(AppSpacing.spaceMd + 2),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: AppColors.white,
+              shape: BoxShape.circle,
+            ),
+            child: const AppIcon(
+              AppIcons.support_agent_rounded,
+              size: 26,
+              color: AppColors.brand,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.spaceSm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'How can we help?',
+                  style: AppTypography.titleLarge.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
-                width: 26,
-                height: 26,
-              ),
-            ),
-            const SizedBox(width: AppSpacing.spaceSm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'How can we help?',
-                    style: theme.textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                Text(
+                  'Answers about how RestroPulse works, or tell us what went '
+                  'wrong.',
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: AppColors.onBrandMuted,
                   ),
-                  const SizedBox(height: AppSpacing.space2xs),
-                  Text(
-                    'Find answers, learn how RestroPulse works, or contact support.',
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                      height: 1.35,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
-    );
-  }
-}
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: Theme.of(
-        context,
-      ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
     );
   }
 }

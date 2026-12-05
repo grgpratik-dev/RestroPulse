@@ -37,7 +37,7 @@ Widget appName({
             children: const [
               TextSpan(
                 text: 'Pulse',
-                style: TextStyle(color: AppColors.primary),
+                style: TextStyle(color: AppColors.brand),
               ),
             ],
           ),

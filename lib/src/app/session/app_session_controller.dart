@@ -1,15 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:restropulse/src/core/error/failure.dart';
 import 'package:restropulse/src/core/services/supabase/supabase_service.dart';
+import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:restropulse/src/core/usecases/usecase.dart';
+import 'package:restropulse/src/features/onboarding/data/datasources/onboarding_local_datasource.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/restaurant_access.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/usecases/get_current_restaurant_access_usecase.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-
-import 'package:restropulse/src/features/onboarding/data/datasources/onboarding_local_datasource.dart';
 
 final class AppSessionController extends ChangeNotifier {
   final SupabaseService _supabaseService;
@@ -20,9 +19,20 @@ final class AppSessionController extends ChangeNotifier {
     required SupabaseService supabaseService,
     required OnboardingLocalDataSource onboardingLocalDataSource,
     required GetCurrentRestaurantAccessUsecase getCurrentRestaurantAccess,
+    Duration minimumSplash = const Duration(milliseconds: 1200),
   }) : _supabaseService = supabaseService,
        _onboardingLocalDataSource = onboardingLocalDataSource,
-       _getCurrentRestaurantAccess = getCurrentRestaurantAccess;
+       _getCurrentRestaurantAccess = getCurrentRestaurantAccess,
+       _minimumSplash = minimumSplash;
+
+  /// How long the splash stays up at launch even when the session is known
+  /// sooner, so its animation is seen rather than flashed. Startup work runs
+  /// during this time, so it only adds wait on a fast start.
+  final Duration _minimumSplash;
+  Timer? _splashTimer;
+
+  /// Status decided while the splash is still held; applied on release.
+  AppStatus? _heldStatus;
 
   AppStatus _status = AppStatus.initializing;
 
@@ -45,6 +55,10 @@ final class AppSessionController extends ChangeNotifier {
   bool _isDisposed = false;
 
   Future<void> initialize() async {
+    if (_minimumSplash > Duration.zero) {
+      _splashTimer = Timer(_minimumSplash, _releaseSplash);
+    }
+
     _hasCompletedOnboarding = await _onboardingLocalDataSource
         .hasCompletedOnboarding();
 
@@ -138,7 +152,18 @@ final class AppSessionController extends ChangeNotifier {
     );
   }
 
+  void _releaseSplash() {
+    _splashTimer = null;
+    final held = _heldStatus;
+    _heldStatus = null;
+    if (held != null && !_isDisposed) _setStatus(held);
+  }
+
   void _setStatus(AppStatus newStatus) {
+    if (_splashTimer != null) {
+      _heldStatus = newStatus;
+      return;
+    }
     if (_status == newStatus) {
       return;
     }
@@ -150,6 +175,7 @@ final class AppSessionController extends ChangeNotifier {
   @override
   void dispose() {
     _isDisposed = true;
+    _splashTimer?.cancel();
     _resolutionVersion++;
     _authSubscription?.cancel();
     super.dispose();

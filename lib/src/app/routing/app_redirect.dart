@@ -3,6 +3,15 @@ import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:restropulse/src/app/routing/app_route.dart';
 
 String? appRedirect(AppStatus status, String location) {
+  // Terms and Privacy open from sign-in as well as Profile, so they are
+  // reachable whatever the session state, once startup has settled.
+  final legalRoutes = {AppRoute.terms.path, AppRoute.privacy.path};
+  if (legalRoutes.contains(location) &&
+      status != AppStatus.initializing &&
+      status != AppStatus.checkingRestaurantAccess) {
+    return null;
+  }
+
   final publicRoutes = {AppRoute.auth.path, AppRoute.verifyOTP.path};
   final restaurantSetupRoutes = {
     AppRoute.restaurantAccess.path,
@@ -66,7 +75,7 @@ String? appRedirect(AppStatus status, String location) {
     case AppStatus.hasRestaurantAccess:
       if (entryRoutes.contains(location) ||
           restaurantSetupRoutes.contains(location)) {
-        return AppRoute.dashboard.path;
+        return AppRoute.sales.path;
       }
       return null;
   }

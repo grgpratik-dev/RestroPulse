@@ -41,25 +41,21 @@ class _ToastBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final (background, foreground, border) = switch (type) {
       ToastType.error => (
-        AppColors.expenseSurface,
-        AppColors.expenseForeground,
-        AppColors.expenseBorder,
+        AppColors.chilliSoft,
+        AppColors.chilliInk,
+        AppColors.chilli.withValues(alpha: 0.3),
       ),
       ToastType.success => (
-        AppColors.successSurface,
-        AppColors.successStrong,
-        AppColors.mintChip,
+        AppColors.brandSoft,
+        AppColors.brandDeep,
+        AppColors.brandLight.withValues(alpha: 0.6),
       ),
       ToastType.warning => (
-        AppColors.warningSurface,
-        AppColors.warningStrong,
-        AppColors.warningBorder,
+        AppColors.saffronSoft,
+        AppColors.saffronInk,
+        AppColors.saffron.withValues(alpha: 0.45),
       ),
-      ToastType.info => (
-        AppColors.infoSurface,
-        AppColors.infoForeground,
-        AppColors.infoSurfaceSoft,
-      ),
+      ToastType.info => (AppColors.surface, AppColors.ink, AppColors.border),
     };
 
     final icon = switch (type) {

@@ -3,31 +3,34 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:restropulse/gen/assets.gen.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/features/splash/presentation/screens/splash_screen.dart';
+import 'package:restropulse/src/features/splash/presentation/widgets/splash_pulse_painter.dart';
 
 void main() {
-  testWidgets('splash glows outward from the logo', (tester) async {
+  double beatScale(WidgetTester tester) => tester
+      .widget<Transform>(find.byKey(const ValueKey('splash-logo-beat')))
+      .transform
+      .getMaxScaleOnAxis();
+
+  testWidgets('splash shows the logo, wordmark and a beating pulse', (
+    tester,
+  ) async {
     await tester.pumpWidget(const MaterialApp(home: SplashScreen()));
 
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     final logo = tester.widget<Image>(
       find.byKey(const ValueKey('splash-logo')),
     );
-    final logoImage = logo.image as AssetImage;
-    final logoScale = tester.widget<ScaleTransition>(
-      find.byKey(const ValueKey('splash-logo-scale')),
-    );
-    final initialScale = logoScale.scale.value;
-
-    expect(scaffold.backgroundColor, AppColors.splash);
-    expect(logoImage.assetName, Assets.logo.applogo.path);
-    expect(logo.width, 184);
-    expect(find.byKey(const ValueKey('splash-pulse-glow')), findsOneWidget);
+    expect(scaffold.backgroundColor, AppColors.brandDeep);
+    expect((logo.image as AssetImage).assetName, Assets.logo.applogo.path);
+    expect(find.byKey(const ValueKey('splash-pulse')), findsOneWidget);
     expect(find.text('RestroPulse'), findsOneWidget);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(beatScale(tester), 1);
 
-    await tester.pump(const Duration(milliseconds: 120));
-
-    expect(logoScale.scale.value, greaterThan(initialScale));
+    // The logo beats when the pulse passes behind it.
+    await tester.pump(
+      const Duration(milliseconds: 2400) * (splashBeatAt + 0.05),
+    );
+    expect(beatScale(tester), greaterThan(1));
 
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -44,12 +47,10 @@ void main() {
       ),
     );
 
-    final logoScale = tester.widget<ScaleTransition>(
-      find.byKey(const ValueKey('splash-logo-scale')),
-    );
-
-    expect(logoScale.scale.value, 1);
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(logoScale.scale.value, 1);
+    expect(find.text('RestroPulse'), findsOneWidget);
+    expect(beatScale(tester), 1);
+    await tester.pump(const Duration(milliseconds: 1000));
+    expect(beatScale(tester), 1);
+    expect(tester.hasRunningAnimations, isFalse);
   });
 }

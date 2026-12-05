@@ -51,7 +51,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
         }
         if (state.status == AuthStatus.otpVerified) {
           // context.pop();
-          // context.goNamed(AppRoute.dashboard.name);
+          // context.goNamed(AppRoute.sales.name);
         }
       },
       child: Scaffold(
@@ -300,7 +300,7 @@ class _OtpCodeField extends StatelessWidget {
                             borderRadius: BorderRadius.circular(AppRadius.md),
                             border: Border.all(
                               color: isActive
-                                  ? AppColors.primary
+                                  ? AppColors.brand
                                   : hasDigit
                                   ? AppColors.mintBright
                                   : AppColors.neutral300,
@@ -309,7 +309,7 @@ class _OtpCodeField extends StatelessWidget {
                             boxShadow: isActive
                                 ? [
                                     BoxShadow(
-                                      color: AppColors.primary.withValues(
+                                      color: AppColors.brand.withValues(
                                         alpha: 0.12,
                                       ),
                                       blurRadius: 12,
@@ -325,7 +325,7 @@ class _OtpCodeField extends StatelessWidget {
                                     code[index],
                                     key: ValueKey(code[index]),
                                     style: theme.textTheme.titleLarge?.copyWith(
-                                      color: AppColors.primary,
+                                      color: AppColors.brand,
                                       fontSize: 20,
                                       fontWeight: FontWeight.w700,
                                     ),
@@ -359,10 +359,10 @@ class _VerificationIcon extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.kNeutral100,
           shape: BoxShape.circle,
-          border: Border.all(color: AppColors.primary),
+          border: Border.all(color: AppColors.brand),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.12),
+              color: AppColors.brand.withValues(alpha: 0.12),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -370,10 +370,7 @@ class _VerificationIcon extends StatelessWidget {
         ),
         child: AppIcon(
           AppIcons.mark_email_read_outlined,
-          colorFilter: const ColorFilter.mode(
-            AppColors.primary,
-            BlendMode.srcIn,
-          ),
+          colorFilter: const ColorFilter.mode(AppColors.brand, BlendMode.srcIn),
         ),
       ),
     );
@@ -405,7 +402,7 @@ class _EmailChip extends StatelessWidget {
             width: 16,
             height: 16,
             colorFilter: const ColorFilter.mode(
-              AppColors.primary,
+              AppColors.brand,
               BlendMode.srcIn,
             ),
           ),
@@ -415,7 +412,7 @@ class _EmailChip extends StatelessWidget {
               email,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: AppColors.primary,
+                color: AppColors.brand,
                 fontWeight: FontWeight.w700,
               ),
             ),

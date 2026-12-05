@@ -109,6 +109,10 @@ void main() {
 }
 
 final class _FakeDatasource implements RestaurantAccessRemoteDatasource {
+  @override
+  Future<Map<String, dynamic>> getRestaurantContext() =>
+      throw UnimplementedError();
+
   _FakeDatasource({this.rows, this.exception});
 
   final RestaurantAccessRows? rows;

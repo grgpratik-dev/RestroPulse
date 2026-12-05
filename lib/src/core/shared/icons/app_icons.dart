@@ -133,4 +133,20 @@ abstract final class AppIcons {
   static const orderDineIn = HugeIcons.strokeRoundedRestaurantTable;
   static const orderTakeaway = HugeIcons.strokeRoundedShoppingBag01;
   static const orderDelivery = HugeIcons.strokeRoundedDeliveryBox01;
+
+  // Bottom bar (DESIGN.md: Icons). The selected tab draws the same glyph
+  // with a heavier stroke; the free set has no filled style.
+  static const navProfile = HugeIcons.strokeRoundedUser;
+  static const navSales = HugeIcons.strokeRoundedInvoice03;
+  static const navCosts = HugeIcons.strokeRoundedWallet01;
+  static const navMenu = HugeIcons.strokeRoundedDish01;
+  static const navInsights = HugeIcons.strokeRoundedPulse01;
+  static const navCalendar = HugeIcons.strokeRoundedCalendar03;
+  static const navAdd = HugeIcons.strokeRoundedAdd01;
+  static const navChevron = HugeIcons.strokeRoundedArrowRight01;
+  static const navBack = HugeIcons.strokeRoundedArrowLeft01;
+  static const navMinus = HugeIcons.strokeRoundedMinusSign;
+  static const navNote = HugeIcons.strokeRoundedNote;
+  static const navDiscount = HugeIcons.strokeRoundedDiscountTag01;
+  static const navClose = HugeIcons.strokeRoundedCancel01;
 }

@@ -21,7 +21,7 @@ class PasswordRecoveryHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accent = success ? AppColors.success : AppColors.primary;
+    final accent = success ? AppColors.success : AppColors.brand;
     return Column(
       children: [
         Container(

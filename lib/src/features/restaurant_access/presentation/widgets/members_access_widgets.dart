@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:restropulse/src/core/shared/widgets/app_popup_menu_item.dart';
 import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
 import 'package:restropulse/src/core/theme/app_colors.dart';
 import 'package:restropulse/src/core/theme/app_radius.dart';
@@ -24,7 +25,7 @@ class MembersSummaryCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.spaceMd),
       decoration: BoxDecoration(
-        color: AppColors.primary,
+        color: AppColors.brand,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
       child: Column(
@@ -113,7 +114,7 @@ class RestaurantJoinCodeCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.neutral300),
+        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -125,13 +126,13 @@ class RestaurantJoinCodeCard extends StatelessWidget {
                 height: 42,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: AppColors.mintChip,
+                  color: AppColors.brandSoft,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: AppIcon(
                   AppIcons.vpn_key_outlined,
                   colorFilter: const ColorFilter.mode(
-                    AppColors.primary,
+                    AppColors.brand,
                     BlendMode.srcIn,
                   ),
                   width: 22,
@@ -156,7 +157,7 @@ class RestaurantJoinCodeCard extends StatelessWidget {
                           ? 'Active until regenerated'
                           : 'Currently disabled',
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.neutral600,
+                        color: AppColors.inkMuted,
                       ),
                     ),
                   ],
@@ -173,14 +174,14 @@ class RestaurantJoinCodeCard extends StatelessWidget {
                 vertical: AppSpacing.spaceMd,
               ),
               decoration: BoxDecoration(
-                color: AppColors.mintSurface,
+                color: AppColors.brandSoft,
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
               child: SelectableText(
                 code!,
                 key: const ValueKey('restaurant-join-code'),
                 style: theme.textTheme.headlineSmall?.copyWith(
-                  color: AppColors.primary,
+                  color: AppColors.brand,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 2,
                 ),
@@ -190,7 +191,7 @@ class RestaurantJoinCodeCard extends StatelessWidget {
             Text(
               'Sharing this code lets someone request Viewer access. Every request still requires owner approval.',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: AppColors.neutral700,
+                color: AppColors.inkSecondary,
                 height: 1.4,
               ),
             ),
@@ -248,9 +249,9 @@ class PendingAccessRequestCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(AppSpacing.spaceMd),
       decoration: BoxDecoration(
-        color: AppColors.warningSurface,
+        color: AppColors.saffronSoft,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.warningBorder),
+        border: Border.all(color: AppColors.saffron),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -259,7 +260,7 @@ class PendingAccessRequestCard extends StatelessWidget {
             children: [
               CircleAvatar(
                 backgroundColor: AppColors.surface,
-                foregroundColor: AppColors.warning,
+                foregroundColor: AppColors.saffronInk,
                 child: AppIcon(
                   AppIcons.person_outline_rounded,
                   width: 24,
@@ -282,7 +283,7 @@ class PendingAccessRequestCard extends StatelessWidget {
                     Text(
                       email,
                       style: theme.textTheme.bodySmall?.copyWith(
-                        color: AppColors.neutral700,
+                        color: AppColors.inkSecondary,
                       ),
                     ),
                   ],
@@ -294,13 +295,13 @@ class PendingAccessRequestCard extends StatelessWidget {
                   vertical: AppSpacing.space2xs,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.warningChip,
+                  color: AppColors.saffronSoft,
                   borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
                 child: const Text(
                   'Viewer',
                   style: TextStyle(
-                    color: AppColors.warning,
+                    color: AppColors.saffronInk,
                     fontWeight: FontWeight.w700,
                     fontSize: 12,
                   ),
@@ -358,8 +359,8 @@ class RestaurantMemberTile extends StatelessWidget {
         vertical: AppSpacing.space2xs,
       ),
       leading: CircleAvatar(
-        backgroundColor: isOwner ? AppColors.mintChip : AppColors.infoSurface,
-        foregroundColor: isOwner ? AppColors.primary : AppColors.info,
+        backgroundColor: isOwner ? AppColors.brandSoft : AppColors.surfaceMuted,
+        foregroundColor: isOwner ? AppColors.brand : AppColors.inkSecondary,
         child: AppIcon(
           isOwner
               ? AppIcons.admin_panel_settings_outlined
@@ -381,8 +382,13 @@ class RestaurantMemberTile extends StatelessWidget {
           : PopupMenuButton<String>(
               tooltip: 'Member actions',
               onSelected: (_) => onRemove!(),
-              itemBuilder: (context) => const [
-                PopupMenuItem(value: 'remove', child: Text('Remove access')),
+              itemBuilder: (context) => [
+                appPopupMenuItem(
+                  value: 'remove',
+                  label: 'Remove access',
+                  icon: AppIcons.delete_outline_rounded,
+                  destructive: true,
+                ),
               ],
             ),
     );
@@ -403,13 +409,13 @@ class _RoleBadge extends StatelessWidget {
         vertical: AppSpacing.space2xs,
       ),
       decoration: BoxDecoration(
-        color: isOwner ? AppColors.mintChip : AppColors.infoSurface,
+        color: isOwner ? AppColors.brandSoft : AppColors.surfaceMuted,
         borderRadius: BorderRadius.circular(AppRadius.full),
       ),
       child: Text(
         label,
         style: TextStyle(
-          color: isOwner ? AppColors.primary : AppColors.info,
+          color: isOwner ? AppColors.brand : AppColors.inkSecondary,
           fontWeight: FontWeight.w700,
           fontSize: 12,
         ),

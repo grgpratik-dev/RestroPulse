@@ -1,12 +1,14 @@
-/// Spacing tokens used for padding, margins, gaps, and layout dimensions.
-///
-/// Prefer these semantic steps over one-off numeric values so an application's
-/// spacing scale can be changed centrally.
+/// Spacing tokens on a 4-pt grid. Layout rules (card inset 16, header and
+/// section-title inset 20, section gap 16) are in DESIGN.md.
 abstract final class AppSpacing {
   static const double space2xs = 4;
   static const double spaceXs = 8;
   static const double spaceSm = 12;
   static const double spaceMd = 16;
+
+  /// Headers and section titles from the screen edge, so their text lines up
+  /// with the content of cards inset by [spaceMd].
+  static const double spaceMdLg = 20;
   static const double spaceLg = 24;
   static const double spaceXl = 32;
   static const double space2xl = 40;

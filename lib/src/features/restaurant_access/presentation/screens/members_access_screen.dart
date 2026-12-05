@@ -31,7 +31,7 @@ class _MembersAccessView extends StatelessWidget {
         final data = state.data;
         final busy = state.loading || state.saving;
         return Scaffold(
-          backgroundColor: AppColors.background,
+          backgroundColor: AppColors.page,
           appBar: AppBar(
             title: const Text('Members & Access'),
             actions: [

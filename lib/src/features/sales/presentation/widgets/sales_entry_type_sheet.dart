@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
-
-import 'package:restropulse/src/core/theme/app_colors.dart';
-import 'package:restropulse/src/core/theme/app_spacing.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
 
 enum SalesEntryType { singleOrder, batchEntry }
 
@@ -13,6 +14,7 @@ Future<SalesEntryType?> showSalesEntryTypeSheet(BuildContext context) {
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
+    backgroundColor: AppColors.page,
     builder: (context) => const _SalesEntryTypeSheet(),
   );
 }
@@ -26,42 +28,51 @@ class _SalesEntryTypeSheet extends StatelessWidget {
       top: false,
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
-          AppSpacing.spaceLg,
+          AppSpacing.spaceMd,
           0,
-          AppSpacing.spaceLg,
+          AppSpacing.spaceMd,
           AppSpacing.spaceLg,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              'Record Sales',
-              style: Theme.of(
-                context,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Choose how you want to enter today’s sales.',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.space2xs,
+              ),
+              child: Text(
+                'Record sales',
+                style: AppTypography.headlineSmall.copyWith(
+                  color: AppColors.ink,
+                ),
               ),
             ),
-            const SizedBox(height: AppSpacing.spaceLg),
+            const SizedBox(height: AppSpacing.space2xs),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.space2xs,
+              ),
+              child: Text(
+                'Choose how you want to enter sales.',
+                style: AppTypography.bodyMedium.copyWith(
+                  color: AppColors.inkMuted,
+                ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.spaceMd),
             _EntryOption(
-              icon: AppIcons.receipt_long_outlined,
-              title: 'Single Order',
-              subtitle: 'Record one customer order with its items and channel.',
-              badge: 'Recommended',
-              emphasized: true,
+              icon: AppIcons.navSales,
+              title: 'Single order',
+              subtitle: 'One customer’s order, as it happens.',
+              primary: true,
               onTap: () => Navigator.pop(context, SalesEntryType.singleOrder),
             ),
             const SizedBox(height: AppSpacing.spaceSm),
             _EntryOption(
               icon: AppIcons.playlist_add_rounded,
-              title: 'Batch Entry',
-              subtitle: 'Record several orders quickly in one entry session.',
+              title: 'Batch entry',
+              subtitle: 'Several bills in one go, saved together.',
               onTap: () => Navigator.pop(context, SalesEntryType.batchEntry),
             ),
           ],
@@ -77,105 +88,79 @@ class _EntryOption extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.badge,
-    this.emphasized = false,
+    this.primary = false,
   });
 
   final AppIconData icon;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final String? badge;
-  final bool emphasized;
+
+  /// The usual choice: drawn on brand green.
+  final bool primary;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: emphasized ? AppColors.mintSurface : Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: BorderSide(
-          color: emphasized
-              ? AppColors.primary.withValues(alpha: 0.35)
-              : Theme.of(context).colorScheme.outlineVariant,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.spaceMd),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: emphasized ? AppColors.primary : AppColors.mintSoft,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: AppIcon(
-                  icon,
-                  width: 26,
-                  height: 26,
-                  colorFilter: ColorFilter.mode(
-                    emphasized ? Colors.white : AppColors.primary,
-                    BlendMode.srcIn,
+    final foreground = primary ? AppColors.white : AppColors.ink;
+    return Semantics(
+      button: true,
+      label: '$title. $subtitle',
+      excludeSemantics: true,
+      child: Material(
+        color: primary ? AppColors.brandDeep : AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.spaceMd),
+            child: Row(
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: primary ? AppColors.saffron : AppColors.brandSoft,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                  child: AppIcon(
+                    icon,
+                    size: 26,
+                    color: primary ? AppColors.onSaffron : AppColors.brand,
                   ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.spaceSm),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            title,
-                            style: Theme.of(context).textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w700),
-                          ),
+                const SizedBox(width: AppSpacing.spaceMd),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: AppTypography.titleMedium.copyWith(
+                          color: foreground,
+                          fontWeight: FontWeight.w800,
                         ),
-                        if (badge != null) ...[
-                          const SizedBox(width: AppSpacing.spaceXs),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 7,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.mintChip,
-                              borderRadius: BorderRadius.circular(999),
-                            ),
-                            child: Text(
-                              badge!,
-                              style: const TextStyle(
-                                color: AppColors.primary,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      subtitle,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        height: 1.35,
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: primary
+                              ? AppColors.onBrandMuted
+                              : AppColors.inkMuted,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppSpacing.spaceXs),
-              AppIcon(AppIcons.chevron_right_rounded, width: 20, height: 20),
-            ],
+                AppIcon(
+                  AppIcons.navChevron,
+                  size: 20,
+                  color: primary ? AppColors.onBrandMuted : AppColors.inkMuted,
+                ),
+              ],
+            ),
           ),
         ),
       ),

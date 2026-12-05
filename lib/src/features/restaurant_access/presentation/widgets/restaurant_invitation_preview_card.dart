@@ -53,7 +53,7 @@ class RestaurantInvitationPreviewCard extends StatelessWidget {
                 child: AppIcon(
                   AppIcons.storefront_rounded,
                   colorFilter: const ColorFilter.mode(
-                    AppColors.primary,
+                    AppColors.brand,
                     BlendMode.srcIn,
                   ),
                   width: 28,
@@ -85,7 +85,7 @@ class RestaurantInvitationPreviewCard extends StatelessWidget {
               AppIcon(
                 AppIcons.verified_rounded,
                 colorFilter: const ColorFilter.mode(
-                  AppColors.primary,
+                  AppColors.brand,
                   BlendMode.srcIn,
                 ),
                 width: 22,

@@ -116,6 +116,11 @@ class AppTextFormField extends StatelessWidget {
       maxLines: obscureText ? 1 : maxLines,
       minLines: obscureText ? 1 : minLines,
       maxLength: maxLength,
+      // A "0/120" counter is noise under a one-line field; keep the limit,
+      // show the count only on multi-line fields.
+      buildCounter: maxLines == 1 && !obscureText
+          ? (_, {required currentLength, required isFocused, maxLength}) => null
+          : null,
       style: style,
       textAlign: textAlign,
       textCapitalization: textCapitalization,

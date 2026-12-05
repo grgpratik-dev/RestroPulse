@@ -17,6 +17,6 @@ void main() {
     final span = wordmark.textSpan! as TextSpan;
 
     expect(wordmark.style?.color, AppColors.ink);
-    expect(span.children!.single.style?.color, AppColors.primary);
+    expect(span.children!.single.style?.color, AppColors.brand);
   });
 }

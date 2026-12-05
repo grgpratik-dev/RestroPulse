@@ -1,6 +1,6 @@
-import 'dart:typed_data';
-
+import 'package:restropulse/src/core/services/supabase/photo_storage_extension.dart';
 import 'package:restropulse/src/core/services/supabase/supabase_service.dart';
+import 'package:restropulse/src/core/shared/helpers/photo_pair.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract class CreateRestaurantRemoteDatasource {
@@ -14,8 +14,9 @@ abstract class CreateRestaurantRemoteDatasource {
     required String phone,
   });
 
-  /// Uploads the logo and points `restaurants.logo_path` at it.
-  Future<void> uploadLogo(String restaurantId, Uint8List bytes);
+  /// Uploads the logo (full + thumbnail) and points `restaurants.logo_path`
+  /// at it, removing a logo from an earlier attempt.
+  Future<void> uploadLogo(String restaurantId, PhotoPair photo);
 }
 
 class CreateRestaurantRemoteDatasourceImpl
@@ -50,21 +51,24 @@ class CreateRestaurantRemoteDatasourceImpl
   }
 
   @override
-  Future<void> uploadLogo(String restaurantId, Uint8List bytes) async {
-    final path = '$restaurantId/logo.png';
-    await _client.storage
-        .from('restaurant-logos')
-        .uploadBinary(
-          path,
-          bytes,
-          fileOptions: const FileOptions(
-            upsert: true,
-            contentType: 'image/png',
-          ),
-        );
-    await _client
+  Future<void> uploadLogo(String restaurantId, PhotoPair photo) async {
+    final previous = await _client
         .from('restaurants')
-        .update({'logo_path': path})
-        .eq('id', restaurantId);
+        .select('logo_path')
+        .eq('id', restaurantId)
+        .single();
+    await _client.replacePhotoPair(
+      bucket: 'restaurant-logos',
+      folder: restaurantId,
+      prefix: 'logo_',
+      photo: photo,
+      previousPath: previous['logo_path'] as String?,
+      pointTo: (path) => _client
+          .from('restaurants')
+          .update({'logo_path': path})
+          .eq('id', restaurantId)
+          .select('id')
+          .single(),
+    );
   }
 }

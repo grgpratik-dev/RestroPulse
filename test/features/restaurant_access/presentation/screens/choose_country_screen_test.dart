@@ -1,21 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:restropulse/src/app/di/dependency_injection.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:restropulse/src/core/shared/widgets/app_button.dart';
 import 'package:restropulse/src/core/theme/app_theme.dart';
 import 'package:restropulse/src/features/restaurant_access/data/repositories/country_repository_impl.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/cubits/choose_country/choose_country_cubit.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/choose_country_screen.dart';
 
 void main() {
-  setUp(() {
-    final repository = CountryRepositoryImpl(rootBundle);
-    sl.registerFactory<ChooseCountryCubit>(
-      () => ChooseCountryCubit(repository),
-    );
-  });
-  tearDown(() => sl.reset());
-
   testWidgets(
     'searches with keyboard, selects, clears search, and preserves selection on dismissal',
     (tester) async {
@@ -25,10 +18,15 @@ void main() {
       addTearDown(tester.view.reset);
       String? selected;
       await tester.pumpWidget(
-        MaterialApp(
-          theme: AppTheme.light,
-          home: ChooseCountryScreen(
-            onContinue: (country) => selected = country,
+        // The app provides this cubit once, above every route (app.dart).
+        BlocProvider(
+          create: (_) =>
+              ChooseCountryCubit(CountryRepositoryImpl(rootBundle))..load(),
+          child: MaterialApp(
+            theme: AppTheme.light,
+            home: ChooseCountryScreen(
+              onContinue: (country) => selected = country,
+            ),
           ),
         ),
       );
@@ -36,7 +34,7 @@ void main() {
       final continueButton = find.byKey(
         const ValueKey('continue-country-button'),
       );
-      expect(tester.widget<FilledButton>(continueButton).onPressed, isNull);
+      expect(tester.widget<AppButton>(continueButton).onPressed, isNull);
       await tester.tap(find.byKey(const ValueKey('country-selector')));
       await tester.pumpAndSettle();
       final titlePosition = tester.getTopLeft(find.text('Select country'));

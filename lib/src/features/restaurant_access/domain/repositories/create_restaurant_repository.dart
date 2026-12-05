@@ -1,7 +1,6 @@
-import 'dart:typed_data';
-
 import 'package:fpdart/fpdart.dart';
 import 'package:restropulse/src/core/error/failure.dart';
+import 'package:restropulse/src/core/shared/helpers/photo_pair.dart';
 
 /// The device's timezone and every timezone the Owner can pick instead.
 typedef TimezoneOptions = ({String device, List<String> all});
@@ -20,6 +19,6 @@ abstract class CreateRestaurantRepository {
 
   Future<Either<Failure, Unit>> uploadLogo(
     String restaurantId,
-    Uint8List bytes,
+    PhotoPair photo,
   );
 }

@@ -1,3 +1,85 @@
+import 'package:restropulse/src/features/profile/presentation/cubits/profile_completion_cubit.dart';
+import 'package:restropulse/src/features/menu/domain/usecases/remove_menu_item_photo_usecase.dart';
+import 'package:restropulse/src/features/menu/domain/usecases/upload_menu_item_photo_usecase.dart';
+import 'package:restropulse/src/features/insights/domain/usecases/get_pulse_snapshot_usecase.dart';
+import 'package:restropulse/src/features/sales/domain/usecases/get_top_dishes_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/upload_expense_receipt_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/remove_expense_receipt_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/get_receipt_url_usecase.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/expense_receipt_cubit.dart';
+import 'package:restropulse/src/features/profile/data/datasources/profile_remote_datasource.dart';
+import 'package:restropulse/src/features/profile/data/repositories/profile_repository_impl.dart';
+import 'package:restropulse/src/features/profile/domain/repositories/profile_repository.dart';
+import 'package:restropulse/src/features/profile/domain/usecases/get_account_profile_usecase.dart';
+import 'package:restropulse/src/features/profile/domain/usecases/get_restaurant_details_usecase.dart';
+import 'package:restropulse/src/features/profile/domain/usecases/save_account_profile_usecase.dart';
+import 'package:restropulse/src/features/profile/domain/usecases/save_restaurant_details_usecase.dart';
+import 'package:restropulse/src/features/profile/domain/usecases/send_problem_report_usecase.dart';
+import 'package:restropulse/src/features/profile/domain/usecases/delete_account_usecase.dart';
+import 'package:restropulse/src/features/profile/domain/usecases/upload_avatar_usecase.dart';
+import 'package:restropulse/src/features/profile/presentation/cubits/delete_account_cubit.dart';
+import 'package:restropulse/src/features/profile/domain/usecases/upload_restaurant_logo_usecase.dart';
+import 'package:restropulse/src/features/profile/presentation/cubits/edit_restaurant_cubit.dart';
+import 'package:restropulse/src/features/profile/presentation/cubits/personal_info_cubit.dart';
+import 'package:restropulse/src/features/profile/presentation/cubits/profile_cubit.dart';
+import 'package:restropulse/src/features/profile/presentation/cubits/report_problem_cubit.dart';
+import 'package:restropulse/src/features/insights/data/datasources/insights_remote_datasource.dart';
+import 'package:restropulse/src/features/insights/data/repositories/insights_repository_impl.dart';
+import 'package:restropulse/src/features/insights/domain/repositories/insights_repository.dart';
+import 'package:restropulse/src/features/insights/domain/usecases/get_insights_drivers_usecase.dart';
+import 'package:restropulse/src/features/insights/domain/usecases/get_insights_overview_usecase.dart';
+import 'package:restropulse/src/features/insights/presentation/cubits/insights_cubit.dart';
+import 'package:restropulse/src/features/costs/data/datasources/expenses_remote_datasource.dart';
+import 'package:restropulse/src/features/costs/data/datasources/wastage_remote_datasource.dart';
+import 'package:restropulse/src/features/costs/data/repositories/expenses_repository_impl.dart';
+import 'package:restropulse/src/features/costs/data/repositories/wastage_repository_impl.dart';
+import 'package:restropulse/src/features/costs/domain/repositories/expenses_repository.dart';
+import 'package:restropulse/src/features/costs/domain/repositories/wastage_repository.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/delete_expense_category_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/delete_expense_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/delete_wastage_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/get_expense_categories_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/get_expense_summary_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/get_expenses_by_category_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/get_expenses_page_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/get_wastage_by_reason_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/get_wastage_page_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/get_wastage_summary_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/save_expense_category_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/save_expense_usecase.dart';
+import 'package:restropulse/src/features/costs/domain/usecases/save_wastage_usecase.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/expense_categories_cubit.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/expense_form_cubit.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/expenses_cubit.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/wastage_cubit.dart';
+import 'package:restropulse/src/features/costs/presentation/cubits/wastage_form_cubit.dart';
+import 'package:flutter/material.dart' show DateTimeRange;
+import 'package:restropulse/src/features/menu/presentation/menu_item_details_args.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_categories_cubit.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_item_details_cubit.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_item_form_cubit.dart';
+import 'package:restropulse/src/features/menu/domain/usecases/delete_menu_category_usecase.dart';
+import 'package:restropulse/src/features/menu/domain/usecases/delete_menu_item_usecase.dart';
+import 'package:restropulse/src/features/menu/domain/usecases/get_menu_categories_usecase.dart';
+import 'package:restropulse/src/features/menu/domain/usecases/get_menu_item_performance_usecase.dart';
+import 'package:restropulse/src/features/menu/domain/usecases/get_menu_items_usecase.dart';
+import 'package:restropulse/src/features/menu/domain/usecases/get_menu_summary_usecase.dart';
+import 'package:restropulse/src/features/menu/domain/usecases/save_menu_category_usecase.dart';
+import 'package:restropulse/src/features/menu/domain/usecases/save_menu_item_usecase.dart';
+import 'package:restropulse/src/features/sales/domain/usecases/get_orders_page_usecase.dart';
+import 'package:restropulse/src/features/sales/domain/usecases/get_sales_by_channel_usecase.dart';
+import 'package:restropulse/src/features/sales/domain/usecases/get_sales_summary_usecase.dart';
+import 'package:restropulse/src/features/sales/domain/usecases/get_sales_trend_usecase.dart';
+import 'package:restropulse/src/features/sales/domain/usecases/get_sellable_items_usecase.dart';
+import 'package:restropulse/src/features/sales/domain/usecases/delete_order_usecase.dart';
+import 'package:restropulse/src/features/sales/domain/usecases/save_order_batch_usecase.dart';
+import 'package:restropulse/src/features/sales/domain/usecases/update_order_usecase.dart';
+import 'package:restropulse/src/features/sales/presentation/cubits/order_details_cubit.dart';
+import 'package:restropulse/src/features/sales/domain/usecases/save_order_usecase.dart';
+import 'package:restropulse/src/features/sales/presentation/cubits/order_entry_cubit.dart';
+import 'package:restropulse/src/features/sales/presentation/cubits/sales_cubit.dart';
+import 'package:restropulse/src/app/cubits/restaurant_context/restaurant_context_cubit.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/usecases/get_restaurant_context_usecase.dart';
 import 'package:restropulse/src/features/restaurant_access/data/datasources/access_management_remote_datasource.dart';
 import 'package:restropulse/src/features/restaurant_access/data/repositories/access_management_repository_impl.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/access_management_repository.dart';
@@ -94,7 +176,22 @@ void serviceDependencies() {
 }
 
 void datasourceDependencies() {
-  sl.registerLazySingleton(() => SalesRemoteDatasource(sl()));
+  sl
+    ..registerLazySingleton<ExpensesRemoteDatasource>(
+      () => ExpensesRemoteDatasourceImpl(sl()),
+    )
+    ..registerLazySingleton<WastageRemoteDatasource>(
+      () => WastageRemoteDatasourceImpl(sl()),
+    );
+  sl.registerLazySingleton<ProfileRemoteDatasource>(
+    () => ProfileRemoteDatasourceImpl(sl(), sl()),
+  );
+  sl.registerLazySingleton<InsightsRemoteDatasource>(
+    () => InsightsRemoteDatasourceImpl(sl()),
+  );
+  sl.registerLazySingleton<SalesRemoteDatasource>(
+    () => SalesRemoteDatasourceImpl(sl()),
+  );
   sl.registerLazySingleton<AccessManagementRemoteDatasource>(
     () => AccessManagementRemoteDatasourceImpl(sl()),
   );
@@ -117,6 +214,19 @@ void datasourceDependencies() {
 }
 
 void repositoryDependencies() {
+  sl
+    ..registerLazySingleton<ExpensesRepository>(
+      () => ExpensesRepositoryImpl(sl(), sl()),
+    )
+    ..registerLazySingleton<WastageRepository>(
+      () => WastageRepositoryImpl(sl(), sl()),
+    );
+  sl.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(sl(), sl()),
+  );
+  sl.registerLazySingleton<InsightsRepository>(
+    () => InsightsRepositoryImpl(sl(), sl()),
+  );
   sl.registerLazySingleton<SalesRepository>(
     () => SalesRepositoryImpl(sl(), sl()),
   );
@@ -150,6 +260,60 @@ void usecaseDependencies() {
   sl.registerLazySingleton<SignInWithGoogleUsecase>(
     () => SignInWithGoogleUsecase(sl()),
   );
+  sl
+    ..registerLazySingleton(() => GetSellableItemsUsecase(sl()))
+    ..registerLazySingleton(() => GetSalesSummaryUsecase(sl()))
+    ..registerLazySingleton(() => GetSalesByChannelUsecase(sl()))
+    ..registerLazySingleton(() => GetSalesTrendUsecase(sl()))
+    ..registerLazySingleton(() => GetOrdersPageUsecase(sl()))
+    ..registerLazySingleton(() => SaveOrderUsecase(sl()))
+    ..registerLazySingleton(() => SaveOrderBatchUsecase(sl()))
+    ..registerLazySingleton(() => UpdateOrderUsecase(sl()))
+    ..registerLazySingleton(() => DeleteOrderUsecase(sl()));
+  sl
+    ..registerLazySingleton(() => GetMenuCategoriesUsecase(sl()))
+    ..registerLazySingleton(() => GetMenuItemsUsecase(sl()))
+    ..registerLazySingleton(() => GetMenuSummaryUsecase(sl()))
+    ..registerLazySingleton(() => GetMenuItemPerformanceUsecase(sl()))
+    ..registerLazySingleton(() => SaveMenuItemUsecase(sl()))
+    ..registerLazySingleton(() => UploadMenuItemPhotoUsecase(sl()))
+    ..registerLazySingleton(() => RemoveMenuItemPhotoUsecase(sl()))
+    ..registerLazySingleton(() => DeleteMenuItemUsecase(sl()))
+    ..registerLazySingleton(() => SaveMenuCategoryUsecase(sl()))
+    ..registerLazySingleton(() => DeleteMenuCategoryUsecase(sl()));
+  sl
+    ..registerLazySingleton(() => GetExpenseSummaryUsecase(sl()))
+    ..registerLazySingleton(() => GetExpensesByCategoryUsecase(sl()))
+    ..registerLazySingleton(() => GetExpensesPageUsecase(sl()))
+    ..registerLazySingleton(() => GetExpenseCategoriesUsecase(sl()))
+    ..registerLazySingleton(() => SaveExpenseUsecase(sl()))
+    ..registerLazySingleton(() => DeleteExpenseUsecase(sl()))
+    ..registerLazySingleton(() => SaveExpenseCategoryUsecase(sl()))
+    ..registerLazySingleton(() => DeleteExpenseCategoryUsecase(sl()))
+    ..registerLazySingleton(() => UploadExpenseReceiptUsecase(sl()))
+    ..registerLazySingleton(() => RemoveExpenseReceiptUsecase(sl()))
+    ..registerLazySingleton(() => GetReceiptUrlUsecase(sl()))
+    ..registerLazySingleton(() => GetWastageSummaryUsecase(sl()))
+    ..registerLazySingleton(() => GetWastageByReasonUsecase(sl()))
+    ..registerLazySingleton(() => GetWastagePageUsecase(sl()))
+    ..registerLazySingleton(() => SaveWastageUsecase(sl()))
+    ..registerLazySingleton(() => DeleteWastageUsecase(sl()));
+  sl
+    ..registerLazySingleton(() => GetTopDishesUsecase(sl()))
+    ..registerLazySingleton(() => GetPulseSnapshotUsecase(sl()))
+    ..registerLazySingleton(() => GetInsightsOverviewUsecase(sl()))
+    ..registerLazySingleton(() => GetInsightsDriversUsecase(sl()))
+    ..registerLazySingleton(() => GetRestaurantDetailsUsecase(sl()))
+    ..registerLazySingleton(() => SaveRestaurantDetailsUsecase(sl()))
+    ..registerLazySingleton(() => UploadRestaurantLogoUsecase(sl()))
+    ..registerLazySingleton(() => GetAccountProfileUsecase(sl()))
+    ..registerLazySingleton(() => SaveAccountProfileUsecase(sl()))
+    ..registerLazySingleton(() => UploadAvatarUsecase(sl()))
+    ..registerLazySingleton(() => DeleteAccountUsecase(sl()))
+    ..registerLazySingleton(() => SendProblemReportUsecase(sl()));
+  sl.registerLazySingleton<GetRestaurantContextUsecase>(
+    () => GetRestaurantContextUsecase(sl()),
+  );
   sl.registerLazySingleton<GetCurrentRestaurantAccessUsecase>(
     () => GetCurrentRestaurantAccessUsecase(sl()),
   );
@@ -171,6 +335,52 @@ void blocDependencies() {
 
   sl.registerFactory<AuthCubit>(() => AuthCubit(sl(), sl(), sl()));
   sl.registerFactory<SignOutCubit>(() => SignOutCubit(sl()));
+  sl.registerFactory<RestaurantContextCubit>(
+    () => RestaurantContextCubit(sl()),
+  );
   sl.registerFactory<RestaurantAccessCubit>(() => RestaurantAccessCubit(sl()));
-  sl.registerFactory<MenuCubit>(() => MenuCubit(sl()));
+  // Menu cubits that read periods take the restaurant's local date.
+  sl
+    ..registerFactoryParam<MenuCubit, DateTime, void>(
+      (today, _) => MenuCubit(sl(), sl(), sl(), today: today),
+    )
+    ..registerFactoryParam<MenuItemDetailsCubit, MenuItemDetailsArgs, void>(
+      (args, _) => MenuItemDetailsCubit(
+        sl(),
+        item: args.item,
+        range: DateTimeRange(start: args.start, end: args.end),
+      ),
+    )
+    ..registerFactory(() => MenuCategoriesCubit(sl(), sl(), sl()))
+    ..registerFactory(() => MenuItemFormCubit(sl(), sl(), sl(), sl(), sl()));
+  sl
+    ..registerFactory(() => OrderEntryCubit(sl(), sl(), sl(), sl()))
+    ..registerFactory(() => OrderDetailsCubit(sl()))
+    // Periods end on the restaurant's local date.
+    ..registerFactoryParam<SalesCubit, DateTime, void>(
+      (today, _) => SalesCubit(sl(), sl(), sl(), sl(), sl(), today: today),
+    );
+  sl
+    // Periods end on the restaurant's local date.
+    ..registerFactory(() => ProfileCubit(sl(), sl()))
+    ..registerFactory(() => ProfileCompletionCubit(sl(), sl()))
+    ..registerFactory(() => DeleteAccountCubit(sl()))
+    ..registerFactory(() => EditRestaurantCubit(sl(), sl(), sl()))
+    ..registerFactory(() => PersonalInfoCubit(sl(), sl(), sl()))
+    ..registerFactory(() => ReportProblemCubit(sl()))
+    ..registerFactoryParam<InsightsCubit, DateTime, void>(
+      (today, _) => InsightsCubit(sl(), sl(), sl(), today: today),
+    )
+    ..registerFactoryParam<ExpensesCubit, DateTime, void>(
+      (today, _) => ExpensesCubit(sl(), sl(), sl(), sl(), today: today),
+    )
+    ..registerFactoryParam<WastageCubit, DateTime, void>(
+      (today, _) => WastageCubit(sl(), sl(), sl(), sl(), today: today),
+    )
+    ..registerFactory(
+      () => ExpenseFormCubit(sl(), sl(), sl(), sl(), sl(), sl()),
+    )
+    ..registerFactory(() => ExpenseReceiptCubit(sl()))
+    ..registerFactory(() => WastageFormCubit(sl()))
+    ..registerFactory(() => ExpenseCategoriesCubit(sl(), sl(), sl()));
 }

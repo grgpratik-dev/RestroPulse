@@ -1,7 +1,6 @@
-import 'dart:typed_data';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:restropulse/src/core/shared/helpers/photo_pair.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/country.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/country_repository.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/create_restaurant_repository.dart';
@@ -87,7 +86,7 @@ final class CreateRestaurantCubit extends Cubit<CreateRestaurantState> {
     required String name,
     required String address,
     required String phone,
-    Uint8List? logo,
+    PhotoPair? logo,
   }) async {
     if (state.loading || state.success) return;
     final currency = state.currencyCode;

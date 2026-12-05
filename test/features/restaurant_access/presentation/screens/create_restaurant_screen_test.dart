@@ -4,7 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:restropulse/src/app/di/dependency_injection.dart';
 import 'package:restropulse/src/core/services/media/image_picker_service.dart';
 import 'package:restropulse/src/core/shared/blocs/image_picker/image_picker_bloc.dart';
-import 'package:restropulse/src/core/shared/widgets/app_bottom_navigation_bar.dart';
+import 'package:restropulse/src/core/shared/widgets/app_bottom_nav_bar.dart';
 import 'package:restropulse/src/core/theme/app_theme.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/cubits/create_restaurant/create_restaurant_cubit.dart';
 import 'package:restropulse/src/features/restaurant_access/presentation/screens/create_restaurant_screen.dart';
@@ -48,7 +48,7 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.byType(AppBottomNavigationBar), findsNothing);
+    expect(find.byType(AppBottomNavBar), findsNothing);
     expect(find.text('Owner setup'), findsOneWidget);
     expect(find.text('NPR'), findsOneWidget);
     expect(find.text('Asia/Kathmandu'), findsOneWidget);

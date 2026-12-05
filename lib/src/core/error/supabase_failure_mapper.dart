@@ -295,6 +295,24 @@ const _raisedMessages = <String, String>{
       'Your device timezone is not supported. Check your device settings.',
   'Unable to generate unique restaurant join code':
       'Could not create a join code. Please try again.',
+  'Only the owner can record expenses': 'Only the owner can record expenses.',
+  'Expense category not found':
+      'That category is no longer available. Choose another one.',
+  'Expense not found': 'This expense was removed. Refresh the list.',
+  'Order not found': 'This order was removed. Refresh the list.',
+  'Only a restaurant owner can edit orders':
+      'Only the owner can change orders.',
+  'Only a restaurant owner can delete orders':
+      'Only the owner can delete orders.',
+  'Discount cannot exceed order subtotal':
+      'The discount is more than the order. Lower it and try again.',
+  'One or more menu items are invalid or unavailable':
+      'A dish on this order is no longer on the menu. Remove it and try again.',
+  'Expense date cannot be in the future': 'Choose today or an earlier date.',
+  'Expense description is required': 'Describe what the expense was for.',
+  'Expense amount must be greater than zero': 'Enter an amount above 0.',
+  'Only the restaurant owner can remove receipts':
+      'Only the owner can remove receipts.',
 };
 
 Failure _fromRaised(sb.PostgrestException error, StackTrace? stackTrace) {

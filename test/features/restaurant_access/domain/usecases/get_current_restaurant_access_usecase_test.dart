@@ -3,6 +3,7 @@ import 'package:fpdart/fpdart.dart';
 import 'package:restropulse/src/core/error/failure.dart';
 import 'package:restropulse/src/core/usecases/usecase.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/entities/restaurant_access.dart';
+import 'package:restropulse/src/features/restaurant_access/domain/entities/restaurant_context.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/repositories/restaurant_access_repository.dart';
 import 'package:restropulse/src/features/restaurant_access/domain/usecases/get_current_restaurant_access_usecase.dart';
 
@@ -41,6 +42,10 @@ void main() {
 
 final class _FakeRestaurantAccessRepository
     implements RestaurantAccessRepository {
+  @override
+  Future<Either<Failure, RestaurantContext>> getRestaurantContext() =>
+      throw UnimplementedError();
+
   _FakeRestaurantAccessRepository({required this.result});
 
   final Either<Failure, RestaurantAccess> result;

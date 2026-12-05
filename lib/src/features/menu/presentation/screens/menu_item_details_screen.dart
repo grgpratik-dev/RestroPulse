@@ -1,170 +1,171 @@
-import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
-import 'package:restropulse/src/core/shared/helpers/show_toast.dart';
-import 'package:restropulse/src/core/shared/enums/enums.dart';
 import 'package:flutter/material.dart';
-import 'package:fpdart/fpdart.dart' show Either;
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:restropulse/src/app/routing/app_route.dart';
-import 'package:restropulse/src/core/error/failure.dart';
-import 'package:restropulse/src/core/theme/app_spacing.dart';
-import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
-import 'package:restropulse/src/features/menu/domain/models/menu_item.dart';
-import 'package:restropulse/src/features/menu/domain/entities/menu_performance.dart';
-import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
-import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_detail_widgets.dart';
 import 'package:restropulse/src/core/shared/icons/app_icons.dart';
+import 'package:restropulse/src/core/shared/widgets/app_confirmation_dialog.dart';
+import 'package:restropulse/src/core/shared/widgets/app_entrance.dart';
+import 'package:restropulse/src/core/shared/widgets/app_icon.dart';
+import 'package:restropulse/src/core/shared/widgets/app_page_header.dart';
+import 'package:restropulse/src/core/shared/widgets/app_skeleton.dart';
+import 'package:restropulse/src/core/shared/widgets/app_state_message.dart';
+import 'package:restropulse/src/core/theme/app_colors.dart';
+import 'package:restropulse/src/core/theme/app_radius.dart';
+import 'package:restropulse/src/core/theme/app_spacing.dart';
+import 'package:restropulse/src/core/theme/app_typography.dart';
+import 'package:restropulse/src/features/menu/domain/repositories/menu_repository.dart';
+import 'package:restropulse/src/features/menu/presentation/cubit/menu_item_details_cubit.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_hero_card.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_period_card.dart';
+import 'package:restropulse/src/features/menu/presentation/widgets/menu_item_verdict_card.dart';
 
-class MenuItemDetailsScreen extends StatefulWidget {
+/// One dish's numbers for the period chosen on the Menu tab. Expects a
+/// [MenuItemDetailsCubit] above it. Pops `true` when the owner deletes the
+/// dish (the Menu tab does the delete).
+class MenuItemDetailsScreen extends StatelessWidget {
   const MenuItemDetailsScreen({
-    required this.item,
-    this.periodLabel = '1M · August 2026',
-    this.demandMultiplier = 1,
+    required this.periodLabel,
     this.canManage = true,
-    this.period = MenuAnalysisPeriod.month,
-    this.repository,
     super.key,
   });
 
-  final MenuItem item;
   final String periodLabel;
-  final double demandMultiplier;
   final bool canManage;
-  final MenuAnalysisPeriod period;
-  final MenuRepository? repository;
-
-  @override
-  State<MenuItemDetailsScreen> createState() => _MenuItemDetailsScreenState();
-}
-
-class _MenuItemDetailsScreenState extends State<MenuItemDetailsScreen> {
-  late MenuItem _item = widget.item;
-  Future<Either<Failure, MenuItemPerformance>>? _performance;
-
-  @override
-  void initState() {
-    super.initState();
-    _performance = _fetchPerformance();
-  }
-
-  Future<Either<Failure, MenuItemPerformance>>? _fetchPerformance() =>
-      widget.repository?.getItemPerformance(_item.id, widget.period);
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Menu Item Details'),
-        actions: [
-          if (widget.canManage)
-            TextButton(onPressed: _editItem, child: const Text('Edit Item')),
-          const SizedBox(width: AppSpacing.spaceXs),
-        ],
-      ),
-      body: SafeArea(
-        top: false,
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.spaceMd,
-            AppSpacing.spaceSm,
-            AppSpacing.spaceMd,
-            AppSpacing.space2xl,
-          ),
-          children: [
-            MenuItemHeader(item: _item),
-            const SizedBox(height: AppSpacing.spaceMd),
-            if (widget.repository == null) ...[
-              MenuPricingCard(item: _item),
-              const SizedBox(height: AppSpacing.spaceMd),
-              MenuPerformanceCard(item: _item, periodLabel: widget.periodLabel),
-              const SizedBox(height: AppSpacing.spaceMd),
-              MenuClassificationCard(
-                item: _item,
-                demandMultiplier: widget.demandMultiplier,
-              ),
-            ] else
-              FutureBuilder<Either<Failure, MenuItemPerformance>>(
-                future: _performance,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
-                  final result = snapshot.data;
-                  final performance = result?.getRight().toNullable();
-                  if (performance == null) {
-                    return Column(
-                      children: [
-                        Text(
-                          result?.getLeft().toNullable()?.message ??
-                              'Could not load item performance.',
-                        ),
-                        TextButton(
-                          onPressed: () => setState(
-                            () => _performance = _fetchPerformance(),
+    return BlocBuilder<MenuItemDetailsCubit, MenuItemDetailsState>(
+      builder: (context, state) {
+        final performance = state.performance;
+        return Scaffold(
+          backgroundColor: AppColors.page,
+          body: Column(
+            children: [
+              AppPageHeader(
+                title: state.item.name,
+                subtitle: state.item.category,
+                trailing: canManage
+                    ? TextButton(
+                        key: const ValueKey('edit-dish-button'),
+                        onPressed: () => _editItem(context, state),
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.brand,
+                          backgroundColor: AppColors.surface,
+                          shape: const StadiumBorder(),
+                          minimumSize: const Size(44, 44),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.spaceMd,
                           ),
-                          child: const Text('Try Again'),
                         ),
-                      ],
-                    );
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      MenuPricingCard(item: _item, performance: performance),
+                        child: const Text('Edit'),
+                      )
+                    : null,
+              ),
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.spaceMd,
+                    AppSpacing.spaceXs,
+                    AppSpacing.spaceMd,
+                    MediaQuery.paddingOf(context).bottom + AppSpacing.spaceLg,
+                  ),
+                  children: [
+                    AppEntrance(child: MenuItemHeroCard(item: state.item)),
+                    const SizedBox(height: AppSpacing.spaceMd),
+                    if (performance != null) ...[
+                      AppEntrance(
+                        order: 1,
+                        child: MenuItemPeriodCard(
+                          performance: performance,
+                          periodLabel: periodLabel,
+                        ),
+                      ),
                       const SizedBox(height: AppSpacing.spaceMd),
-                      MenuPerformanceCard(
-                        item: _item,
-                        periodLabel: widget.periodLabel,
-                        performance: performance,
+                      AppEntrance(
+                        order: 2,
+                        child: MenuItemVerdictCard(status: state.item.status),
+                      ),
+                    ] else if (state.status == MenuItemDetailsStatus.failure)
+                      AppStateMessage(
+                        icon: AppIcons.cloud_off_rounded,
+                        title: 'Could not load this dish',
+                        message:
+                            state.message ??
+                            'Check your connection and try again.',
+                        actions: [
+                          FilledButton(
+                            onPressed: context
+                                .read<MenuItemDetailsCubit>()
+                                .load,
+                            child: const Text('Try again'),
+                          ),
+                        ],
+                      )
+                    else ...const [
+                      AppSkeleton(height: 190, borderRadius: AppRadius.xl),
+                      SizedBox(height: AppSpacing.spaceMd),
+                      AppSkeleton(height: 150, borderRadius: AppRadius.xl),
+                    ],
+                    if (canManage) ...[
+                      const SizedBox(height: AppSpacing.spaceLg),
+                      Center(
+                        child: TextButton.icon(
+                          key: const ValueKey('delete-dish-button'),
+                          onPressed: () => _confirmDelete(context),
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.chilliInk,
+                            minimumSize: const Size(44, 44),
+                          ),
+                          icon: const AppIcon(
+                            AppIcons.delete_outline_rounded,
+                            size: 20,
+                            color: AppColors.chilliInk,
+                          ),
+                          label: Text(
+                            'Delete dish',
+                            style: AppTypography.labelLarge.copyWith(
+                              color: AppColors.chilliInk,
+                            ),
+                          ),
+                        ),
                       ),
                     ],
-                  );
-                },
-              ),
-            const SizedBox(height: AppSpacing.spaceLg),
-            if (widget.canManage)
-              OutlinedButton.icon(
-                onPressed: _confirmDelete,
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.error,
-                  side: BorderSide(color: Theme.of(context).colorScheme.error),
+                  ],
                 ),
-                icon: const AppIcon(AppIcons.delete_outline_rounded, size: 24),
-                label: const Text('Delete Menu Item'),
               ),
-          ],
-        ),
-      ),
+            ],
+          ),
+        );
+      },
     );
   }
 
-  Future<void> _confirmDelete() async {
+  Future<void> _confirmDelete(BuildContext context) async {
+    final name = context.read<MenuItemDetailsCubit>().state.item.name;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => const AppConfirmationDialog(
-        title: 'Delete this menu item?',
+      builder: (context) => AppConfirmationDialog(
+        title: 'Delete $name?',
         message:
-            'This removes the item from your current menu. Its historical sales will remain available in reports.',
-        confirmLabel: 'Delete Item',
+            'It leaves your menu. Its past sales stay in your numbers and '
+            'reports.',
+        confirmLabel: 'Delete dish',
         icon: AppIcons.delete_outline_rounded,
         isDestructive: true,
       ),
     );
-    if (confirmed == true && mounted) {
-      context.pop(true);
-    }
+    if (confirmed == true && context.mounted) context.pop(true);
   }
 
-  Future<void> _editItem() async {
-    final updated = await context.pushNamed<MenuItem>(
+  Future<void> _editItem(
+    BuildContext context,
+    MenuItemDetailsState state,
+  ) async {
+    final cubit = context.read<MenuItemDetailsCubit>();
+    final saved = await context.pushNamed<MenuItemDraft>(
       AppRoute.addMenuItem.name,
-      extra: _item,
+      extra: state.item,
     );
-    if (!mounted || updated == null) return;
-    setState(() {
-      _item = updated;
-      _performance = _fetchPerformance();
-    });
-    showToast(context, message: 'Menu item updated', type: ToastType.success);
+    if (saved != null) await cubit.applyEdit(saved);
   }
 }

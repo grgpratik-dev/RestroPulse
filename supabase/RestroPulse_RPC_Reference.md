@@ -67,6 +67,14 @@ Deletes the restaurant owned by the authenticated owner.
 - must verify ownership
 - cascades through restaurant-owned data
 
+### `delete_my_account()`
+*`20261210000000_delete_my_account.sql`.* Permanently deletes the signed-in person's account. A viewer's membership, profile, devices and notifications go (orders and expenses they recorded stay, with the recorder link cleared). An owner's restaurant is deleted with them, cascading through all its data (spec §50 #17). Storage files are removed by the app first (`ProfileRemoteDatasource.deleteAccount`), since SQL cannot delete them.
+
+**Why RPC?**
+- one transaction: all of it or none of it
+- deletes from `auth.users`, which the client cannot touch
+- callable by `authenticated` only (revoked from `anon`)
+
 ---
 
 ## `restaurant_join_code_functions.sql`
@@ -141,6 +149,16 @@ Creates multiple orders through the controlled order creation flow.
 - reuses sequential numbering and validation
 - avoids partial client-side writes
 
+### `update_order(p_order_id, p_channel, p_items, p_discount_amount default 0, p_notes default null)`
+*`20261211000000_order_edit_and_delete.sql`.* Owner only. Rewrites a saved order's dishes, channel, discount and note; `p_items` has the same shape as `create_order`. Dishes already on the order keep their sold name, price and cost (even if since removed from the menu); added dishes are priced from the menu now and must be active and available. Totals are recomputed; number and time stay.
+
+**Why RPC?**
+- prices must stay as sold, never come from the client
+- lines and totals change together or not at all
+
+### `delete_order(p_order_id)`
+*Same migration.* Owner only. Deletes the order and its lines.
+
 ---
 
 ## `notification_functions.sql`
@@ -186,6 +204,28 @@ Returns time-bucketed sales data for the Sales History trend chart.
 - date grouping
 - aggregation over potentially large order history
 
+### `get_orders_page(p_start_date, p_end_date, p_channel default null, p_limit default 30, p_offset default 0)`
+Returns one page of orders (newest first) with their items as JSON, for
+Today's recent orders and the Sales History list. Dates are restaurant-local,
+end exclusive; `local_ordered_at` is the order time on the restaurant's
+clock. `p_limit` is capped at 100. Added in migration
+`20261205000000_restaurant_context_and_orders_page.sql`.
+
+**Why RPC?**
+- restaurant-timezone day boundaries
+- paging instead of downloading every order and item
+
+---
+
+## Restaurant context
+
+### `get_restaurant_context()`
+Returns the signed-in member's restaurant id, its current local date
+(`now()` in the restaurant's timezone), currency code and timezone. The app
+loads it once before the main tabs show and on pull-to-refresh; every
+"today / this month" starts from `local_date`, never the phone's clock.
+Same migration as `get_orders_page`.
+
 ---
 
 ## Expenses
@@ -197,6 +237,26 @@ Returns total expenses, transaction count, previous-period comparison, and large
 - aggregation
 - comparison
 - category ranking
+
+### `get_expenses_page(p_start_date, p_end_date, p_category_id default null, p_limit default 30, p_offset default 0)`
+One page of expenses (newest first) with the category name, for the Costs
+tab. Dates are restaurant-local, end exclusive; `local_expense_at` is the
+expense time on the restaurant's clock. `p_limit` is capped at 100. Added in
+migration `20261207000000_expenses_page_and_save.sql`.
+
+**Why RPC?**
+- restaurant-timezone day boundaries on a timestamp column
+- paging
+
+### `save_expense(p_category_id, p_amount, p_description, p_expense_date, p_id default null, p_expense_type default null, p_notes default null)`
+Creates (`p_id` null) or updates one expense; owners only. `p_expense_date`
+is a restaurant-local date: today is saved as now, an unchanged date on edit
+keeps its time, any other past date is noon restaurant time; future dates are
+rejected. `p_expense_type` null takes the category's type. Same migration.
+
+**Why RPC?**
+- the app does not know the restaurant's timezone offset
+- one place for the owner, category and date checks
 
 ### `get_expenses_by_category()`
 Returns expense totals, counts, and percentage share grouped by category and the expense's own fixed/variable type (`expenses.expense_type`, since 2026-12-04). A category normally gives one row; an expense whose type was overridden appears as a second row for that category.
@@ -450,7 +510,8 @@ supabase/migrations/
 │   ├── Sales
 │   │   ├── get_sales_summary()
 │   │   ├── get_sales_by_channel()
-│   │   └── get_sales_trend()
+│   │   ├── get_sales_trend()
+│   │   └── get_orders_page()
 │   │
 │   ├── Expenses
 │   │   ├── get_expense_summary()
@@ -513,7 +574,8 @@ Notifications
 Sales
 ├── get_sales_summary()
 ├── get_sales_by_channel()
-└── get_sales_trend()
+├── get_sales_trend()
+└── get_orders_page()
 
 Expenses
 ├── get_expense_summary()

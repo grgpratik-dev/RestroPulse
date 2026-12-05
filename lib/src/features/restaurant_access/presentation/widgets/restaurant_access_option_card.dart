@@ -30,7 +30,7 @@ class RestaurantAccessOptionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final accent = isViewer ? AppColors.info : AppColors.primary;
+    final accent = isViewer ? AppColors.info : AppColors.brand;
     final surface = isViewer ? AppColors.infoSurface : AppColors.mintSurface;
     final border = isViewer
         ? AppColors.info.withValues(alpha: 0.28)

@@ -27,11 +27,22 @@ void main() {
     expect(roles, everyElement(isNotNull));
   });
 
-  test('uses display and reading families for their intended roles', () {
-    expect(AppTypography.headlineMedium.fontFamily, FontFamily.plusJakartaSans);
-    expect(AppTypography.metricLarge.fontFamily, FontFamily.plusJakartaSans);
-    expect(AppTypography.bodyMedium.fontFamily, FontFamily.inter);
-    expect(AppTypography.labelLarge.fontFamily, FontFamily.inter);
+  test('every role uses the one app font (DESIGN.md: Typography)', () {
+    final theme = AppTypography.textTheme;
+    final styles = [
+      theme.displayLarge,
+      theme.headlineLarge,
+      theme.titleLarge,
+      theme.bodyMedium,
+      theme.bodySmall,
+      theme.labelLarge,
+      theme.labelSmall,
+      AppTypography.metricSmall,
+      AppTypography.chartLabel,
+    ];
+    for (final style in styles) {
+      expect(style?.fontFamily, FontFamily.plusJakartaSans);
+    }
   });
 
   test('maintains a clear size hierarchy and tabular metrics', () {
@@ -48,6 +59,7 @@ void main() {
       greaterThan(AppTypography.bodyMedium.fontSize!),
     );
     expect(AppTypography.metricLarge.fontFeatures, isNotEmpty);
+    expect(AppTypography.metricSmall.fontFeatures, isNotEmpty);
   });
 
   test('light theme installs the RestroPulse text theme', () {
@@ -57,7 +69,7 @@ void main() {
       theme.headlineMedium?.fontSize,
       AppTypography.headlineMedium.fontSize,
     );
-    expect(theme.bodyMedium?.fontFamily, FontFamily.inter);
+    expect(theme.bodyMedium?.fontFamily, FontFamily.plusJakartaSans);
     expect(theme.displaySmall?.fontFamily, FontFamily.plusJakartaSans);
   });
 }
